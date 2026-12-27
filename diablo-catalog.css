@@ -90,3 +90,6 @@ body > header { position:sticky; top:0; z-index:10; }
 #order-details { min-width:0; overflow-wrap:anywhere; }
 #order-total { color:#ffd36b; font-variant-numeric:tabular-nums; }
 #order-reset { flex:none; }
+
+.selection-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; }
+.selection-remove { padding:8px 10px; min-height:40px; font:inherit; color:inherit; background:transparent; border:1px solid #626268; border-radius:6px; cursor:pointer; }

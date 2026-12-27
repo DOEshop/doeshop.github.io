@@ -9,6 +9,8 @@ function unitPriceInWon(label) {
 
 export function createCatalog(list, gameName = '디아블로4') {
   const quantities = new Map();
+  const catalogControls = new Map();
+  const selectedRows = new Map();
   const reset = document.getElementById('order-reset');
   const inquiry = document.getElementById('order-inquiry');
   const details = document.getElementById('order-details');
@@ -23,7 +25,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     let totalQuantity = 0;
     let totalWon = 0n;
     let needsQuote = false;
-    summary.replaceChildren();
+    let nextEntry = summary.firstElementChild;
     for (const item of prices) {
       const quantity = quantities.get(item.id);
       if (!quantity) continue;
@@ -36,9 +38,15 @@ export function createCatalog(list, gameName = '디아블로4') {
       const line = (item.category ? '[' + item.category + '] ' : '') + item.name +
         ' · ' + item.price + ' × ' + quantity + '개 = ' + subtotalLabel;
       lines.push(line);
-      const entry = document.createElement('li');
-      entry.textContent = line;
-      summary.append(entry);
+      let entry = selectedRows.get(item.id);
+      if (!entry) {
+        entry = selectionRow(item);
+        selectedRows.set(item.id,entry);
+      }
+      entry.label.textContent = line;
+      entry.control.display(quantity);
+      if (entry.row !== nextEntry) summary.insertBefore(entry.row,nextEntry);
+      nextEntry = entry.row.nextElementSibling;
     }
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
@@ -63,15 +71,25 @@ export function createCatalog(list, gameName = '디아블로4') {
     } else details.open = false;
   }, true);
 
-  function itemRow(item) {
-    const row = document.createElement('div');
-    row.className = 'catalog-row';
-    const name = document.createElement('span');
-    name.className = 'item-name';
-    name.textContent = item.name;
-    const price = document.createElement('span');
-    price.className = 'item-price';
-    price.textContent = item.price;
+  function setQuantity(id, value) {
+    const next = Math.max(0, Math.min(999, Math.trunc(Number(value) || 0)));
+    if (next) quantities.set(id,next);
+    else {
+      quantities.delete(id);
+      const entry = selectedRows.get(id);
+      if (entry) {
+        if (entry.row.contains(document.activeElement)) details.querySelector('summary').focus();
+        entry.row.remove();
+        selectedRows.delete(id);
+      }
+    }
+    const catalog = catalogControls.get(id);
+    catalog.row.classList.toggle('selected',next > 0);
+    catalog.control.display(next);
+    updateOrder();
+  }
+
+  function quantityControl(item) {
     const quantity = document.createElement('div');
     quantity.className = 'quantity';
     const input = document.createElement('input');
@@ -87,30 +105,61 @@ export function createCatalog(list, gameName = '디아블로4') {
     plus.textContent = '+';
     minus.setAttribute('aria-label',item.name + ' 수량 줄이기');
     plus.setAttribute('aria-label',item.name + ' 수량 늘리기');
-    function display(value, editing = false) {
-      if (!editing || input.value) input.value = String(value);
-      row.classList.toggle('selected',value > 0);
+    function display(value) {
+      if (input.value !== String(value)) input.value = String(value);
       minus.disabled = !value;
       plus.disabled = value >= 999;
     }
-    function change(value, editing = false) {
-      const next = Math.max(0, Math.min(999, Math.trunc(Number(value) || 0)));
-      if (next) quantities.set(item.id,next);
-      else quantities.delete(item.id);
-      display(next, editing);
-      updateOrder();
-    }
-    minus.onclick = () => change((quantities.get(item.id) || 0) - 1);
-    plus.onclick = () => change((quantities.get(item.id) || 0) + 1);
-    input.oninput = () => change(input.value,true);
-    input.onblur = () => display(quantities.get(item.id) || 0);
+    minus.onclick = () => setQuantity(item.id,(quantities.get(item.id) || 0) - 1);
+    plus.onclick = () => setQuantity(item.id,(quantities.get(item.id) || 0) + 1);
+    input.oninput = () => {
+      if (input.value !== '') setQuantity(item.id,input.value);
+    };
+    input.onchange = () => {
+      if (input.value === '') setQuantity(item.id,0);
+    };
     display(quantities.get(item.id) || 0);
     quantity.append(minus,input,plus);
-    row.append(name,price,quantity);
+    return {element:quantity, display};
+  }
+
+  function selectionRow(item) {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    const actions = document.createElement('div');
+    actions.className = 'selection-actions';
+    const control = quantityControl(item);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'selection-remove';
+    remove.textContent = '삭제';
+    remove.setAttribute('aria-label',item.name + ' 선택 내역에서 삭제');
+    remove.onclick = () => setQuantity(item.id,0);
+    actions.append(control.element,remove);
+    row.append(label,actions);
+    return {row,label,control};
+  }
+
+  function itemRow(item) {
+    const row = document.createElement('div');
+    row.className = 'catalog-row';
+    const name = document.createElement('span');
+    name.className = 'item-name';
+    name.textContent = item.name;
+    const price = document.createElement('span');
+    price.className = 'item-price';
+    price.textContent = item.price;
+    const control = quantityControl(item);
+    catalogControls.set(item.id,{row,control});
+    row.classList.toggle('selected',quantities.has(item.id));
+    row.append(name,price,control.element);
     return row;
   }
 
   function draw() {
+    catalogControls.clear();
+    selectedRows.clear();
+    summary.replaceChildren();
     const sections = [];
     let previous;
     let section;
