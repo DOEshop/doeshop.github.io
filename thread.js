@@ -64,7 +64,7 @@ if (query.has('new')) {
   title('새 글 쓰기');
   const form = el('start');
   form.hidden = false;
-  el('byline').textContent = '로그인 없이 익명으로 게시됩니다.';
+  el('byline').textContent = '로그인 없이 닉네임으로 글을 쓸 수 있습니다.';
   const category = query.get('category');
   form.elements.category.value = ['디아블로4','POE2'].includes(category) ? category : category==='디아블로' ? '디아블로4' : '자유';
   form.elements.title.value = (query.get('title') || '').slice(0,90);
@@ -72,8 +72,11 @@ if (query.has('new')) {
     const title = form.elements.title.value.trim();
     const body = form.elements.body.value.trim();
     if (!title || !body) { el('problem').textContent='제목과 본문을 입력해 주세요.';return; }
+    const post = {category:form.elements.category.value,title,body};
+    const nickname = form.elements.nickname.value.trim();
+    if (nickname) post.author = nickname;
     const db = await guestClient();
-    const result = await db.from('board_posts').insert({category:form.elements.category.value,title,body}).select('id').single();
+    const result = await db.from('board_posts').insert(post).select('id').single();
     if (result.error) throw result.error;
     location.replace('thread.html?post='+result.data.id);
   });
