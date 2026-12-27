@@ -17,7 +17,9 @@
     home.hidden = open;
     prices.hidden = !open;
     document.body.classList.toggle('viewing-prices', open);
-    document.title = open ? title + ' · DOEshop' : homeTitle;
+    const boardOnly = location.hash === '#board';
+    home.querySelector('.games').style.display = boardOnly ? 'none' : '';
+    document.title = open ? title + ' · DOEshop' : boardOnly ? '자유게시판 · DOEshop' : homeTitle;
     if (open && prices.firstElementChild?.title !== title) {
       const frame = document.createElement('iframe');
       frame.title = title;

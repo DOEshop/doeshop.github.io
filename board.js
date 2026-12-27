@@ -1,6 +1,6 @@
 import {boardPosts} from './board-data.js';
 
-const fullList = new URLSearchParams(location.search).has('all');
+let fullList = location.hash === '#board';
 document.querySelector('.more').hidden = fullList;
 const rows = document.getElementById('rows');
 const message = document.getElementById('message');
@@ -45,7 +45,15 @@ for (const button of filters) button.onclick = () => {
   document.getElementById('write').href = 'thread.html?new=1&category=' + encodeURIComponent(filter);
   rows.replaceChildren();
   message.textContent = '게시글을 불러오는 중입니다.';
-  refresh();
+  if (filter === '자유' && location.hash !== '#board') location.hash = 'board';
+  else refresh();
 };
+window.addEventListener('hashchange', () => {
+  const boardOnly = location.hash === '#board';
+  if (fullList === boardOnly) return;
+  fullList = boardOnly;
+  document.querySelector('.more').hidden = fullList;
+  refresh();
+});
 refresh();
 window.addEventListener('pageshow',event => { if (event.persisted) refresh(); });
