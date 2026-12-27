@@ -31,9 +31,48 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     newId = crypto.randomUUID();
     feedback.textContent = '';
   }
+  const categoryList = form.querySelector('.category-rows');
+  const itemList = form.querySelector('.price-rows:not(.category-rows)');
+  function groupRows() {
+    const groups = new Map();
+    for (const row of rows) {
+      if (!groups.has(row.category)) groups.set(row.category, []);
+      groups.get(row.category).push(row);
+    }
+    return groups;
+  }
+  if (categoryList) {
+    bindPriceDrag(categoryList, (source, target, after) => {
+      const groups = groupRows();
+      const categories = [...groups.keys()];
+      const from = categories.indexOf(source);
+      const at = categories.indexOf(target);
+      if (from < 0 || at < 0 || from === at) return;
+      const to = at + Number(after) - Number(from < at);
+      if (to === from) return;
+      categories.splice(from, 1);
+      categories.splice(to, 0, source);
+      rows = categories.flatMap(category => groups.get(category));
+      orderChanged();
+    }, () => !save.disabled);
+  }
   function options(selected) {
     item.value = selected;
-    const list = form.querySelector('.price-rows');
+    if (categoryList) {
+      categoryList.replaceChildren(...Array.from(groupRows(), ([category, members]) => {
+        const entry = document.createElement('li');
+        entry.dataset.id = category;
+        const grip = document.createElement('span');
+        grip.className = 'price-grip';
+        grip.textContent = '⠿';
+        grip.setAttribute('aria-hidden','true');
+        const label = document.createElement('span');
+        label.textContent = (category || '미분류') + ' · ' + members.length + '개 항목';
+        entry.append(grip,label);
+        return entry;
+      }));
+    }
+    const list = itemList;
     list.replaceChildren(...rows.map((row,i) => {
       const entry = document.createElement('li');
       entry.dataset.id = row.id;
@@ -60,12 +99,17 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       return entry;
     }));
   }
+  function orderChanged() {
+    options(item.value);
+    setBusy(false);
+    feedback.textContent = sortSave.disabled ? '저장된 순서입니다.' : '순서 저장을 누르면 홈페이지에 반영됩니다.';
+  }
   form.elements.newItem.onclick = () => {
     options('');
     showItem();
     itemName.focus();
   };
-  bindPriceDrag(form.querySelector('.price-rows'), (id, target, after) => {
+  bindPriceDrag(itemList, (id, target, after) => {
     if (save.disabled) return;
     const from = rows.findIndex(row => row.id === id);
     const at = rows.findIndex(row => row.id === target);
@@ -73,9 +117,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     const to = at + Number(after) - Number(from < at);
     if (to === from) return;
     rows.splice(to,0,rows.splice(from,1)[0]);
-    options(item.value);
-    setBusy(false);
-    feedback.textContent = sortSave.disabled ? '저장된 순서입니다.' : '순서 저장을 누르면 홈페이지에 반영됩니다.';
+    orderChanged();
   }, () => !save.disabled);
   editor.hidden = false;
   form.hidden = true;
