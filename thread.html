@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>자유게시판 · DOEshop</title><link rel="stylesheet" href="site.css">
+<script defer src="thread.js"></script></head><body>
+<header><div class="bar wrap"><a class="brand" href="/">DOE<i>shop</i></a><nav aria-label="주 메뉴"><a href="/">홈</a><a href="https://invendiablo.github.io/">디아블로</a><a href="https://invenpoe2.github.io/">POE2</a><a href="/?all=1#board">자유게시판</a></nav></div></header>
+<main class="thread"><a class="back" href="/?all=1#board">← 자유게시판 목록</a>
+<article><span id="kind" class="tag">자유게시판</span><h1 id="heading">글 불러오는 중</h1>
+<p id="byline" class="note"></p><div id="body"></div></article>
+<form id="start" hidden><label>분류<select name="category"><option>자유</option><option>디아블로</option><option>POE2</option></select></label>
+<label>제목<input name="title" required maxlength="90" autocomplete="off"></label>
+<button class="write" type="submit">본문 작성하기</button></form>
+<section id="conversation" hidden><h2 id="conversationTitle">댓글</h2><p id="hint" class="note"></p><p id="widgetStatus" role="status">작성기를 불러오는 중입니다.</p><div class="giscus"></div></section>
+<p id="problem" role="alert"></p><noscript>게시판을 이용하려면 자바스크립트를 켜 주세요.</noscript>
+</main></body></html>
