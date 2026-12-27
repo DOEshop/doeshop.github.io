@@ -136,7 +136,7 @@
   </style>
 <link rel="stylesheet" href="purchase-panel.css">
 <script defer src="purchase-panel.js?v=2"></script>
-</head>
+<script type="module" src="poe-price-list.js?v=2"></script></head>
 
 <body>
 <header><div class="bar wrap">
@@ -157,6 +157,8 @@
   <div>1:1 채팅방 문의주시면 바로 도움드리겠습니다</div>
 </div>
 
+<div class="box"><div class="title">▶원하시는 템 부적말씀해주세요 재고확인해드립니다</div></div>
+<p id="price-status" role="status">가격을 불러오는 중입니다.</p>
 <div id="price-list"></div>
 
 <div class="box center">
@@ -177,123 +179,7 @@
   </div>
 </div>
 
-<script>
-const priceText = `
 
----------------------------------------
-
-▶원하시는 템 부적말씀해주세요 재고확인해드립니다
----------------------------------------
-▶금화
-1000억 = 2,000원
-3000억 = 6,000원
-5000억 = 9,500원
-9000억 = 17,000원
----------------------------------------
-▶룬워드
-1셋 = 12,000원
-3셋 = 34,000원
-5셋 = 50,000원
-10셋 = 90,000원
----------------------------------------
-▶일반 소굴열쇠
-1000개 = 4,500원
-2000개 = 7,000원
----------------------------------------
-▶상급 소굴열쇠
-1000개 = 2,000원
-2000개 = 4,000원
-3000개 = 6,000원
-5000개 = 10,000원
----------------------------------------
-▶고급 소굴열쇠
-1000개 = 2,000원
-2000개 = 4,000원
-3000개 = 6,000원
-5000개 = 10,000원
----------------------------------------
-▶온전한 호라드림 보석
-5개 = 5,000원
-10개 = 9,000원
-20개 = 17,000원
----------------------------------------
-▶선지자 십자가 (메피스토비축고)
-50개 = 4,000원
-100개 = 7,000원
-200개 = 12,000원
-300개 = 17,000원
-500개 = 28,000원
-1000개 = 50,000원
----------------------------------------
-▶쿨레 조율된 분광경
-500개 = 3,500원
-1000개 = 7,000원
-2000개 = 14,000원
----------------------------------------
-▶엔트로피/공격적인/숙련자/다채로운 등등
-500개 = 2,500원
-1000개 = 5,000원
-2000개 = 10,000원
----------------------------------------
-▶잊힌영혼
-1000개 = 3,000원
-3000개 = 5,000원
-5000개 = 7,000원
-10000개 = 12,000원
----------------------------------------
-▶메피스토 고행10단(키 포함)
-메피스토5회 = 8,000원
-메피스토10회 = 14,000원
-메피스토30회 = 35,000원
----------------------------------------
-▶바알런 버스
-바알런1시간 = 14,000원
-바알런2시간 = 25,000원
----------------------------------------
-1-70레벨+고행12 = 5,000원
-나락100단 1시간 = 8,000원
----------------------------------------
-
-`;
-
-const container = document.getElementById("price-list");
-
-const sections = priceText
-  .split(/\n\s*-{5,}\s*\n/)
-  .map(section => section.trim())
-  .filter(section => section.length > 0);
-   
-sections.forEach(section => {
-  const lines = section
-    .split("\n")
-    .map(line => line.trim())
-    .filter(line => line.length > 0);
-
-  if (lines.length === 0) return;
-
-  const box = document.createElement("div");
-  box.className = "box";
-
-  lines.forEach((line, index) => {
-    const div = document.createElement("div");
-
-    if (index === 0) {
-      div.className = "title";
-      div.textContent = line;
-    } else if (line.startsWith("(") && line.endsWith(")")) {
-      div.className = "line note";
-      div.textContent = line;
-    } else {
-      div.className = "line";
-      div.textContent = line;
-    }
-
-    box.appendChild(div);
-  });
-
-  container.appendChild(box);
-});
-</script>
 
 <div class="floating-links">
 <a class="itembus-button"
