@@ -1,4 +1,4 @@
-import {loadPrices} from './poe-price-data.js?v=2';
+import {loadPrices} from './poe-price-data.js?v=3';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
   const editor = document.getElementById(prefix + '-editor');
@@ -6,12 +6,18 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   const feedback = document.getElementById(prefix + '-feedback');
   const item = form.elements.namedItem('item');
   const {itemName, price} = form.elements;
-  const save = form.querySelector('button');
+  const save = form.querySelector('button[type=submit]');
+  const {up, down, sortSave} = form.elements;
+  let baseline = [];
   const remove = form.elements.namedItem('removeItem');
   const dialog = document.getElementById('price-delete');
   function setBusy(busy) {
     for (const control of form.elements) control.disabled = busy;
     remove.disabled = busy || !item.value;
+    const at = rows.findIndex(row => row.id === item.value);
+    up.disabled = busy || at <= 0;
+    down.disabled = busy || at < 0 || at === rows.length - 1;
+    sortSave.disabled = busy || rows.every((row,i) => row.id === baseline[i]);
   }
   let rows = [];
   let newId = crypto.randomUUID();
@@ -20,19 +26,48 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     if (form.elements.category) form.elements.category.value = row?.category || '';
     itemName.value = row?.name || '';
     price.value = row?.price || '';
-    remove.disabled = !row;
+    setBusy(false);
     newId = crypto.randomUUID();
     feedback.textContent = '';
   }
   function options(selected) {
-    item.replaceChildren(new Option('새 항목 등록',''), ...rows.map(row => new Option([row.category, row.name, row.price].filter(Boolean).join(' · '),row.id)));
+    item.replaceChildren(new Option('새 항목 등록',''), ...rows.map((row,i) => new Option((i+1) + '. ' + [row.category, row.name, row.price].filter(Boolean).join(' · '),row.id)));
     item.value = selected;
   }
   editor.hidden = false;
   form.hidden = true;
   try { rows = await loadPrices(db, table); }
   catch { feedback.textContent = '시세표를 불러올 수 없습니다. 새로고침해 주세요.'; return; }
+  baseline = rows.map(row => row.id);
+  function move(step) {
+    const id = item.value;
+    const index = rows.findIndex(row => row.id === id);
+    const next = index + step;
+    if (index < 0 || next < 0 || next >= rows.length) return;
+    [rows[index], rows[next]] = [rows[next], rows[index]];
+    options(id);
+    setBusy(false);
+    feedback.textContent = sortSave.disabled ? '저장된 순서입니다.' : '순서 저장을 누르면 홈페이지에 반영됩니다.';
+  }
+  up.onclick = () => move(-1);
+  down.onclick = () => move(1);
+  sortSave.onclick = async () => {
+    if (sortSave.disabled) return;
+    setBusy(true);
+    const ids = rows.map(row => row.id);
+    try {
+      const result = await db.rpc('save_price_order',{game_table:table, previous_ids:baseline, ordered_ids:ids});
+      if (result.error) throw result.error;
+      baseline = ids;
+      feedback.textContent = '시세표 순서를 저장했습니다.';
+    } catch (error) {
+      feedback.textContent = error.message === 'order_changed'
+        ? '다른 관리자가 목록을 변경했습니다. 새로고침 후 다시 정렬해 주세요.'
+        : '순서를 저장하지 못했습니다. 다시 시도해 주세요.';
+    } finally { setBusy(false); }
+  };
   options('');
+  setBusy(false);
   form.hidden = false;
   item.onchange = showItem;
   remove.onclick = () => {
@@ -55,6 +90,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
           feedback.textContent = '항목이 변경되었거나 이미 삭제되었습니다. 새로고침 후 확인해 주세요.';
           return;
         }
+        baseline = baseline.filter(id => id !== row.id);
         rows = rows.filter(entry => entry.id !== row.id);
         options('');
         showItem();
@@ -94,7 +130,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       }
       const value = {id,...values};
       if (original) rows[rows.indexOf(original)] = value;
-      else rows.push(value);
+      else { rows.push(value); baseline.push(id); }
       options(id);
       feedback.textContent = '저장했습니다. 홈페이지 시세표에 반영됩니다.';
     } catch { feedback.textContent = '저장 결과를 확인할 수 없습니다. 다시 시도해 주세요.'; }
