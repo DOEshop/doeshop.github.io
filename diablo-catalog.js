@@ -43,7 +43,7 @@ export function createCatalog(list, gameName = '디아블로4') {
         entry = selectionRow(item);
         selectedRows.set(item.id,entry);
       }
-      entry.subtotal.textContent = subtotalLabel;
+      entry.label.textContent = line;
       entry.control.display(quantity);
       if (entry.row !== nextEntry) summary.insertBefore(entry.row,nextEntry);
       nextEntry = entry.row.nextElementSibling;
@@ -125,32 +125,19 @@ export function createCatalog(list, gameName = '디아블로4') {
 
   function selectionRow(item) {
     const row = document.createElement('li');
-    const heading = document.createElement('div');
-    heading.className = 'selection-heading';
-    const category = document.createElement('strong');
-    category.textContent = '[' + (item.category || '미분류') + ']';
-    const formula = document.createElement('div');
-    formula.className = 'selection-formula';
-    const name = document.createElement('span');
-    name.className = 'selection-name';
-    name.textContent = name.title = item.name;
-    const price = document.createElement('span');
-    price.className = 'selection-price';
-    price.textContent = '· ' + item.price + ' ×';
+    const label = document.createElement('span');
+    const actions = document.createElement('div');
+    actions.className = 'selection-actions';
     const control = quantityControl(item);
-    control.element.querySelector('input').after('개');
-    const subtotal = document.createElement('strong');
-    subtotal.className = 'selection-subtotal';
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'selection-remove';
     remove.textContent = '삭제';
     remove.setAttribute('aria-label',item.name + ' 선택 내역에서 삭제');
     remove.onclick = () => setQuantity(item.id,0);
-    heading.append(category,remove);
-    formula.append(name,price,control.element,'=',subtotal);
-    row.append(heading,formula);
-    return {row,subtotal,control};
+    actions.append(control.element,remove);
+    row.append(label,actions);
+    return {row,label,control};
   }
 
   function itemRow(item) {
