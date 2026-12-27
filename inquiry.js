@@ -1,4 +1,4 @@
-import { projectUrl, publishableKey } from './inquiry-config.js';
+import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
 const game = new URLSearchParams(location.search).get('game') === 'poe' ? 'poe' : 'diablo';
