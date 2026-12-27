@@ -4,7 +4,7 @@ const drafts = new Map();
 let frame;
 let game;
 
-for (const link of document.querySelectorAll('a[aria-haspopup="dialog"]')) {
+for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria-haspopup="dialog"]')) {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !panel.showModal) return;
     event.preventDefault();
