@@ -4,21 +4,26 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>if (location.pathname !== "/admin0917") location.replace("/");</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>구매문의 관리 · DOEshop</title><link rel="stylesheet" href="site.css?v=nav3"><script type="module" src="inquiry.js?v=19"></script><link rel="stylesheet" href="price-order.css?v=3"></head>
-<body data-admin><header><div class="bar wrap">
-<a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
-<nav aria-label="주 메뉴"><a href="/">홈</a><a href="/#diablo-prices">디아블로4</a><a href="/#poe-prices">POE2</a><a href="/#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
-<a class="login" href="thread.html?new=1">게시글 작성</a>
-</div></header><main class="thread"><a class="back" href="/">← 홈</a>
-<h1 id="heading">구매문의 관리</h1>
-<p id="status" role="status">상담 연결을 확인하고 있습니다.</p>
+<script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 로그인 · DOEshop</title>
+<link rel="stylesheet" href="price-order.css?v=3"><link rel="stylesheet" href="admin-console.css">
+<script type="module" src="inquiry.js?v=console1"></script></head>
+<body data-admin><header class="mast"><div class="shell"><span class="brand">DOE<i>shop</i></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
+<div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
+<a href="#home">홈</a><a href="#inbox">상담 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a></nav>
+<main><h1 id="heading">관리자 로그인</h1>
+<p id="status" role="status">관리자 계정을 확인하고 있습니다.</p>
 <section id="auth" hidden><form id="login"><label>관리자 이메일<input name="email" type="email" autocomplete="email" required></label>
 <button>이메일 로그인 링크 받기</button>
 <details><summary>비밀번호로 로그인</summary><label>비밀번호<input name="password" type="password" autocomplete="current-password"></label><button name="passwordLogin">로그인</button></details>
 </form></section>
-<section id="workspace" hidden><button id="logout">로그아웃</button>
-<details id="diablo-price-editor" hidden><summary>디아블로4 시세표 관리</summary>
+<section id="workspace" hidden>
+<section data-view="home" hidden>
+<h2>상담 현황</h2><div class="metrics">
+<a href="#inbox"><span>전체 상담</span><strong id="total-count">—</strong></a>
+<a class="pending-card" href="#inbox"><span>미답변 상담</span><strong id="pending-count">—</strong></a></div>
+<h2>시세표 관리</h2><div class="shortcuts"><a href="#diablo">디아블로4 시세표 <span>→</span></a><a href="#poe">POE2 시세표 <span>→</span></a></div></section>
+<section data-view="diablo" hidden><div class="surface" id="diablo-price-editor" hidden>
 <form id="diablo-price-form"><input type="hidden" name="item">
 <details class="category-sort"><summary>분류 관리</summary>
 <p class="order-help">손잡이를 끌어 분류와 소속 항목을 함께 옮긴 뒤 ‘순서 저장’을 누르세요.</p>
@@ -29,8 +34,8 @@
 <div><button type="button" name="up" disabled>위로</button> <button type="button" name="down" disabled>아래로</button> <button type="button" name="sortSave" disabled>순서 저장</button></div>
 <label>분류<input name="category" maxlength="100" placeholder="예: 금화, 룬워드"></label><label>항목명<input name="itemName" maxlength="100" required></label>
 <label>가격<input name="price" maxlength="80" placeholder="금액과 단위 입력" required></label>
-<button type="submit">시세표에 저장</button> <button name="removeItem" type="button" disabled>항목 삭제</button></form><p id="diablo-price-feedback" role="status"></p></details>
-<details id="price-editor" hidden><summary>POE2 시세표 관리</summary>
+<button type="submit">시세표에 저장</button> <button name="removeItem" type="button" disabled>항목 삭제</button></form><p id="diablo-price-feedback" role="status"></p></div></section>
+<section data-view="poe" hidden><div class="surface" id="price-editor" hidden>
 <form id="price-form"><input type="hidden" name="item">
 <details class="category-sort"><summary>분류 관리</summary>
 <p class="order-help">손잡이를 끌어 분류와 소속 항목을 함께 옮긴 뒤 ‘순서 저장’을 누르세요.</p>
@@ -41,10 +46,10 @@
 <div><button type="button" name="up" disabled>위로</button> <button type="button" name="down" disabled>아래로</button> <button type="button" name="sortSave" disabled>순서 저장</button></div>
 <label>분류<input name="category" maxlength="100" placeholder="예: 화폐, 장비"></label><label>항목명<input name="itemName" maxlength="100" required></label>
 <label>가격<input name="price" maxlength="80" placeholder="금액과 단위 입력" required></label>
-<button type="submit">시세표에 저장</button> <button name="removeItem" type="button" disabled>항목 삭제</button></form><p id="price-feedback" role="status"></p></details>
-<div id="inbox" hidden><button id="soundToggle" disabled type="button" aria-pressed="false">알림음 켜기</button> <span id="soundStatus" role="status"></span><p><strong id="pending" role="status"></strong></p><label>전체 게임 문의<select id="rooms"></select></label></div>
-<div id="chat" hidden><h2>대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages"></ol>
-<form id="compose"><label>메시지<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button>보내기</button></form></div></section>
+<button type="submit">시세표에 저장</button> <button name="removeItem" type="button" disabled>항목 삭제</button></form><p id="price-feedback" role="status"></p></div></section>
+<section data-view="inbox" hidden><div class="surface" id="inbox" hidden><button id="soundToggle" disabled type="button" aria-pressed="false">알림음 켜기</button> <span id="soundStatus" role="status"></span><p><strong id="pending" role="status"></strong></p><div class="room-fields"><label>게임 필터<select id="room-game"><option value="">전체 게임</option><option value="diablo">디아블로4</option><option value="poe">POE2</option></select></label><label>상담 목록<select id="rooms"></select></label></div></div>
+<p id="chat-status" role="status"></p><div class="surface" id="chat" hidden><h2>대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages"></ol>
+<form id="compose"><label>메시지<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button>보내기</button></form></div></section></section>
 <dialog id="category-rename" aria-labelledby="rename-title">
 <form><h2 id="rename-title">분류명 변경</h2><p id="rename-description"></p>
 <label>새 분류명<input name="newCategory" maxlength="100" required autofocus></label>
@@ -55,4 +60,4 @@
 <form method="dialog"><button value="cancel" autofocus>취소</button> <button value="delete">분류 전체 삭제</button></form></dialog>
 <dialog id="price-delete" aria-labelledby="delete-title" aria-describedby="delete-description"><h2 id="delete-title">시세표 항목 삭제</h2>
 <p id="delete-description"></p><form method="dialog"><button value="cancel" autofocus>취소</button> <button value="delete">삭제하기</button></form></dialog>
-<noscript>구매문의를 이용하려면 자바스크립트를 켜 주세요.</noscript></main></body></html>
+<noscript>구매문의를 이용하려면 자바스크립트를 켜 주세요.</noscript></main></div></body></html>

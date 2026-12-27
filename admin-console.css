@@ -1,0 +1,68 @@
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+:root { color-scheme:light; font:16px/1.5 system-ui,"Malgun Gothic",sans-serif; color:#24251f; background:#f5f4ef; }
+body { margin:0; }
+button,input,select,textarea { font:inherit; }
+a { color:inherit; text-decoration:none; }
+:focus-visible { outline:3px solid #bd7824; outline-offset:3px; }
+.shell { width:min(1220px,94%); margin:auto; }
+.mast { background:#20221f; color:white; border-bottom:3px solid #dcac59; }
+.mast .shell { display:flex; gap:18px; align-items:center; min-height:68px; }
+.brand { font:italic 800 32px/1 Arial,sans-serif; letter-spacing:-.07em; }
+.brand i { color:#f5bb58; }
+.brand-context { padding-left:18px; border-left:1px solid #6f7369; font-size:.92rem; }
+#logout { margin-left:auto; background:transparent; color:white; border-color:#74766f; }
+.layout { display:flex; gap:clamp(20px,4vw,60px); align-items:flex-start; padding-bottom:52px; }
+#admin-nav { flex:0 0 180px; padding:28px 0; display:grid; gap:5px; position:sticky; top:0; }
+#admin-nav a { border-radius:6px; padding:10px 14px; font-weight:650; }
+#admin-nav a:hover,.shortcuts a:hover,.metrics a:hover { background:#f4e8cf; }
+#admin-nav a[aria-current] { background:#282b25; color:#ffce77; }
+#admin-nav p { font-size:.8rem; font-weight:700; color:#65685d; margin:22px 14px 2px; }
+main { flex:1; min-width:0; padding:28px 0; }
+.layout:not(:has(#admin-nav:not([hidden]))) main { max-width:460px; margin:6vh auto; }
+h1,h2 { line-height:1.25; letter-spacing:-.045em; }
+h1 { margin:0 0 24px; font-size:clamp(28px,4vw,42px); }
+h2 { margin:22px 0 12px; font-size:1.18rem; }
+#status:empty,#chat-status:empty { display:none; }
+.surface,#auth,dialog,.metrics a,.shortcuts a { background:#fff; border:1px solid #dadbd3; border-radius:12px; }
+.surface,#auth,dialog { padding:clamp(14px,2.5vw,28px); }
+.metrics,.shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.metrics a,.shortcuts a { padding:clamp(14px,2vw,24px); }
+.metrics span { display:block; color:#5a5e53; }
+.metrics strong { display:block; font-size:2.35rem; }
+.metrics .pending-card { background:#fff4d9; border-color:#dfc289; }
+.shortcuts a { display:flex; justify-content:space-between; gap:8px; font-weight:700; }
+.surface h2:first-child,dialog h2:first-child { margin-top:0; }
+button { cursor:pointer; border:1px solid #c5c8bd; background:#fafbf7; color:inherit; border-radius:7px; padding:7px 12px; }
+button:hover:enabled { border-color:#74796b; }
+button:disabled { opacity:.5; cursor:default; }
+button[type=submit],#compose button,#login>button { background:#282b25; color:#fff; border-color:#282b25; }
+button[name=removeItem],button[value=delete] { color:#972e24; }
+label { display:block; margin:12px 0; font-weight:650; }
+input:not([type=hidden]),select,textarea { display:block; width:100%; min-width:0; margin-top:4px; padding:9px; border:1px solid #b8bcb0; border-radius:6px; background:white; color:#25271f; }
+textarea { resize:vertical; }
+summary { cursor:pointer; font-weight:700; }
+details { margin:12px 0; }
+.order-help,#soundStatus,#status,#chat-status { color:#595d52; font-size:.92rem; }
+.room-fields { display:grid; grid-template-columns:minmax(8rem,1fr) minmax(0,3fr); gap:16px; }
+#pending { color:#75500f; }
+#messages { list-style:none; padding:8px; margin:12px 0; max-height:48vh; overflow:auto; background:#f6f7f3; border-radius:8px; }
+#messages li { max-width:88%; width:fit-content; padding:8px 12px; margin:8px 0; border-radius:9px; background:#fff; border:1px solid #dce0d6; white-space:pre-wrap; overflow-wrap:anywhere; }
+#messages .staff-message { background:#fff1cd; margin-left:auto; }
+.price-rows .price-choice { border:0; }
+.price-rows .price-choice[aria-pressed=true] { background:#fff0cd; }
+#compose button { display:block; margin-left:auto; }
+dialog { max-width:min(30rem,92%); color:inherit; }
+dialog::backdrop { background:#1d211b77; }
+@media(max-width:720px) {
+  .layout { display:block; }
+  #admin-nav { position:static; display:flex; flex-wrap:wrap; gap:2px; padding:12px 0; border-bottom:1px solid #d4d7cc; }
+  #admin-nav p { display:none; }
+  #admin-nav a { font-size:.9rem; padding:8px; }
+  main { padding-top:18px; }
+  .room-fields { grid-template-columns:1fr; gap:0; }
+  .shortcuts { grid-template-columns:1fr; }
+  .price-rows .price-grip { flex-basis:26px; }
+  .category-rows button { padding:5px; }
+  .mast .shell { gap:10px; }
+}

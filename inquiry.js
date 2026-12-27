@@ -69,15 +69,18 @@ async function start() {
   if (error) throw error;
   const user = data.user.id;
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') location.reload(); });
+  let consoleView;
   if (admin) {
     const role = await db.from('inquiry_staff').select('user_id').eq('user_id',user).maybeSingle();
     if (role.error) throw role.error;
     if (!role.data) {
       status('이 계정에는 구매문의 관리 권한이 없습니다.');
-      el('workspace').hidden = false;
+      el('logout').hidden = false;
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
+    const {setupAdminConsole} = await import('./admin-console.js');
+    consoleView = setupAdminConsole();
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
       import('./poe-price-editor.js?v=10').then(module => module.setupPriceEditor(db, prefix, table)).catch(() => {
@@ -96,6 +99,7 @@ async function start() {
   };
   const rooms = el('rooms');
   const selectedRoom = () => admin ? rooms.value : game + '/' + user;
+  const chatStatus = admin ? text => { el('chat-status').textContent = text; } : status;
   let version = 0;
   let messageLimit = 100;
   async function refresh() {
@@ -120,7 +124,9 @@ async function start() {
       const summary = el('pending');
       const countText = '미답변 문의 ' + pending.length + '건';
       if (summary && summary.textContent !== countText) summary.textContent = countText;
-      const options = pending.concat(answered).map(row => {
+      consoleView.setCounts(all.length,pending.length);
+      const gameFilter = el('room-game').value;
+      const options = pending.concat(answered).filter(row => !gameFilter || row.game === gameFilter).map(row => {
         const label = row.game === 'poe' ? 'POE2' : '디아블로4';
         const state = row.unanswered ? '[미답변] ' : '[답변 완료] ';
         return new Option(state + label + ' · 고객 ' + row.customer, row.game + '/' + row.customer);
@@ -128,10 +134,15 @@ async function start() {
       const selected = rooms.value;
       rooms.replaceChildren(...options);
       if (options.some(option => option.value === selected)) rooms.value = selected;
+      if (selected !== rooms.value) {
+        el('compose').reset();
+        el('messages').replaceChildren();
+        messageLimit = 100;
+      }
     }
     const key = selectedRoom();
     el('chat').hidden = !key;
-    if (!key) { status('접수된 구매문의가 없습니다.'); return; }
+    if (!key) { chatStatus('표시할 상담이 없습니다.'); return; }
     const [roomGame,customer] = key.split('/');
     const messages = [];
     let hasOlder = false;
@@ -158,9 +169,18 @@ async function start() {
       return li;
     }));
     if (atBottom && document.documentElement.classList.contains('embedded-chat')) history.scrollTop = history.scrollHeight;
-    status(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
+    chatStatus(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
   }
-  const update = () => refresh().catch(() => status('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.'));
+  const update = () => refresh().catch(() => {
+    chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
+    if (admin) consoleView.setCounts('—','—');
+  });
+  if (admin) el('room-game').onchange = () => {
+    rooms.replaceChildren();
+    el('chat').hidden = true;
+    chatStatus('상담 목록을 불러오는 중입니다.');
+    update();
+  };
   if (admin) el('older').onclick = () => { messageLimit += 100; update(); };
   if (rooms) rooms.onchange = () => { messageLimit = 100; el('messages').replaceChildren(); el('compose').reset(); update(); };
   el('compose').onsubmit = async event => {
@@ -178,7 +198,7 @@ async function start() {
       if (sent.error) throw sent.error;
       if (selectedRoom() === key && form.elements.body.value.trim() === body) form.reset();
       await update();
-    } catch { status('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
+    } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
     finally { button.disabled = false; }
   };
   if (admin && el('soundToggle')) {
