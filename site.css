@@ -17,3 +17,8 @@ table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:cent
 #messages li { margin-block: 10px; padding: 12px; border-radius: 6px; background: white; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 header nav a[aria-current], header nav a:active, header nav a[target="_blank"]:focus { color:#ffbd50; text-decoration:underline; text-underline-offset:.32em; text-decoration-thickness:2px; }
+
+@media (max-width:700px) {
+  body > header { position:sticky; top:0; z-index:10; }
+  #board { scroll-margin-top:6rem; }
+}
