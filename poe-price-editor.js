@@ -7,6 +7,12 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   const item = form.elements.namedItem('item');
   const {itemName, price} = form.elements;
   const save = form.querySelector('button');
+  const remove = form.elements.namedItem('removeItem');
+  const dialog = document.getElementById('price-delete');
+  function setBusy(busy) {
+    for (const control of form.elements) control.disabled = busy;
+    remove.disabled = busy || !item.value;
+  }
   let rows = [];
   let newId = crypto.randomUUID();
   function showItem() {
@@ -14,6 +20,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     if (form.elements.category) form.elements.category.value = row?.category || '';
     itemName.value = row?.name || '';
     price.value = row?.price || '';
+    remove.disabled = !row;
     newId = crypto.randomUUID();
     feedback.textContent = '';
   }
@@ -28,6 +35,35 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   options('');
   form.hidden = false;
   item.onchange = showItem;
+  remove.onclick = () => {
+    const row = rows.find(entry => entry.id === item.value);
+    if (!row || save.disabled || dialog.open) return;
+    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    const label = [row.category, row.name, row.price].filter(Boolean).join(' · ');
+    document.getElementById('delete-description').textContent =
+      game + ' 시세표에서 ‘' + label + '’ 항목을 삭제할까요?';
+    dialog.returnValue = 'cancel';
+    dialog.addEventListener('close', async () => {
+      if (dialog.returnValue !== 'delete') return;
+      setBusy(true);
+      try {
+        let query = db.from(table).delete().eq('id',row.id).eq('name',row.name).eq('price',row.price);
+        if (row.category !== undefined) query = query.eq('category',row.category);
+        const result = await query.select('id').maybeSingle();
+        if (result.error) throw result.error;
+        if (!result.data) {
+          feedback.textContent = '항목이 변경되었거나 이미 삭제되었습니다. 새로고침 후 확인해 주세요.';
+          return;
+        }
+        rows = rows.filter(entry => entry.id !== row.id);
+        options('');
+        showItem();
+        feedback.textContent = '시세표에서 삭제했습니다.';
+      } catch { feedback.textContent = '삭제 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.'; }
+      finally { setBusy(false); }
+    }, {once:true});
+    dialog.showModal();
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     const name = itemName.value.trim();
@@ -36,7 +72,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     if (save.disabled) return;
     const original = rows.find(row => row.id === item.value);
     const id = original?.id || newId;
-    for (const control of form.elements) control.disabled = true;
+    setBusy(true);
     try {
       const values = {name, price:amount};
       if (form.elements.category) values.category = form.elements.category.value.trim();
@@ -62,6 +98,6 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       options(id);
       feedback.textContent = '저장했습니다. 홈페이지 시세표에 반영됩니다.';
     } catch { feedback.textContent = '저장 결과를 확인할 수 없습니다. 다시 시도해 주세요.'; }
-    finally { for (const control of form.elements) control.disabled = false; }
+    finally { setBusy(false); }
   };
 }
