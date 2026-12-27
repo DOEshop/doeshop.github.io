@@ -1,5 +1,5 @@
 import {projectUrl, publishableKey} from './inquiry-config.js';
-import {loadPrices} from './poe-price-data.js?v=3';
+import {loadPrices} from './poe-price-data.js?v=4';
 
 const status = document.getElementById('price-status');
 const table = document.getElementById('price-table');
@@ -29,6 +29,27 @@ function renderGroups(prices) {
   }
   groups.replaceChildren(...boxes);
 }
+function renderPriceTable(prices) {
+  const bodies = [];
+  let previous;
+  let body;
+  for (const item of prices) {
+    if (!body || previous !== item.category) {
+      body = document.createElement('tbody');
+      const heading = document.createElement('th');
+      heading.scope = 'rowgroup';
+      heading.colSpan = 2;
+      heading.textContent = item.category || '미분류';
+      body.insertRow().append(heading);
+      bodies.push(body);
+      previous = item.category;
+    }
+    const row = body.insertRow();
+    row.insertCell().textContent = item.name;
+    row.insertCell().textContent = item.price;
+  }
+  table.replaceChildren(table.tHead, ...bodies);
+}
 const failure = () => { status.textContent = '가격을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; };
 async function start() {
   const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
@@ -42,12 +63,7 @@ async function start() {
       if (groups) {
         renderGroups(prices);
       } else {
-        table.tBodies[0].replaceChildren(...prices.map(item => {
-        const row = document.createElement('tr');
-        row.insertCell().textContent = item.name;
-        row.insertCell().textContent = item.price;
-        return row;
-      }));
+        renderPriceTable(prices);
         table.hidden = prices.length === 0;
       }
       status.textContent = prices.length ? '' : '아직 등록된 가격이 없습니다.';

@@ -1,5 +1,5 @@
 import {bindPriceDrag} from './price-order-drag.js';
-import {loadPrices} from './poe-price-data.js?v=3';
+import {loadPrices} from './poe-price-data.js?v=4';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
   const editor = document.getElementById(prefix + '-editor');
