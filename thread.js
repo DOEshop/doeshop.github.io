@@ -22,7 +22,7 @@ function bindSubmit(form,save) {
 async function loadComments() {
   const comments = [];
   for (;;) {
-    const params = {select:'id,body,created_at',post_id:'eq.'+id,order:'id.asc',limit:100};
+    const params = {select:'id,author,body,created_at',post_id:'eq.'+id,order:'id.asc',limit:100};
     if (comments.length) params.id='gt.'+comments.at(-1).id;
     const page = await readBoard('board_comments',params);
     comments.push(...page);
@@ -31,7 +31,7 @@ async function loadComments() {
   el('comments').replaceChildren(...comments.map(comment => {
     const entry = document.createElement('li');
     const by = document.createElement('small');
-    by.textContent = '익명 · '+displayDate(comment.created_at);
+    by.textContent = comment.author+' · '+displayDate(comment.created_at);
     const body = document.createElement('p');
     body.textContent = comment.body;
     entry.append(by,body);
@@ -51,8 +51,11 @@ async function openPost() {
   bindSubmit(el('reply'),async form => {
     const body = form.elements.body.value.trim();
     if (!body) { el('problem').textContent='댓글을 입력해 주세요.';return; }
+    const comment = {post_id:id,body};
+    const nickname = form.elements.nickname.value.trim();
+    if (nickname) comment.author = nickname;
     const db = await guestClient();
-    const result = await db.from('board_comments').insert({post_id:id,body});
+    const result = await db.from('board_comments').insert(comment);
     if (result.error) throw result.error;
     form.reset();
     el('problem').textContent = '댓글을 등록했습니다.';
