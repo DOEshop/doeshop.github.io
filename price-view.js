@@ -2,24 +2,26 @@
   const home = document.getElementById('home-view');
   const prices = document.getElementById('price-view');
   const homeTitle = document.title;
+  const titles = new Map([['#diablo-prices','디아블로 시세표'], ['#poe-prices','POE2 시세표']]);
   function render() {
-    const open = location.hash === '#diablo-prices';
+    const title = titles.get(location.hash);
+    const open = Boolean(title);
     home.hidden = open;
     prices.hidden = !open;
     document.body.classList.toggle('viewing-prices', open);
-    document.title = open ? '디아블로 시세표 · DOEshop' : homeTitle;
-    if (open && !prices.firstElementChild) {
+    document.title = open ? title + ' · DOEshop' : homeTitle;
+    if (open && prices.firstElementChild?.title !== title) {
       const frame = document.createElement('iframe');
-      frame.title = '디아블로 시세표';
-      frame.src = '/diablo-prices.html';
-      prices.append(frame);
+      frame.title = title;
+      frame.src = '/' + location.hash.slice(1) + '.html';
+      prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();
       if (location.hash === '#board') document.getElementById('board').scrollIntoView();
     }
   }
-  for (const link of document.querySelectorAll('a[href="/diablo-prices.html"]')) {
-    link.href = '#diablo-prices';
+  for (const link of document.querySelectorAll('a[href="/diablo-prices.html"], a[href="/poe-prices.html"]')) {
+    link.href = '#' + link.pathname.slice(1, -5);
   }
   window.addEventListener('hashchange', render);
   render();
