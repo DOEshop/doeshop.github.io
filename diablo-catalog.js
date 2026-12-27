@@ -1,3 +1,12 @@
+const wonFormat = new Intl.NumberFormat('ko-KR');
+
+function unitPriceInWon(label) {
+  const text = label.trim();
+  if (text === '무료') return 0n;
+  const match = /^(?:₩\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*(원)?$/.exec(text);
+  return match ? BigInt(match[1].replaceAll(',', '')) : null;
+}
+
 export function createCatalog(list, gameName = '디아블로4') {
   const quantities = new Map();
   const reset = document.getElementById('order-reset');
@@ -11,12 +20,17 @@ export function createCatalog(list, gameName = '디아블로4') {
 
   function updateOrder() {
     const lines = [];
-    let total = 0;
+    let totalQuantity = 0;
+    let totalWon = 0n;
+    let needsQuote = false;
     summary.replaceChildren();
     for (const item of prices) {
       const quantity = quantities.get(item.id);
       if (!quantity) continue;
-      total += quantity;
+      totalQuantity += quantity;
+      const unitPrice = unitPriceInWon(item.price);
+      if (unitPrice === null) needsQuote = true;
+      else totalWon += unitPrice * BigInt(quantity);
       const line = (item.category ? '[' + item.category + '] ' : '') + item.name +
         ' · 표시가 ' + item.price + ' · 수량 ' + quantity;
       lines.push(line);
@@ -24,8 +38,10 @@ export function createCatalog(list, gameName = '디아블로4') {
       entry.textContent = line;
       summary.append(entry);
     }
-    const message = lines.length ? [gameName + ' 구매문의', ...lines].join('\n') : '';
-    document.getElementById('order-count').textContent = total + '개';
+    const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
+    document.getElementById('order-total').textContent = totalLabel;
+    const message = lines.length ? [gameName + ' 구매문의', ...lines, totalLabel].join('\n') : '';
+    document.getElementById('order-count').textContent = totalQuantity + '개';
     document.getElementById('order-empty').hidden = lines.length > 0;
     reset.disabled = !lines.length;
     if (message.length > 2000) {
