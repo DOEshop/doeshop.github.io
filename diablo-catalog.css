@@ -78,7 +78,11 @@ body > header { position:sticky; top:0; z-index:10; }
 .diablo-page #order-inquiry { background:white; color:#111; }
 .diablo-page .order-actions .kakao { border-color:#626268; }
 @media(max-width:600px) {
-  .diablo-page .hero-inner { gap:10px; padding-block:24px 20px; }
-  .diablo-page .catalog-section { margin:16px 0; }
-  .diablo-page .catalog-section h2,.diablo-page .catalog-row { padding:10px 12px; }
+  .diablo-page .hero-inner { padding-block:12px 10px; gap:4px 8px; }
+  .diablo-page .hero-inner > p:last-child { font-size:14px; }
+  .diablo-page .catalog-section { margin:8px 0; }
+  .diablo-page .catalog-section h2 { padding:4px 9px; }
+  .diablo-page .catalog-row { grid-template-columns:minmax(0,1fr) minmax(0,72px) auto; gap:4px; padding:2px 6px; }
+  .diablo-page .item-name { grid-column:auto; line-height:1.2; }
+  .diablo-page .item-price { text-align:right; font-size:16px; }
 }
