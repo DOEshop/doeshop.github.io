@@ -15,17 +15,33 @@ async function start() {
   const { data, error } = await db.auth.getUser();
   if (!data.user) {
     el('auth').hidden = false;
-    status('이메일로 로그인하면 관리자와 비공개로 대화할 수 있습니다.');
-    el('auth').onsubmit = async event => {
+    status('관리자와 비공개로 대화할 수 있습니다.');
+    el('guest').onclick = async () => {
+      el('guest').disabled = true;
+      const result = await db.auth.signInAnonymously();
+      if (result.error) {
+        status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+        el('guest').disabled = false;
+      } else location.reload();
+    };
+    el('login').onsubmit = async event => {
       event.preventDefault();
       const form = event.currentTarget;
-      const signup = event.submitter?.name === 'register';
-      const credentials = { email: form.elements.email.value.trim(), password: form.elements.password.value };
-      const result = signup ? await db.auth.signUp({ ...credentials, options: { emailRedirectTo: location.href } })
-                            : await db.auth.signInWithPassword(credentials);
-      if (result.error) status(signup ? '가입하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.' : '로그인하지 못했습니다. 이메일 인증 및 입력 내용을 확인해 주세요.');
-      else if (result.data.session) location.reload();
-      else status('이메일의 인증 링크를 열고 로그인해 주세요.');
+      const email = form.elements.email.value.trim();
+      const button = event.submitter;
+      button.disabled = true;
+      try {
+        if (button.name === 'passwordLogin') {
+          const result = await db.auth.signInWithPassword({email, password: form.elements.password.value});
+          if (result.error) throw result.error;
+          location.reload();
+        } else {
+          const result = await db.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+          if (result.error) throw result.error;
+          status('관리자 이메일로 보낸 로그인 링크를 열어 주세요.');
+        }
+      } catch { status('로그인을 진행하지 못했습니다. 계정 정보를 확인하고 잠시 후 다시 시도해 주세요.'); }
+      finally { button.disabled = false; }
     };
     return;
   }
@@ -37,6 +53,7 @@ async function start() {
   const staff = Boolean(role.data);
   el('workspace').hidden = false;
   el('inbox').hidden = !staff;
+  el('logout').hidden = Boolean(data.user.is_anonymous);
   el('logout').onclick = async () => {
     const result = await db.auth.signOut();
     if (result.error) status('로그아웃하지 못했습니다. 다시 시도해 주세요.');

@@ -8,9 +8,14 @@
 </div></header><main class="thread"><a class="back" href="/">← 홈</a>
 <h1 id="heading">구매문의</h1>
 <p id="status" role="status">상담 연결을 확인하고 있습니다.</p>
-<form id="auth" hidden><label>이메일<input name="email" type="email" autocomplete="email" required></label>
-<label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
-<button>로그인</button> <button name="register">회원가입</button></form>
+<section id="auth" hidden>
+<button id="guest" type="button">고객 문의 시작</button>
+<p>같은 브라우저에서 다시 열면 답변을 확인할 수 있습니다. 브라우저 데이터를 지우면 이전 대화에 접근할 수 없습니다.</p>
+<details><summary>관리자 로그인</summary>
+<form id="login"><label>관리자 이메일<input name="email" type="email" autocomplete="email" required></label>
+<button>이메일 로그인 링크 받기</button>
+<details><summary>비밀번호로 로그인</summary><label>비밀번호<input name="password" type="password" autocomplete="current-password"></label><button name="passwordLogin">로그인</button></details>
+</form></details></section>
 <section id="workspace" hidden><button id="logout">로그아웃</button>
 <div id="inbox" hidden><label>상담할 문의<select id="rooms"></select></label></div>
 <div id="chat" hidden><h2>대화 내역</h2><ol id="messages"></ol>
