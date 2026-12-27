@@ -87,7 +87,7 @@ async function start() {
       const pageSize = 200;
       let before = null;
       while (true) {
-        let query = db.from('inquiry_inbox').select('game,customer,latest').order('latest',{ascending:false}).limit(pageSize);
+        let query = db.from('inquiry_inbox').select('game,customer,latest,unanswered').order('latest',{ascending:false}).limit(pageSize);
         if (before !== null) query = query.lt('latest',before);
         const list = await query;
         if (current !== version) return;
@@ -96,9 +96,16 @@ async function start() {
         if (list.data.length < pageSize) break;
         before = list.data.at(-1).latest;
       }
-      const options = all.map(row => {
+      // The query already orders each group by most recent message.
+      const pending = all.filter(row => row.unanswered);
+      const answered = all.filter(row => !row.unanswered);
+      const summary = el('pending');
+      const countText = '미답변 문의 ' + pending.length + '건';
+      if (summary && summary.textContent !== countText) summary.textContent = countText;
+      const options = pending.concat(answered).map(row => {
         const label = row.game === 'poe' ? 'POE2' : '디아블로';
-        return new Option(label + ' · 고객 ' + row.customer, row.game + '/' + row.customer);
+        const state = row.unanswered ? '[미답변] ' : '[답변 완료] ';
+        return new Option(state + label + ' · 고객 ' + row.customer, row.game + '/' + row.customer);
       });
       const selected = rooms.value;
       rooms.replaceChildren(...options);

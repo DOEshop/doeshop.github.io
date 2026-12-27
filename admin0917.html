@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><script>if (location.pathname !== "/admin0917") location.replace("/");</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>구매문의 관리 · DOEshop</title><link rel="stylesheet" href="site.css"><script type="module" src="inquiry.js?v=5"></script></head>
+<title>구매문의 관리 · DOEshop</title><link rel="stylesheet" href="site.css"><script type="module" src="inquiry.js?v=6"></script></head>
 <body data-admin><header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
 <nav aria-label="주 메뉴"><a href="/">홈</a><a href="https://invendiablo.github.io/">디아블로</a><a href="https://invenpoe2.github.io/">POE2</a><a href="/#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
@@ -13,7 +13,7 @@
 <details><summary>비밀번호로 로그인</summary><label>비밀번호<input name="password" type="password" autocomplete="current-password"></label><button name="passwordLogin">로그인</button></details>
 </form></section>
 <section id="workspace" hidden><button id="logout">로그아웃</button>
-<div id="inbox" hidden><label>전체 게임 문의<select id="rooms"></select></label></div>
+<div id="inbox" hidden><p><strong id="pending" role="status"></strong></p><label>전체 게임 문의<select id="rooms"></select></label></div>
 <div id="chat" hidden><h2>대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages"></ol>
 <form id="compose"><label>메시지<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button>보내기</button></form></div></section>
 <noscript>구매문의를 이용하려면 자바스크립트를 켜 주세요.</noscript></main></body></html>
