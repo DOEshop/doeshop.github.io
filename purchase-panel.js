@@ -2,14 +2,15 @@ const panel = document.getElementById('purchase-panel');
 const closeChat = () => panel.close();
 const drafts = new Map();
 let frame;
-let game;
+let draftKey;
 
 for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria-haspopup="dialog"]')) {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !panel.showModal) return;
     event.preventDefault();
     const url = new URL(link.href);
-    game = url.searchParams.get('game');
+    const game = url.searchParams.get('game');
+    draftKey = game + url.hash;
     const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' 구매문의';
     document.getElementById('purchase-title').textContent = title;
     frame = document.createElement('iframe');
@@ -18,7 +19,7 @@ for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria
       const doc = frame?.contentDocument;
       if (!doc) return;
       const input = doc.querySelector('#compose textarea');
-      if (input) input.value = drafts.get(game) || '';
+      if (input && drafts.has(draftKey)) input.value = drafts.get(draftKey);
       doc.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); closeChat(); }
       });
@@ -32,7 +33,8 @@ for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria
 panel.querySelector('button').addEventListener('click', closeChat);
 panel.addEventListener('close', () => {
   const input = frame?.contentDocument?.querySelector('#compose textarea');
-  if (input) drafts.set(game,input.value);
+  if (input?.value) drafts.set(draftKey,input.value);
+  else drafts.delete(draftKey);
   frame?.remove();
   frame = null;
 });

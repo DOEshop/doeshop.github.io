@@ -7,136 +7,11 @@
   <title>디아블로4 시세표 시즌16</title>
 
   <link rel="stylesheet" href="site.css?v=nav3">
-  <style>
-    body { background:#111; }
-    body > header { position:sticky; top:0; z-index:10; }
-    .embedded body > header { display:none; }
-    .price-content {
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: #fff;
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 20px;
-      line-height: 1.3;
-      font-size: 18px;
-    }
-
-    h1 {
-      text-align: center;
-      color: #ff4444;
-      font-size: 28px;
-      margin-bottom: 15px;
-    }
-
-    .box {
-      background: #1b1b1b;
-      border: 1px solid #444;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .title {
-      color: #ffd700;
-      font-size: 22px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .line {
-      margin: 0;
-      padding: 0;
-    }
-
-    .price-content a {
-      color: #4da6ff;
-      text-decoration: none;
-      word-break: break-all;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-    .note {
-      color: #bbb;
-      font-size: 15px;
-    }
-
-    .floating-links {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .inquiry-button,
-    .kakao-consult-button,
-    .itembus-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 15px 20px;
-      border-radius: 28px;
-      background: #fee500;
-      color: #191919;
-      font-size: 17px;
-      font-weight: bold;
-      line-height: 1.3;
-      white-space: nowrap;
-      word-break: normal;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .inquiry-button { background:#f0d7b0; color:#2a2015; }
-    .inquiry-button:hover { background:#ffe6bf; }
-    #purchase-panel { box-sizing:border-box; }
-    .kakao-consult-button:hover {
-      background: #f5dc00;
-    }
-
-    .itembus-button {
-      background: #4da6ff;
-      color: #111;
-    }
-
-    .itembus-button:hover {
-      background: #80bfff;
-    }
-
-    .inquiry-button:focus-visible,
-    .kakao-consult-button:focus-visible,
-    .itembus-button:focus-visible {
-      outline: 3px solid #fff;
-      outline-offset: 4px;
-    }
-
-    body { overflow-wrap:anywhere; }
-     .consult-actions { display:flex; flex-direction:column; gap:inherit; }
-    @media (max-width:600px), (pointer:coarse) and (max-height:600px) {
-      body { padding-bottom:calc(80px + env(safe-area-inset-bottom, 0px)); }
-      .floating-links { position:static; align-items:center; }
-      .consult-actions {
-        position:fixed;
-        right:calc(10px + env(safe-area-inset-right, 0px));
-        bottom:calc(10px + env(safe-area-inset-bottom, 0px));
-        z-index:1000;
-        flex-direction:row;
-        gap:6px;
-      }
-      .consult-actions a { box-sizing:border-box; min-height:44px; padding:8px 12px; gap:5px; font-size:15px; }
-      .consult-actions svg { width:18px; height:18px; }
-      h1 { font-size:22px; }
-    }
-  </style>
-<link rel="stylesheet" href="purchase-panel.css">
-<script defer src="purchase-panel.js?v=3"></script>
-<script type="module" src="poe-price-list.js?v=3"></script></head>
+  <link rel="stylesheet" href="diablo-catalog.css">
+  <link rel="stylesheet" href="purchase-panel.css">
+  <script defer src="purchase-panel.js?v=4"></script>
+  <script type="module" src="poe-price-list.js?v=5"></script>
+</head>
 
 <body>
 <header><div class="bar wrap">
@@ -144,74 +19,26 @@
 <nav aria-label="주 메뉴"><a href="/">홈</a><a href="/#diablo-prices" aria-current="page">디아블로4</a><a href="/#poe-prices">POE2</a><a href="/#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
 <a class="login" href="thread.html?new=1">게시글 작성</a>
 </div></header>
-<main class="price-content">
-
-<h1>▼▼▼▼▼ 디아블로4 시세표 시즌16 ▼▼▼▼▼</h1>
-
-<div class="box center">
-  <div>
-    <a href="https://open.kakao.com/o/sOgqwH0i">
-      https://open.kakao.com/o/sOgqwH0i
-    </a>
+<main class="catalog">
+  <div class="catalog-hero"><div class="hero-inner">
+    <p class="season">시즌 16</p><h1>디아블로4 <span>시세표</span></h1>
+    <p>원하는 품목의 수량을 선택해 구매를 문의하세요.</p>
+  </div></div>
+  <div class="catalog-inner">
+    <p id="price-status" role="status">가격을 불러오는 중입니다.</p>
+    <div id="price-list"></div>
+    <footer class="catalog-footer"><p>찾는 아이템이나 부적이 있다면 재고를 문의하세요.</p>
+      <a href="https://open.kakao.com/o/gtu45m1g" target="_blank" rel="noopener noreferrer">디오이 채팅방 ↗</a>
+      <a href="https://itembus.com/" target="_blank" rel="noopener noreferrer">아이템버스 ↗</a>
+    </footer>
   </div>
-  <div>1:1 채팅방 문의주시면 바로 도움드리겠습니다</div>
-</div>
-
-<div class="box"><div class="title">▶원하시는 템 부적말씀해주세요 재고확인해드립니다</div></div>
-<p id="price-status" role="status">가격을 불러오는 중입니다.</p>
-<div id="price-list"></div>
-
-<div class="box center">
-  <div class="title">디오이 채팅방</div>
-  <div>
-    <a href="https://open.kakao.com/o/gtu45m1g">
-      https://open.kakao.com/o/gtu45m1g
-    </a>
-  </div>
-</div>
-
-<div class="box center">
-  <div class="title">아이템 거래 사이트</div>
-  <div>
-    <a href="https://itembus.com/">
-      https://itembus.com/
-    </a>
-  </div>
-</div>
-
-
-
-<div class="floating-links">
-<a class="itembus-button"
-   href="https://itembus.com/"
-   target="_blank"
-   rel="noopener noreferrer"
-   aria-label="아이템버스 새 창으로 열기">
-  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-    <path d="M3 3h2l3 12h10l3-9H6"/>
-    <circle cx="9" cy="20" r="1"/>
-    <circle cx="18" cy="20" r="1"/>
-  </svg>
-  <span>아이템버스</span>
-</a>
-<div class="consult-actions">
-<a class="inquiry-button" href="inquiry.html?game=diablo" aria-haspopup="dialog">
-  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8 9h8m-8 4h5"/></svg>
-  <span>문의하기</span>
-</a>
-<a class="kakao-consult-button"
-   href="https://open.kakao.com/o/sOgqwH0i"
-   target="_blank"
-   rel="noopener noreferrer"
-   aria-label="카톡 상담하기 — 1:1 채팅방 새 창으로 열기">
-  <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-    <path d="M12 3C6.5 3 2 6.4 2 10.6c0 2.7 1.8 5.1 4.5 6.4l-1 4 4.5-2.9c.7.1 1.3.2 2 .2 5.5 0 10-3.4 10-7.7S17.5 3 12 3Z"/>
-  </svg>
-  <span>카톡 상담하기</span>
-</a>
-</div>
-</div>
-
+  <aside class="order-dock" aria-label="구매문의 선택 내역"><div class="dock-inner">
+    <div class="order-controls"><details id="order-details"><summary>선택 내역 <strong id="order-count">0개</strong></summary>
+      <div class="order-popover"><h2>선택한 품목</h2><ul id="order-items"></ul><p id="order-empty">선택한 품목이 없습니다.</p></div>
+    </details><button type="button" id="order-reset" disabled>초기화</button></div>
+    <div class="order-actions"><a class="kakao" href="https://open.kakao.com/o/sOgqwH0i" target="_blank" rel="noopener noreferrer">카톡 상담하기</a>
+      <a id="order-inquiry" href="inquiry.html?game=diablo" aria-haspopup="dialog">문의하기</a></div>
+  </div><p id="order-warning" role="status"></p></aside>
 </main>
 <dialog id="purchase-panel" aria-labelledby="purchase-title">
 <div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
