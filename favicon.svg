@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>디오이</title>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#171615"/>
+  <path fill="#FFD36B" fill-rule="evenodd" d="M15 13h17c12 0 20 7 20 18 0 12-9 20-22 20H12l5-30h10l-3.5 21H31c7 0 11-4 11-11 0-6-4-9-11-9H16.5Z"/>
+</svg>
