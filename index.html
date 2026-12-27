@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#161613">
 <title>DOEshop · 디아블로4와 POE2 커뮤니티</title>
 <link rel="stylesheet" href="site.css?v=nav8">
-<link rel="stylesheet" href="board.css"><script type="module" src="board.js?v=3"></script>
+<link rel="stylesheet" href="board.css"><script type="module" src="board.js?v=4"></script>
 <style>
 body.viewing-prices { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
 body.viewing-prices > header { flex:none; }
@@ -40,7 +40,7 @@ body.viewing-prices > header { flex:none; }
 <section id="board" aria-labelledby="boardTitle">
 <div class="boardhead"><h2 id="boardTitle">자유게시판</h2><a id="write" class="write" href="thread.html?new=1">글쓰기</a></div>
 <p class="note">게임 이야기와 질문을 나누세요. 글과 댓글은 로그인 없이 익명으로 작성할 수 있습니다.</p>
-<div class="filters" aria-label="게시글 분류" role="group"><button aria-pressed="true">전체</button><button aria-pressed="false">디아블로4</button><button aria-pressed="false">POE2</button><button aria-pressed="false">자유</button></div>
+<div class="filters" aria-label="게시글 분류" role="group"><button data-category="전체" aria-pressed="true">자유게시판</button><button aria-pressed="false">디아블로4</button><button aria-pressed="false">POE2</button></div>
 <table><thead><tr><th class="num">번호</th><th class="subject">제목</th><th class="author">작성자</th><th class="date">작성일</th><th>댓글</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="message" role="status">최근 게시글을 불러오는 중입니다.</p>
 <noscript>게시판을 이용하려면 자바스크립트를 켜 주세요.</noscript>

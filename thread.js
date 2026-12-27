@@ -44,7 +44,7 @@ async function openPost() {
   const [post] = await readBoard('board_posts',{select:'category,title,author,created_at,body',id:'eq.'+id});
   if (!post) throw new Error('삭제되었거나 존재하지 않는 게시글입니다.');
   title(post.title);
-  el('kind').textContent = post.category;
+  el('kind').textContent = post.category === '자유' ? '자유게시판' : post.category;
   el('byline').textContent = post.author+' · '+displayDate(post.created_at);
   el('body').textContent = post.body;
   el('conversation').hidden = false;

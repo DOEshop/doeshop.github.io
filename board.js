@@ -25,7 +25,7 @@ async function refresh() {
       const subject = cell(row,'','subject');
       const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = post.category;
+      tag.textContent = post.category === '자유' ? '자유게시판' : post.category;
       const link = document.createElement('a');
       link.href = 'thread.html?post=' + post.id;
       link.textContent = post.title;
@@ -40,7 +40,7 @@ async function refresh() {
   }
 }
 for (const button of filters) button.onclick = () => {
-  filter = button.textContent;
+  filter = button.dataset.category || button.textContent;
   for (const other of filters) other.setAttribute('aria-pressed', String(other===button));
   document.getElementById('write').href = 'thread.html?new=1&category=' + encodeURIComponent(filter);
   rows.replaceChildren();
