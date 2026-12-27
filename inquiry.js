@@ -212,7 +212,16 @@ async function start() {
       await update();
     };
   }
-  el('compose').onsubmit = async event => {
+  const compose = el('compose');
+  if (!admin) {
+    compose.elements.body.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
+          event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (!event.repeat && compose.elements.body.value.trim()) compose.requestSubmit();
+    });
+  }
+  compose.onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const body = form.elements.body.value.trim();
