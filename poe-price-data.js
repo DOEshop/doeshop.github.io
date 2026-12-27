@@ -12,7 +12,7 @@ async function readPages(fetchPage) {
 
 export function loadPrices(db, table = 'poe_prices') {
   return readPages(async offset => {
-    const result = await db.from(table).select(columns)
+    const result = await db.from(table).select(columns + ',is_hidden')
       .order('sort_rank',{ascending:true,nullsFirst:false}).order('created_at').order('id').range(offset, offset + pageSize - 1);
     if (result.error) throw result.error;
     return result.data;
@@ -22,6 +22,7 @@ export function loadPrices(db, table = 'poe_prices') {
 export function loadPublicPrices(projectUrl, publishableKey, table) {
   const url = new URL('/rest/v1/' + table, projectUrl);
   url.searchParams.set('select', columns);
+  url.searchParams.set('is_hidden', 'eq.false');
   url.searchParams.set('order','sort_rank.asc.nullslast,created_at.asc,id.asc');
   url.searchParams.set('limit',pageSize);
   return readPages(async offset => {

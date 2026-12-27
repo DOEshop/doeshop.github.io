@@ -1,5 +1,5 @@
 import {projectUrl, publishableKey} from './inquiry-config.js';
-import {loadPublicPrices} from './poe-price-data.js?v=5';
+import {loadPublicPrices} from './poe-price-data.js?v=6';
 
 const status = document.getElementById('price-status');
 import {createCatalog} from './diablo-catalog.js?v=6';

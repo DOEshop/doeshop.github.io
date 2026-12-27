@@ -1,5 +1,5 @@
 import {bindPriceDrag} from './price-order-drag.js';
-import {loadPrices} from './poe-price-data.js?v=4';
+import {loadPrices} from './poe-price-data.js?v=6';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
   const editor = document.getElementById(prefix + '-editor');
@@ -179,7 +179,6 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       button.className = 'price-choice';
       button.setAttribute('aria-pressed',String(row.id === selected));
       const label = document.createElement('span');
-      label.textContent = (i+1) + '. ' + [row.category,row.name].filter(Boolean).join(' · ');
       const amount = document.createElement('strong');
       amount.textContent = row.price;
       button.append(label,amount);
@@ -189,7 +188,31 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
         for (const other of list.querySelectorAll('.price-choice')) other.setAttribute('aria-pressed',String(other === button));
         showItem();
       };
-      entry.append(handle,button);
+      const visibility = document.createElement('button');
+      visibility.type = 'button';
+      function showVisibility() {
+        visibility.textContent = row.is_hidden ? '복구' : '숨김';
+        visibility.setAttribute('aria-label', row.name + ' ' + visibility.textContent);
+        label.textContent = (i+1) + '. ' + (row.is_hidden ? '[숨김] ' : '') +
+          [row.category,row.name].filter(Boolean).join(' · ');
+      }
+      showVisibility();
+      visibility.onclick = async () => {
+        if (save.disabled) return;
+        const next = !row.is_hidden;
+        setBusy(true);
+        try {
+          const result = await db.from(table).update({is_hidden:next}).eq('id',row.id)
+            .select('is_hidden').single();
+          if (result.error || result.data?.is_hidden !== next) throw new Error('visibility');
+          row.is_hidden = next;
+          showVisibility();
+          feedback.textContent = row.name + (next ? ' 항목을 시세표에서 숨겼습니다.' : ' 항목을 시세표에 복구했습니다.');
+        } catch {
+          feedback.textContent = '공개 상태를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
+        } finally { setBusy(false); }
+      };
+      entry.append(handle,button,visibility);
       return entry;
     }));
   }
@@ -307,7 +330,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
           return;
         }
       }
-      const value = {id,...values};
+      const value = {...original,id,...values};
       if (original) rows[rows.indexOf(original)] = value;
       else { rows.push(value); baseline.push(id); }
       options(id);
