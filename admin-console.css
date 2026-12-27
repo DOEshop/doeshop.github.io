@@ -66,3 +66,26 @@ dialog::backdrop { background:#1d211b77; }
   .category-rows button { padding:5px; }
   .mast .shell { gap:10px; }
 }
+.inbox-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.inbox-tools #pending { margin-right:auto; }
+.inbox-columns { display:grid; grid-template-columns:minmax(245px,.85fr) minmax(0,1.5fr); align-items:start; gap:14px; }
+.inbox-columns .surface { min-width:0; padding:16px; }
+.room-filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.room-panel label { margin:6px 0; font-size:.875rem; }
+#room-count { color:#52564b; font-size:.85rem; }
+#rooms { display:grid; gap:6px; max-height:60vh; overflow:auto; padding:3px; }
+#rooms button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; align-items:center; text-align:left; background:white; }
+#rooms button[aria-pressed=true] { background:#fff5df; border-color:#ac8239; box-shadow:inset 3px 0 #ac8239; }
+#rooms strong { font-size:.88rem; overflow-wrap:anywhere; }
+#rooms .waiting,#rooms .answered { padding:2px 5px; border-radius:4px; font-size:.72rem; }
+#rooms .waiting { background:#ffe2a8; color:#653d00; }
+#rooms .answered { background:#edf1e9; color:#40543f; }
+.room-preview,#rooms small { grid-column:1/-1; }
+.room-preview { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#rooms small,.reply-actions small { color:#64695b; }
+.reply-actions { display:flex; align-items:center; gap:8px; }
+.queue-actions { display:flex; gap:8px; justify-content:space-between; align-items:center; margin:6px 0; }
+@media(max-width:900px) {
+  .inbox-columns { grid-template-columns:minmax(0,1fr); }
+  #rooms { max-height:30vh; }
+}

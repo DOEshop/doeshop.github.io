@@ -6,8 +6,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=3"><link rel="stylesheet" href="admin-console.css?v=brand2"><link rel="stylesheet" href="board.css">
-<script type="module" src="inquiry.js?v=console5"></script></head>
+<link rel="stylesheet" href="price-order.css?v=3"><link rel="stylesheet" href="admin-console.css?v=inbox1"><link rel="stylesheet" href="board.css">
+<script type="module" src="inquiry.js?v=console6"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand">DOE<span>shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a></nav>
@@ -47,9 +47,24 @@
 <label>가격<input name="price" maxlength="80" placeholder="금액과 단위 입력" required></label>
 <button type="submit">시세표에 저장</button> <button name="removeItem" type="button" disabled>항목 삭제</button></form><p id="price-feedback" role="status"></p></div></section>
 <section data-view="board" hidden><div class="surface"><h2>자유게시판 게시글</h2><button id="reload-board" type="button">새로고침</button><p id="board-status" role="status"></p><ul id="board-posts"></ul></div></section>
-<section data-view="inbox" hidden><div class="surface" id="inbox" hidden><button id="soundToggle" disabled type="button" aria-pressed="false">알림음 켜기</button> <span id="soundStatus" role="status"></span><p><strong id="pending" role="status"></strong></p><div class="room-fields"><label>게임 필터<select id="room-game"><option value="">전체 게임</option><option value="diablo">디아블로4</option><option value="poe">POE2</option></select></label><label>상담 목록<select id="rooms"></select></label></div></div>
-<p id="chat-status" role="status"></p><div class="surface" id="chat" hidden><h2>대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages"></ol>
-<form id="compose"><label>메시지 · Enter 전송, Shift+Enter 줄바꿈<textarea name="body" rows="3" maxlength="2000" required></textarea></label><button>보내기</button></form></div></section></section>
+<section data-view="inbox" hidden>
+<div id="inbox" hidden>
+  <div class="inbox-tools"><strong id="pending">미답변 확인 중</strong><button id="soundToggle" disabled type="button" aria-pressed="false">알림음 켜기</button><span id="soundStatus"></span></div>
+  <div class="inbox-columns">
+    <section class="surface room-panel" aria-label="상담 목록">
+      <h2>상담 목록</h2>
+      <label>상담 검색<input id="room-search" type="search" placeholder="고객 번호 또는 최근 메시지"></label>
+      <div class="room-filters"><label>게임<select id="room-game"><option value="">전체 게임</option><option value="diablo">디아블로4</option><option value="poe">POE2</option></select></label>
+      <label>답변 상태<select id="room-state"><option value="">전체 상태</option><option value="pending">미답변</option><option value="answered">답변 완료</option></select></label></div>
+      <div class="queue-actions"><p id="room-count" role="status">목록을 불러오는 중입니다.</p><button id="next-pending" type="button" disabled>다음 미답변</button></div><div id="rooms"></div>
+    </section>
+    <section class="surface conversation-panel" aria-label="선택한 상담">
+      <p id="chat-status" role="status">목록에서 답장할 상담을 선택하세요.</p>
+      <div id="chat" hidden><h2 id="room-title">대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages" aria-label="대화 내역"></ol>
+      <form id="compose"><label>답장<textarea name="body" rows="3" maxlength="2000" required></textarea></label><div class="reply-actions"><small>Enter 전송 · Shift+Enter 줄바꿈</small><button>보내기</button></div></form></div>
+    </section>
+  </div>
+</div></section></section>
 <dialog id="category-rename" aria-labelledby="rename-title">
 <form><h2 id="rename-title">분류명 변경</h2><p id="rename-description"></p>
 <label>새 분류명<input name="newCategory" maxlength="100" required autofocus></label>

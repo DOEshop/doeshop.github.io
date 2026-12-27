@@ -102,52 +102,16 @@ async function start() {
     const result = await db.auth.signOut({scope:'local'});
     if (result.error) status('로그아웃하지 못했습니다. 다시 시도해 주세요.');
   };
-  const rooms = el('rooms');
-  const selectedRoom = () => admin ? rooms.value : game + '/' + user;
+  let inbox;
+  const selectedRoom = () => admin ? inbox.selected : game + '/' + user;
   const chatStatus = admin ? text => { el('chat-status').textContent = text; } : status;
   let version = 0;
   let messageLimit = 100;
   async function refresh() {
     const current = ++version;
-    if (admin) {
-      const all = [];
-      const pageSize = 200;
-      let before = null;
-      while (true) {
-        let query = db.from('inquiry_inbox').select('game,customer,latest,unanswered').order('latest',{ascending:false}).limit(pageSize);
-        if (before !== null) query = query.lt('latest',before);
-        const list = await query;
-        if (current !== version) return;
-        if (list.error) throw list.error;
-        all.push(...list.data);
-        if (list.data.length < pageSize) break;
-        before = list.data.at(-1).latest;
-      }
-      // The query already orders each group by most recent message.
-      const pending = all.filter(row => row.unanswered);
-      const answered = all.filter(row => !row.unanswered);
-      const summary = el('pending');
-      const countText = '미답변 문의 ' + pending.length + '건';
-      if (summary && summary.textContent !== countText) summary.textContent = countText;
-      consoleView.setCounts(all.length,pending.length);
-      const gameFilter = el('room-game').value;
-      const options = pending.concat(answered).filter(row => !gameFilter || row.game === gameFilter).map(row => {
-        const label = row.game === 'poe' ? 'POE2' : '디아블로4';
-        const state = row.unanswered ? '[미답변] ' : '[답변 완료] ';
-        return new Option(state + label + ' · 고객 ' + row.customer, row.game + '/' + row.customer);
-      });
-      const selected = rooms.value;
-      rooms.replaceChildren(...options);
-      if (options.some(option => option.value === selected)) rooms.value = selected;
-      if (selected !== rooms.value) {
-        el('compose').reset();
-        el('messages').replaceChildren();
-        messageLimit = 100;
-      }
-    }
     const key = selectedRoom();
     el('chat').hidden = !key;
-    if (!key) { chatStatus('표시할 상담이 없습니다.'); return; }
+    if (!key) { chatStatus('목록에서 답장할 상담을 선택하세요.'); return; }
     const [roomGame,customer] = key.split('/');
     const messages = [];
     let hasOlder = false;
@@ -173,21 +137,26 @@ async function start() {
       li.textContent = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR') + '\n' + row.body;
       return li;
     }));
-    if (atBottom && document.documentElement.classList.contains('embedded-chat')) history.scrollTop = history.scrollHeight;
+    if (atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
     chatStatus(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
   }
   const update = () => refresh().catch(() => {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
-    if (admin) consoleView.setCounts('—','—');
   });
-  if (admin) el('room-game').onchange = () => {
-    rooms.replaceChildren();
-    el('chat').hidden = true;
-    chatStatus('상담 목록을 불러오는 중입니다.');
-    update();
-  };
-  if (admin) el('older').onclick = () => { messageLimit += 100; update(); };
-  if (rooms) rooms.onchange = () => { messageLimit = 100; el('messages').replaceChildren(); el('compose').reset(); update(); };
+  if (admin) {
+    const {setupInbox} = await import('./staff-inbox.js?v=1');
+    inbox = setupInbox(db, consoleView, () => {
+      messageLimit = 100;
+      el('messages').replaceChildren();
+      el('older').hidden = true;
+      update();
+    });
+    el('older').onclick = () => { messageLimit += 100; update(); };
+  }
+  async function sync() {
+    if (admin) await inbox.refresh();
+    await update();
+  }
   if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
     const confirm = el('confirm-order');
     el('review-body').textContent = order;
@@ -233,15 +202,16 @@ async function start() {
       const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body});
       if (sent.error) throw sent.error;
       if (selectedRoom() === key && form.elements.body.value.trim() === body) form.reset();
-      await update();
+      if (admin) inbox.clearSentDraft(key,body);
+      await sync();
     } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
     finally { button.disabled = false; }
   };
   if (admin && el('soundToggle')) {
     const {setupInquirySound} = await import('./inquiry-sound.js?v=3');
-    setupInquirySound(db, user, () => { if (!document.hidden) update(); });
+    setupInquirySound(db, user, () => { if (!document.hidden) sync(); });
   }
-  await update();
-  setInterval(() => { if (!document.hidden) update(); }, 5000);
+  await sync();
+  setInterval(() => { if (!document.hidden) sync(); }, 5000);
 }
 start().catch(() => status('상담 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
