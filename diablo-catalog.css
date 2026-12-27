@@ -91,5 +91,19 @@ body > header { position:sticky; top:0; z-index:10; }
 #order-total { color:#ffd36b; font-variant-numeric:tabular-nums; }
 #order-reset { flex:none; }
 
-.selection-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; }
+.selection-heading,.selection-formula { display:flex; align-items:center; gap:6px; }
+.selection-heading { justify-content:space-between; margin-bottom:4px; }
+.selection-heading strong { color:#ffd36b; min-width:0; }
+.selection-remove { flex:none; }
+.selection-formula { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:15px; }
+.selection-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.selection-price,.selection-formula .quantity,.selection-subtotal { flex:none; }
+.selection-formula .quantity input { width:3ch; padding:0; }
+.selection-formula .quantity { font-size:13px; }
+.selection-subtotal { margin-left:auto; }
+@media(max-width:600px) {
+  .order-popover { padding:10px; width:min(420px,calc(100% - 16px)); left:8px; }
+  .selection-formula { gap:3px; font-size:13px; letter-spacing:-.035em; }
+  .selection-formula .quantity button { width:26px; height:38px; padding:0; }
+}
 .selection-remove { padding:8px 10px; min-height:40px; font:inherit; color:inherit; background:transparent; border:1px solid #626268; border-radius:6px; cursor:pointer; }
