@@ -20,3 +20,9 @@ header nav a[aria-current], header nav a:active, header nav a[target="_blank"]:f
   body > header { position:sticky; top:0; z-index:10; }
   #board { scroll-margin-top:6rem; }
 }
+
+.game { --card-ring:3px solid #ffd36b; }
+.game:active, .game:focus-visible, .game.is-pressed { outline:var(--card-ring); outline-offset:-3px; }
+@media (any-hover:hover) {
+  .game:hover { outline:var(--card-ring); outline-offset:-3px; }
+}
