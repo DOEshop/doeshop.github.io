@@ -123,6 +123,7 @@ export function setupInquirySound(db, userId, onMessage) {
     try { localStorage.setItem(preference, next ? 'on' : 'off'); } catch {}
     setEnabled(next, next);
   };
+  toggle.disabled = false;
   document.addEventListener('click', resumeAudio);
   document.addEventListener('keydown', resumeAudio);
   window.addEventListener('storage', event => {

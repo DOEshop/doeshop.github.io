@@ -160,7 +160,7 @@ async function start() {
     finally { button.disabled = false; }
   };
   if (admin && el('soundToggle')) {
-    const {setupInquirySound} = await import('./inquiry-sound.js?v=2');
+    const {setupInquirySound} = await import('./inquiry-sound.js?v=3');
     setupInquirySound(db, user, () => { if (!document.hidden) update(); });
   }
   await update();
