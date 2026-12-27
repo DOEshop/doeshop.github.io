@@ -8,13 +8,31 @@ function title(text) {
   document.title = text + ' · DOEshop';
 }
 function bindSubmit(form,save) {
+  const field = form.elements.nickname;
+  const storageKey = 'doeshop.board.nickname';
+  let edited = false;
+  function restoreNickname() {
+    if (edited) return;
+    try { field.value = localStorage.getItem(storageKey) || ''; } catch {}
+  }
+  restoreNickname();
+  field.addEventListener('input', () => { edited = true; });
+  window.addEventListener('pageshow', restoreNickname);
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) restoreNickname();
+  });
+  function rememberNickname(author) {
+    try { localStorage.setItem(storageKey,author); } catch {}
+    field.value = author;
+    edited = false;
+  }
   form.onsubmit = async event => {
     event.preventDefault();
     const button = form.querySelector('button');
     if (button.disabled) return;
     button.disabled = true;
     el('problem').textContent = '등록 중입니다.';
-    try { await save(form); }
+    try { await save(form,rememberNickname); }
     catch { el('problem').textContent = '등록 결과를 확인할 수 없습니다. 목록을 확인한 뒤 다시 시도해 주세요.'; }
     finally { button.disabled = false; }
   };
@@ -48,16 +66,17 @@ async function openPost() {
   el('byline').textContent = post.author+' · '+displayDate(post.created_at);
   el('body').textContent = post.body;
   el('conversation').hidden = false;
-  bindSubmit(el('reply'),async form => {
+  bindSubmit(el('reply'),async (form,rememberNickname) => {
     const body = form.elements.body.value.trim();
     if (!body) { el('problem').textContent='댓글을 입력해 주세요.';return; }
     const comment = {post_id:id,body};
     const nickname = form.elements.nickname.value.trim();
     if (nickname) comment.author = nickname;
     const db = await guestClient();
-    const result = await db.from('board_comments').insert(comment);
+    const result = await db.from('board_comments').insert(comment).select('author').single();
     if (result.error) throw result.error;
     form.reset();
+    rememberNickname(result.data.author);
     el('problem').textContent = '댓글을 등록했습니다.';
     try { await loadComments(); } catch { el('problem').textContent='댓글을 등록했습니다. 새로고침하면 확인할 수 있습니다.'; }
   });
@@ -71,7 +90,7 @@ if (query.has('new')) {
   const category = query.get('category');
   form.elements.category.value = ['디아블로4','POE2'].includes(category) ? category : category==='디아블로' ? '디아블로4' : '자유';
   form.elements.title.value = (query.get('title') || '').slice(0,90);
-  bindSubmit(form,async form => {
+  bindSubmit(form,async (form,rememberNickname) => {
     const title = form.elements.title.value.trim();
     const body = form.elements.body.value.trim();
     if (!title || !body) { el('problem').textContent='제목과 본문을 입력해 주세요.';return; }
@@ -79,8 +98,9 @@ if (query.has('new')) {
     const nickname = form.elements.nickname.value.trim();
     if (nickname) post.author = nickname;
     const db = await guestClient();
-    const result = await db.from('board_posts').insert(post).select('id').single();
+    const result = await db.from('board_posts').insert(post).select('id,author').single();
     if (result.error) throw result.error;
+    rememberNickname(result.data.author);
     location.replace('thread.html?post='+result.data.id);
   });
 } else openPost().catch(error=>{title('게시글 안내');el('problem').textContent=error.message;});
