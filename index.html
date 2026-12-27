@@ -8,13 +8,7 @@
 <link rel="stylesheet" href="site.css">
 <script src="board.js" defer></script>
 <link rel="stylesheet" href="purchase-panel.css">
-<script defer src="purchase-panel.js?v=2"></script><style>
-#diablo-price-dialog { box-sizing:border-box; width:min(760px,96vw); height:min(84dvh,860px); padding:0; border:0; border-radius:12px; background:#111; }
-#diablo-price-dialog[open] { display:flex; flex-direction:column; }
-#diablo-price-dialog::backdrop { background:#151412aa; }
-#diablo-price-dialog iframe { width:100%; flex:1; min-height:0; border:0; }
-html:has(#diablo-price-dialog[open]) { overflow:hidden; }
-</style></head>
+<script defer src="purchase-panel.js?v=2"></script></head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
@@ -27,7 +21,7 @@ html:has(#diablo-price-dialog[open]) { overflow:hidden; }
 <article class="game diablo"><div>
 <h2><a href="/diablo-prices.html">디아블로</a></h2>
 <div class="actions">
-<a id="diablo-price-link" aria-haspopup="dialog" class="gold" href="/diablo-prices.html">시세표 보기</a>
+<a class="gold" href="/diablo-prices.html">시세표 보기</a>
 <a aria-haspopup="dialog" href="inquiry.html?game=diablo">구매문의</a>
 <a href="https://open.kakao.com/o/sOgqwH0i">오픈카톡방</a>
 </div></div></article>
@@ -52,7 +46,4 @@ html:has(#diablo-price-dialog[open]) { overflow:hidden; }
 <div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
 <button type="button" aria-label="대화창 닫기">×</button></div>
 </dialog>
-<dialog id="diablo-price-dialog" aria-labelledby="price-heading">
-<div class="purchase-bar"><strong id="price-heading">디아블로 시세표</strong><button type="button" aria-label="시세표 닫기">×</button></div>
-</dialog>
-<script src="diablo-prices-dialog.js"></script></body></html>
+</body></html>
