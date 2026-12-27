@@ -6,8 +6,12 @@
   <script>if (window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>시세표 시즌16</title>
 
+  <link rel="stylesheet" href="site.css">
   <style>
-    body {
+    body { background:#111; }
+    body > header { position:sticky; top:0; z-index:10; }
+    .embedded body > header { display:none; }
+    .price-content {
       font-family: Arial, sans-serif;
       background: #111;
       color: #fff;
@@ -45,7 +49,7 @@
       padding: 0;
     }
 
-    a {
+    .price-content a {
       color: #4da6ff;
       text-decoration: none;
       word-break: break-all;
@@ -111,7 +115,7 @@
       outline: 3px solid #fff;
       outline-offset: 4px;
     }
-  .embedded .floating-links, .embedded .home-link { display:none; }
+
     body { overflow-wrap:anywhere; }
      .consult-actions { display:flex; flex-direction:column; gap:inherit; }
     @media (max-width:600px), (pointer:coarse) and (max-height:600px) {
@@ -135,7 +139,12 @@
 </head>
 
 <body>
-<a class="home-link" href="/">← DOEshop 홈</a>
+<header><div class="bar wrap">
+<a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
+<nav aria-label="주 메뉴"><a href="/">홈</a><a href="/diablo-prices.html">디아블로</a><a href="https://invenpoe2.github.io/">POE2</a><a href="/#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
+<a class="login" href="thread.html?new=1">게시글 작성</a>
+</div></header>
+<main class="price-content">
 
 <h1>▼▼▼▼▼ 시세표 시즌16 ▼▼▼▼▼</h1>
 
@@ -317,6 +326,7 @@ sections.forEach(section => {
 </div>
 </div>
 
+</main>
 <dialog id="purchase-panel" aria-labelledby="purchase-title">
 <div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
 <button type="button" aria-label="대화창 닫기">×</button></div>

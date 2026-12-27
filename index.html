@@ -8,14 +8,20 @@
 <link rel="stylesheet" href="site.css">
 <script src="board.js" defer></script>
 <link rel="stylesheet" href="purchase-panel.css">
-<script defer src="purchase-panel.js?v=2"></script></head>
+<script defer src="purchase-panel.js?v=2"></script><style>
+body.viewing-prices { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+body.viewing-prices > header { flex:none; }
+#price-view:not([hidden]) { flex:1; min-height:0; display:flex; background:#111; }
+#price-view iframe { width:100%; border:0; }
+</style>
+<script defer src="price-view.js"></script></head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
 <nav aria-label="주 메뉴"><a href="/">홈</a><a href="/diablo-prices.html">디아블로</a><a href="https://invenpoe2.github.io/">POE2</a><a href="#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
 <a class="login" href="thread.html?new=1">게시글 작성</a>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="home-view">
 <h1 class="sr">DOEshop 게임 커뮤니티</h1>
 <section class="games" aria-label="게임별 바로가기">
 <article class="game diablo"><div>
@@ -42,6 +48,7 @@
 <noscript>게시판을 이용하려면 자바스크립트를 켜 주세요.</noscript>
 <a class="more" href="?all=1#board">게시판 전체 보기 →</a>
 </section></main>
+<main id="price-view" hidden></main>
 <dialog id="purchase-panel" aria-labelledby="purchase-title">
 <div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
 <button type="button" aria-label="대화창 닫기">×</button></div>
