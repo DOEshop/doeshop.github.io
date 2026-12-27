@@ -1,8 +1,25 @@
-export function setupInquirySound(db, onMessage) {
+export function setupInquirySound(db, userId, onMessage) {
   const toggle = document.getElementById('soundToggle');
   const status = document.getElementById('soundStatus');
   let context;
   let active;
+  const preference = 'doeshop.staff.sound.' + userId;
+  let enabled = false;
+  let generation = 0;
+
+  function resumeAudio() {
+    if (enabled && context && context.state !== 'running') {
+      // A resume request can stay pending until a trusted gesture.
+      context.resume().catch(() => {});
+    }
+  }
+
+  function playbackStatus() {
+    if (!enabled) return;
+    status.textContent = context.state === 'running'
+      ? '알림음 켜짐'
+      : '알림음 켜짐 · 소리를 재생하려면 페이지를 한 번 클릭해 주세요.';
+  }
 
   function beep() {
     const at = context.currentTime;
@@ -39,8 +56,8 @@ export function setupInquirySound(db, onMessage) {
     }
     if (!changed) return;
     if (context.state !== 'running') {
-      stop();
-      status.textContent = '브라우저가 소리를 일시 중지했습니다. 알림음을 다시 켜 주세요.';
+      playbackStatus();
+      onMessage();
       return;
     }
     beep();
@@ -65,17 +82,25 @@ export function setupInquirySound(db, onMessage) {
     } finally { state.checking = false; }
   }
 
-  toggle.onclick = async () => {
-    if (active) {
-      stop();
+  async function setEnabled(value, preview = false) {
+    const attempt = ++generation;
+    enabled = value;
+    stop();
+    if (!enabled) {
       status.textContent = '알림음 꺼짐';
       return;
     }
-    toggle.disabled = true;
     try {
-      context ??= new AudioContext();
-      await context.resume();
+      if (!context) {
+        context = new AudioContext();
+        context.onstatechange = playbackStatus;
+      }
+      resumeAudio();
+      toggle.textContent = '알림음 끄기';
+      toggle.setAttribute('aria-pressed','true');
+      playbackStatus();
       const result = await db.from('inquiry_messages').select('id').order('id',{ascending:false}).limit(1);
+      if (attempt !== generation) return;
       if (result.error) throw result.error;
       const state = {cursor: result.data[0]?.id ?? 0, seen: new Set()};
       active = state;
@@ -84,13 +109,28 @@ export function setupInquirySound(db, onMessage) {
           event => notify(state,[event.new]))
         .subscribe(connection => { if (connection === 'SUBSCRIBED') catchUp(state); });
       state.timer = setInterval(() => catchUp(state), 20000);
-      toggle.textContent = '알림음 끄기';
-      toggle.setAttribute('aria-pressed','true');
-      status.textContent = '알림음 켜짐';
-      beep();
+      if (preview && context.state === 'running') beep();
     } catch {
+      if (attempt !== generation) return;
+      enabled = false;
       stop();
-      status.textContent = '알림음을 켜지 못했습니다. 다시 시도해 주세요.';
-    } finally { toggle.disabled = false; }
+      status.textContent = '알림음 연결에 실패했습니다. 다시 시도해 주세요.';
+    }
+  }
+
+  toggle.onclick = () => {
+    const next = !enabled;
+    try { localStorage.setItem(preference, next ? 'on' : 'off'); } catch {}
+    setEnabled(next, next);
   };
+  document.addEventListener('click', resumeAudio);
+  document.addEventListener('keydown', resumeAudio);
+  window.addEventListener('storage', event => {
+    if (event.key === preference && enabled !== (event.newValue === 'on')) {
+      setEnabled(event.newValue === 'on');
+    }
+  });
+  try {
+    if (localStorage.getItem(preference) === 'on') setEnabled(true);
+  } catch {}
 }
