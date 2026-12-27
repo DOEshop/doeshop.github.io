@@ -1,16 +1,48 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POE2 시세표 · DOEshop</title><link rel="stylesheet" href="site.css?v=nav3"><link rel="stylesheet" href="purchase-panel.css">
-<script defer src="purchase-panel.js?v=3"></script><script>if (window.parent !== window) document.documentElement.classList.add('embedded');</script>
-<style>.embedded body > header, .embedded main > .back { display:none; }#price-table th[scope="rowgroup"] { text-align:left; background:#eee7d9; color:#30291e; }</style><script type="module" src="poe-price-list.js?v=4"></script></head>
-<body><header><div class="bar wrap">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>if (window.parent !== window) document.documentElement.classList.add('embedded');</script>
+  <title>POE2 시세표 · DOEshop</title>
+
+  <link rel="stylesheet" href="site.css?v=nav3">
+  <link rel="stylesheet" href="diablo-catalog.css?v=2">
+  <link rel="stylesheet" href="purchase-panel.css">
+  <script defer src="purchase-panel.js?v=4"></script>
+  <script type="module" src="poe-price-list.js?v=6"></script>
+</head>
+
+<body class="poe-page">
+<header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
 <nav aria-label="주 메뉴"><a href="/">홈</a><a href="/#diablo-prices">디아블로4</a><a href="/#poe-prices" aria-current="page">POE2</a><a href="/#board">자유게시판</a><a href="https://itembus.com/" target="_blank" rel="noopener noreferrer" aria-label="아이템버스 (새 탭에서 열기)">아이템버스</a></nav>
 <a class="login" href="thread.html?new=1">게시글 작성</a>
-</div></header><main class="thread"><a class="back" href="/">← 홈</a>
-<h1>POE2 시세표</h1><p id="price-status" role="status">가격을 불러오는 중입니다.</p>
-<table id="price-table" hidden aria-label="POE2 항목별 가격" style="table-layout:fixed;overflow-wrap:anywhere;margin-bottom:20px"><thead><tr><th scope="col">항목</th><th scope="col">가격</th></tr></thead><tbody></tbody></table><a class="write" aria-haspopup="dialog" href="inquiry.html?game=poe">POE2 구매문의</a></main><dialog id="purchase-panel" aria-labelledby="purchase-title">
+</div></header>
+<main class="catalog">
+  <div class="catalog-hero"><div class="hero-inner">
+    <h1>POE2 <span>시세표</span></h1>
+    <p>원하는 품목의 수량을 선택해 구매를 문의하세요.</p>
+  </div></div>
+  <div class="catalog-inner">
+    <p id="price-status" role="status">가격을 불러오는 중입니다.</p>
+    <div id="price-list" data-game="poe"></div>
+    <footer class="catalog-footer"><p>찾는 아이템이 있다면 재고를 문의하세요.</p>
+      
+      <a href="https://itembus.com/" target="_blank" rel="noopener noreferrer">아이템버스 ↗</a>
+    </footer>
+  </div>
+  <aside class="order-dock" aria-label="구매문의 선택 내역"><div class="dock-inner">
+    <div class="order-controls"><details id="order-details"><summary>선택 내역 <strong id="order-count">0개</strong></summary>
+      <div class="order-popover"><h2>선택한 품목</h2><ul id="order-items"></ul><p id="order-empty">선택한 품목이 없습니다.</p></div>
+    </details><button type="button" id="order-reset" disabled>초기화</button></div>
+    <div class="order-actions"><a class="kakao" href="https://open.kakao.com/o/geKz5Drh" target="_blank" rel="noopener noreferrer">카톡 상담하기</a>
+      <a id="order-inquiry" href="inquiry.html?game=poe" aria-haspopup="dialog">문의하기</a></div>
+  </div><p id="order-warning" role="status"></p></aside>
+</main>
+<dialog id="purchase-panel" aria-labelledby="purchase-title">
 <div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
 <button type="button" aria-label="대화창 닫기">×</button></div>
 </dialog>
-</body></html>
+</body>
+</html>

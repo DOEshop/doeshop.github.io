@@ -1,4 +1,4 @@
-export function createCatalog(list) {
+export function createCatalog(list, gameName = '디아블로4') {
   const quantities = new Map();
   const reset = document.getElementById('order-reset');
   const inquiry = document.getElementById('order-inquiry');
@@ -24,7 +24,7 @@ export function createCatalog(list) {
       entry.textContent = line;
       summary.append(entry);
     }
-    const message = lines.length ? ['디아블로4 구매문의', ...lines].join('\n') : '';
+    const message = lines.length ? [gameName + ' 구매문의', ...lines].join('\n') : '';
     document.getElementById('order-count').textContent = total + '개';
     document.getElementById('order-empty').hidden = lines.length > 0;
     reset.disabled = !lines.length;

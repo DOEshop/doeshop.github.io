@@ -22,3 +22,7 @@ header nav a[aria-current], header nav a:active, header nav a[target="_blank"]:f
   body > header { position:sticky; top:0; z-index:10; }
   #board { scroll-margin-top:6rem; }
 }
+
+.game.diablo { background:#080809; }
+.game.diablo::before { background:repeating-linear-gradient(116deg,transparent 0 36px,#ffffff0e 37px,transparent 38px 60px),radial-gradient(ellipse at 100% 5%,#412526,transparent 62%); }
+.game.diablo::after { background:linear-gradient(90deg,#080809 5%,transparent 88%); }

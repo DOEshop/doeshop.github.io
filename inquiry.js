@@ -6,7 +6,7 @@ const admin = document.body.hasAttribute('data-admin');
 if (!admin) el('heading').textContent = (game === 'poe' ? 'POE2' : '디아블로4') + ' 구매문의';
 const status = message => { el('status').textContent = message; };
 
-if (!admin && game === 'diablo') {
+if (!admin) {
   const order = new URLSearchParams(location.hash.slice(1)).get('order');
   if (order && order.length <= el('compose').elements.body.maxLength) el('compose').elements.body.value = order;
 }
