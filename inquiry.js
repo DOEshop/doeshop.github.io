@@ -14,7 +14,7 @@ async function start() {
   const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
   // Existing email links may return to the project's original inquiry URL.
   if (!admin && (location.hash.includes('access_token=') || location.hash.includes('error_description=') || new URLSearchParams(location.search).has('code'))) {
-    location.replace('admin.html' + location.search + location.hash);
+    location.replace('/admin0917' + location.search + location.hash);
     return;
   }
   const makeClient = storageKey => createClient(projectUrl, publishableKey, {auth: storageKey ? {storageKey} : {}});
