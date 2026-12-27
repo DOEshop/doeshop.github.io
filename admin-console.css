@@ -9,7 +9,7 @@ a { color:inherit; text-decoration:none; }
 .mast { background:#20221f; color:white; border-bottom:3px solid #dcac59; }
 .mast .shell { display:flex; gap:18px; align-items:center; min-height:68px; }
 .brand { font:700 34px/1 Georgia,"Times New Roman",serif; letter-spacing:-.045em; color:#edb64f; white-space:nowrap; }
-.brand span { font-size:.83em; color:#faf7f0; }
+.brand span { margin-inline-start:.16em; font-size:.83em; color:#faf7f0; }
 .brand-context { padding-left:18px; border-left:1px solid #6f7369; font-size:.92rem; }
 #logout { margin-left:auto; background:transparent; color:white; border-color:#74766f; }
 .layout { display:flex; gap:clamp(20px,4vw,60px); align-items:flex-start; padding-bottom:52px; }
