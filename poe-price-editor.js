@@ -1,3 +1,4 @@
+import {bindPriceDrag} from './price-order-drag.js';
 import {loadPrices} from './poe-price-data.js?v=3';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
@@ -31,9 +32,51 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     feedback.textContent = '';
   }
   function options(selected) {
-    item.replaceChildren(new Option('새 항목 등록',''), ...rows.map((row,i) => new Option((i+1) + '. ' + [row.category, row.name, row.price].filter(Boolean).join(' · '),row.id)));
     item.value = selected;
+    const list = form.querySelector('.price-rows');
+    list.replaceChildren(...rows.map((row,i) => {
+      const entry = document.createElement('li');
+      entry.dataset.id = row.id;
+      const handle = document.createElement('span');
+      handle.className = 'price-grip';
+      handle.textContent = '⠿';
+      handle.setAttribute('aria-hidden','true');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'price-choice';
+      button.setAttribute('aria-pressed',String(row.id === selected));
+      const label = document.createElement('span');
+      label.textContent = (i+1) + '. ' + [row.category,row.name].filter(Boolean).join(' · ');
+      const amount = document.createElement('strong');
+      amount.textContent = row.price;
+      button.append(label,amount);
+      button.onclick = () => {
+        if (item.value === row.id) return;
+        item.value = row.id;
+        for (const other of list.querySelectorAll('.price-choice')) other.setAttribute('aria-pressed',String(other === button));
+        showItem();
+      };
+      entry.append(handle,button);
+      return entry;
+    }));
   }
+  form.elements.newItem.onclick = () => {
+    options('');
+    showItem();
+    itemName.focus();
+  };
+  bindPriceDrag(form.querySelector('.price-rows'), (id, target, after) => {
+    if (save.disabled) return;
+    const from = rows.findIndex(row => row.id === id);
+    const at = rows.findIndex(row => row.id === target);
+    if (from < 0 || at < 0 || from === at) return;
+    const to = at + Number(after) - Number(from < at);
+    if (to === from) return;
+    rows.splice(to,0,rows.splice(from,1)[0]);
+    options(item.value);
+    setBusy(false);
+    feedback.textContent = sortSave.disabled ? '저장된 순서입니다.' : '순서 저장을 누르면 홈페이지에 반영됩니다.';
+  }, () => !save.disabled);
   editor.hidden = false;
   form.hidden = true;
   try { rows = await loadPrices(db, table); }
@@ -69,7 +112,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   options('');
   setBusy(false);
   form.hidden = false;
-  item.onchange = showItem;
+
   remove.onclick = () => {
     const row = rows.find(entry => entry.id === item.value);
     if (!row || save.disabled || dialog.open) return;

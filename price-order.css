@@ -1,0 +1,10 @@
+.price-rows { list-style:none; padding:0; margin:0 0 12px; max-height:min(50vh,26rem); overflow-y:auto; overscroll-behavior:contain; }
+.price-rows li { display:flex; align-items:stretch; background:#fff; border-bottom:1px solid #ded7ca; min-height:44px; }
+.price-rows .price-choice { flex:1; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:.6rem; min-width:0; background:transparent; color:inherit; padding:.5rem; overflow-wrap:anywhere; }
+.price-choice[aria-pressed="true"] { background:#f7e4b8; }
+.price-choice strong { font-size:.9em; }
+.price-grip { flex:0 0 40px; display:grid; place-items:center; color:#645d50; cursor:grab; touch-action:none; user-select:none; font-size:1.3rem; }
+.price-rows .dragging { opacity:.55; }
+.price-rows .drop-before { box-shadow:inset 0 3px #95620e; }
+.price-rows .drop-after { box-shadow:inset 0 -3px #95620e; }
+.order-help { font-size:.9rem; }

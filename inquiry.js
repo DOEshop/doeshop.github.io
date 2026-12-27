@@ -70,7 +70,7 @@ async function start() {
     }
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
-      import('./poe-price-editor.js?v=4').then(module => module.setupPriceEditor(db, prefix, table)).catch(() => {
+      import('./poe-price-editor.js?v=5').then(module => module.setupPriceEditor(db, prefix, table)).catch(() => {
         el(prefix + '-editor').hidden = false;
         el(prefix + '-form').hidden = true;
         el(prefix + '-feedback').textContent = '시세표 편집기를 열 수 없습니다. 새로고침해 주세요.';
