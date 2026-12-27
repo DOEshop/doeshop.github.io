@@ -159,6 +159,10 @@ async function start() {
     } catch { status('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
     finally { button.disabled = false; }
   };
+  if (admin && el('soundToggle')) {
+    const {setupInquirySound} = await import('./inquiry-sound.js');
+    setupInquirySound(db, () => { if (!document.hidden) update(); });
+  }
   await update();
   setInterval(() => { if (!document.hidden) update(); }, 5000);
 }
