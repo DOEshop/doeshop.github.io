@@ -6,6 +6,14 @@
   function render() {
     const title = titles.get(location.hash);
     const open = Boolean(title);
+    const currentHash = open || location.hash === '#board' ? location.hash : '';
+    for (const link of document.querySelectorAll('header nav a')) {
+      if (link.origin === location.origin && link.hash === currentHash) {
+        link.setAttribute('aria-current', currentHash ? 'location' : 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
     home.hidden = open;
     prices.hidden = !open;
     document.body.classList.toggle('viewing-prices', open);
