@@ -56,6 +56,55 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       orderChanged();
     }, () => !save.disabled);
   }
+  function editCategory(category, members) {
+    const modal = document.getElementById('category-rename');
+    if (modal.open || save.disabled) return;
+    const renameForm = modal.querySelector('form');
+    const input = renameForm.elements.newCategory;
+    const status = modal.querySelector('.rename-status');
+    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    modal.querySelector('#rename-description').textContent =
+      game + '의 ‘' + (category || '미분류') + '’ 분류에 속한 모든 항목에 적용됩니다. 현재 ' + members.length + '개입니다.';
+    status.textContent = '';
+    input.value = category;
+    renameForm.elements.cancelRename.onclick = () => modal.close();
+    modal.oncancel = event => { if (input.disabled) event.preventDefault(); };
+    renameForm.onsubmit = async event => {
+      event.preventDefault();
+      const next = input.value.trim();
+      if (!next || next === category || groupRows().has(next)) {
+        status.textContent = !next ? '새 분류명을 입력해 주세요.' :
+          next === category ? '현재 이름과 같습니다.' : '이미 사용 중인 분류명입니다.';
+        input.focus();
+        return;
+      }
+      if (input.disabled) return;
+      for (const control of renameForm.elements) control.disabled = true;
+      setBusy(true);
+      try {
+        const result = await db.from(table).update({category:next}, {count:'exact'}).eq('category',category);
+        if (result.error) throw result.error;
+        if (!result.count) {
+          status.textContent = '변경할 항목이 없습니다. 새로고침 후 확인해 주세요.';
+          return;
+        }
+        if (members.some(row => row.id === item.value) && form.elements.category.value === category) {
+          form.elements.category.value = next;
+        }
+        for (const row of members) row.category = next;
+        options(item.value);
+        modal.close();
+        feedback.textContent = result.count + '개 항목의 분류명을 ‘' + next + '’로 변경했습니다.';
+      } catch {
+        status.textContent = '저장 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
+      } finally {
+        for (const control of renameForm.elements) control.disabled = false;
+        setBusy(false);
+      }
+    };
+    modal.showModal();
+    input.select();
+  }
   function options(selected) {
     item.value = selected;
     if (categoryList) {
@@ -68,7 +117,13 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
         grip.setAttribute('aria-hidden','true');
         const label = document.createElement('span');
         label.textContent = (category || '미분류') + ' · ' + members.length + '개 항목';
-        entry.append(grip,label);
+        label.className = 'category-label';
+        const rename = document.createElement('button');
+        rename.type = 'button';
+        rename.textContent = '이름 변경';
+        rename.setAttribute('aria-label', (category || '미분류') + ' 분류 이름 변경');
+        rename.onclick = () => editCategory(category, members);
+        entry.append(grip,label,rename);
         return entry;
       }));
     }

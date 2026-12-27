@@ -10,4 +10,8 @@
 .order-help { font-size:.9rem; }
 
 .category-sort { margin:12px 0; }
-.category-rows li > span:last-child { align-self:center; padding:.4rem; overflow-wrap:anywhere; }
+.category-rows li > .category-label { flex:1; align-self:center; padding:.4rem; overflow-wrap:anywhere; }
+
+.category-rows button { align-self:center; flex-shrink:0; }
+#category-rename { max-width:min(28rem,90vw); }
+#category-rename input { display:block; width:100%; box-sizing:border-box; }
