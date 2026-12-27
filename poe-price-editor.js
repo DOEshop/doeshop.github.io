@@ -105,6 +105,40 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     modal.showModal();
     input.select();
   }
+  function deleteCategory(category, members) {
+    const modal = document.getElementById('category-delete');
+    if (modal.open || save.disabled) return;
+    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    const name = category || '미분류';
+    const ids = members.map(row => row.id);
+    modal.querySelector('#category-delete-description').textContent =
+      game + ' 시세표에서 ‘' + name + '’ 분류와 포함된 항목 ' + ids.length +
+      '개를 모두 삭제할까요? 삭제하면 복구할 수 없습니다.';
+    modal.returnValue = 'cancel';
+    modal.addEventListener('close', async () => {
+      if (modal.returnValue !== 'delete') return;
+      setBusy(true);
+      try {
+        const {data, error} = await db.rpc('delete_price_category', {
+          game_table:table, category_name:category, expected_ids:ids
+        });
+        if (error) throw error;
+        if (data !== ids.length) throw new Error('unexpected_count');
+        const removed = new Set(ids);
+        const clearSelection = removed.has(item.value);
+        baseline = baseline.filter(id => !removed.has(id));
+        rows = rows.filter(row => !removed.has(row.id));
+        options(clearSelection ? '' : item.value);
+        if (clearSelection) showItem();
+        feedback.textContent = '‘' + name + '’ 분류와 항목 ' + data + '개를 삭제했습니다.';
+      } catch (error) {
+        feedback.textContent = error.message === 'category_changed'
+          ? '분류에 포함된 항목이 바뀌어 삭제를 중단했습니다. 새로고침 후 다시 확인해 주세요.'
+          : '삭제 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
+      } finally { setBusy(false); }
+    }, {once:true});
+    modal.showModal();
+  }
   function options(selected) {
     item.value = selected;
     if (categoryList) {
@@ -123,7 +157,12 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
         rename.textContent = '이름 변경';
         rename.setAttribute('aria-label', (category || '미분류') + ' 분류 이름 변경');
         rename.onclick = () => editCategory(category, members);
-        entry.append(grip,label,rename);
+        const removeCategory = document.createElement('button');
+        removeCategory.type = 'button';
+        removeCategory.textContent = '삭제';
+        removeCategory.setAttribute('aria-label', (category || '미분류') + ' 분류 삭제');
+        removeCategory.onclick = () => deleteCategory(category, members);
+        entry.append(grip,label,rename,removeCategory);
         return entry;
       }));
     }
