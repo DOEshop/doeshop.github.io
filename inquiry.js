@@ -68,6 +68,13 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
+    if (el('price-editor')) {
+      import('./poe-price-editor.js').then(module => module.setupPriceEditor(db)).catch(() => {
+        el('price-editor').hidden = false;
+        el('price-form').hidden = true;
+        el('price-feedback').textContent = '시세표 편집기를 열 수 없습니다. 새로고침해 주세요.';
+      });
+    }
     el('inbox').hidden = false;
   }
   el('workspace').hidden = false;
