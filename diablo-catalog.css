@@ -64,7 +64,7 @@ body > header { position:sticky; top:0; z-index:10; }
 .diablo-page .catalog-hero h1 span { color:white; font-weight:400; }
 .diablo-page .hero-inner > p:last-child { grid-column:1/-1; color:#c6c6c8; }
 .diablo-page .catalog-section { margin:24px 0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#0b0b0c; }
-.diablo-page .catalog-section h2 { background:#181819; color:#fff; border-bottom:1px solid var(--rule); padding:14px 18px; font-size:clamp(18px,2.4vw,24px); }
+.diablo-page .catalog-section h2 { background:#181819; color:#ffd36b; border-bottom:1px solid var(--rule); padding:14px 18px; font-size:clamp(18px,2.4vw,24px); }
 .diablo-page .catalog-row { padding:12px 18px; }
 .diablo-page .catalog-row:last-child { border:0; }
 .diablo-page .catalog-row.selected { background:#212122; box-shadow:inset 3px 0 #ededed; }
