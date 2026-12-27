@@ -10,8 +10,6 @@ table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:cent
   header nav a { white-space: nowrap; }
 }
 .game > div { width: 100%; }
-.game .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 27rem; }
-.game .actions a { display: grid; place-items: center; padding-inline: 2px; white-space: nowrap; }
 #compose textarea { display: block; width: 100%; padding: 10px; font: inherit; }
 #messages { list-style: none; padding: 0; }
 #messages li { margin-block: 10px; padding: 12px; border-radius: 6px; background: white; white-space: pre-wrap; overflow-wrap: anywhere; }
