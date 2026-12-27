@@ -49,18 +49,13 @@ async function start() {
       event.preventDefault();
       const form = event.currentTarget;
       const email = form.elements.email.value.trim();
-      const button = event.submitter;
+      const button = form.querySelector('button[type=submit]') || form.querySelector('button');
+      if (button.disabled) return;
       button.disabled = true;
       try {
-        if (button.name === 'passwordLogin') {
-          const result = await db.auth.signInWithPassword({email, password: form.elements.password.value});
-          if (result.error) throw result.error;
-          location.reload();
-        } else {
-          const result = await db.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
-          if (result.error) throw result.error;
-          status('관리자 이메일로 보낸 로그인 링크를 열어 주세요.');
-        }
+        const result = await db.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+        if (result.error) throw result.error;
+        status('관리자 이메일로 보낸 로그인 링크를 열어 주세요.');
       } catch { status('로그인을 진행하지 못했습니다. 계정 정보를 확인하고 잠시 후 다시 시도해 주세요.'); }
       finally { button.disabled = false; }
     };
