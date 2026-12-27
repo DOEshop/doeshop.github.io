@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#161613">
 <title>DOEshop · 디아블로4와 POE2 커뮤니티</title>
-<link rel="stylesheet" href="site.css?v=nav6">
+<link rel="stylesheet" href="site.css?v=nav7">
 <script src="board.js?v=2" defer></script>
 <style>
 body.viewing-prices { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
@@ -23,16 +23,14 @@ body.viewing-prices > header { flex:none; }
 <main class="wrap" id="home-view">
 <h1 class="sr">DOEshop 게임 커뮤니티</h1>
 <section class="games" aria-label="게임별 바로가기">
-<article class="game diablo"><div>
-<h2><a href="/diablo-prices.html">디아블로4</a></h2>
-<div class="actions">
-<a class="gold" href="/diablo-prices.html">시세표 보기</a>
-</div></div></article>
-<article class="game poe"><div>
-<h2><a href="https://invenpoe2.github.io/">POE2</a></h2>
-<div class="actions">
-<a class="gold" href="/poe-prices.html">시세표 보기</a>
-</div></div></article>
+<a class="game diablo" href="/diablo-prices.html" aria-label="디아블로4 시세표 보기"><div>
+<h2>디아블로4</h2>
+<span class="game-cta">시세표 보기</span>
+</div></a>
+<a class="game poe" href="/poe-prices.html" aria-label="POE2 시세표 보기"><div>
+<h2>POE2</h2>
+<span class="game-cta">시세표 보기</span>
+</div></a>
 </section>
 <section id="board" aria-labelledby="boardTitle">
 <div class="boardhead"><h2 id="boardTitle">자유게시판</h2><a id="write" class="write" href="thread.html?new=1">글쓰기</a></div>
