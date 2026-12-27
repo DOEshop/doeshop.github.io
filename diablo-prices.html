@@ -113,7 +113,22 @@
     }
   .embedded .floating-links, .embedded .home-link { display:none; }
     body { overflow-wrap:anywhere; }
-    @media (max-width:600px) { .floating-links { position:static; align-items:center; } h1 { font-size:22px; } }
+     .consult-actions { display:flex; flex-direction:column; gap:inherit; }
+    @media (max-width:600px), (pointer:coarse) and (max-height:600px) {
+      body { padding-bottom:calc(80px + env(safe-area-inset-bottom, 0px)); }
+      .floating-links { position:static; align-items:center; }
+      .consult-actions {
+        position:fixed;
+        right:calc(10px + env(safe-area-inset-right, 0px));
+        bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index:1000;
+        flex-direction:row;
+        gap:6px;
+      }
+      .consult-actions a { box-sizing:border-box; min-height:44px; padding:8px 12px; gap:5px; font-size:15px; }
+      .consult-actions svg { width:18px; height:18px; }
+      h1 { font-size:22px; }
+    }
   </style>
 <link rel="stylesheet" href="purchase-panel.css">
 <script defer src="purchase-panel.js?v=2"></script>
@@ -284,6 +299,7 @@ sections.forEach(section => {
   </svg>
   <span>아이템버스</span>
 </a>
+<div class="consult-actions">
 <a class="inquiry-button" href="inquiry.html?game=diablo" aria-haspopup="dialog">
   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8 9h8m-8 4h5"/></svg>
   <span>문의하기</span>
@@ -298,6 +314,7 @@ sections.forEach(section => {
   </svg>
   <span>카톡 상담하기</span>
 </a>
+</div>
 </div>
 
 <dialog id="purchase-panel" aria-labelledby="purchase-title">
