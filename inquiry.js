@@ -21,29 +21,51 @@ async function start() {
     status('비공개 상담을 준비 중입니다. 아직 문의를 접수하지 않습니다.');
     return;
   }
-  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
+  const { createClient } = window.supabase || await import('https://esm.sh/@supabase/supabase-js@2.49.4');
   const makeClient = storageKey => createClient(projectUrl, publishableKey, {auth: {...(storageKey ? {storageKey} : {}), detectSessionInUrl: admin}});
   let db = makeClient(admin ? 'doeshop-admin-session' : undefined);
-  let {data, error} = await db.auth.getUser();
-  if (!admin && data.user && !data.user.is_anonymous) {
-    // Preserve legacy customer sessions and isolate customers from old staff logins.
-    db = makeClient('doeshop-customer-session');
-    ({data, error} = await db.auth.getUser());
+  async function customerSession() {
+    const {data,error} = await db.auth.getSession();
+    if (error) throw error;
+    return data.session?.user;
   }
-  if (!data.user) {
-    el('auth').hidden = false;
-    if (!admin) {
-      status('관리자와 비공개로 대화할 수 있습니다.');
-      el('guest').onclick = async () => {
-        el('guest').disabled = true;
-        const result = await db.auth.signInAnonymously();
-        if (result.error) {
-          status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-          el('guest').disabled = false;
-        } else location.reload();
-      };
-      return;
+  let userRecord;
+  if (admin) {
+    const {data,error} = await db.auth.getUser();
+    if (error && data.user) throw error;
+    userRecord = data.user;
+  } else {
+    // The server validates the session token and row permissions on every message query.
+    userRecord = await customerSession();
+    if (userRecord && !userRecord.is_anonymous) {
+      db = makeClient('doeshop-customer-session');
+      userRecord = await customerSession();
     }
+    if (!userRecord) {
+      el('auth').hidden = false;
+      status('관리자와 비공개로 대화할 수 있습니다.');
+      userRecord = await new Promise(resolve => {
+        const guest = el('guest');
+        guest.onclick = async () => {
+          if (guest.disabled) return;
+          guest.disabled = true;
+          status('비공개 대화를 시작하고 있습니다.');
+          try {
+            const {data,error} = await db.auth.signInAnonymously();
+            if (error || !data.user) throw error || new Error('Missing guest session');
+            guest.onclick = null;
+            el('auth').hidden = true;
+            resolve(data.user);
+          } catch {
+            status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+            guest.disabled = false;
+          }
+        };
+      });
+    }
+    status('대화 내역을 불러오는 중입니다.');
+  }
+  if (!userRecord) {
     status('상담 관리자 계정으로 로그인해 주세요.');
     el('login').onsubmit = async event => {
       event.preventDefault();
@@ -61,8 +83,7 @@ async function start() {
     };
     return;
   }
-  if (error) throw error;
-  const user = data.user.id;
+  const user = userRecord.id;
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') location.reload(); });
   let consoleView;
   if (admin) {
