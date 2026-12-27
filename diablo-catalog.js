@@ -29,10 +29,12 @@ export function createCatalog(list, gameName = '디아블로4') {
       if (!quantity) continue;
       totalQuantity += quantity;
       const unitPrice = unitPriceInWon(item.price);
-      if (unitPrice === null) needsQuote = true;
-      else totalWon += unitPrice * BigInt(quantity);
+      const subtotal = unitPrice === null ? null : unitPrice * BigInt(quantity);
+      if (subtotal === null) needsQuote = true;
+      else totalWon += subtotal;
+      const subtotalLabel = subtotal === null ? '상담 후 확정' : wonFormat.format(subtotal) + '원';
       const line = (item.category ? '[' + item.category + '] ' : '') + item.name +
-        ' · 표시가 ' + item.price + ' · 수량 ' + quantity;
+        ' · ' + item.price + ' × ' + quantity + '개 = ' + subtotalLabel;
       lines.push(line);
       const entry = document.createElement('li');
       entry.textContent = line;
