@@ -62,7 +62,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     const renameForm = modal.querySelector('form');
     const input = renameForm.elements.newCategory;
     const status = modal.querySelector('.rename-status');
-    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    const game = table === 'diablo_prices' ? '디아블로4' : 'POE2';
     modal.querySelector('#rename-description').textContent =
       game + '의 ‘' + (category || '미분류') + '’ 분류에 속한 모든 항목에 적용됩니다. 현재 ' + members.length + '개입니다.';
     status.textContent = '';
@@ -108,7 +108,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   function deleteCategory(category, members) {
     const modal = document.getElementById('category-delete');
     if (modal.open || save.disabled) return;
-    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    const game = table === 'diablo_prices' ? '디아블로4' : 'POE2';
     const name = category || '미분류';
     const ids = members.map(row => row.id);
     modal.querySelector('#category-delete-description').textContent =
@@ -252,7 +252,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   remove.onclick = () => {
     const row = rows.find(entry => entry.id === item.value);
     if (!row || save.disabled || dialog.open) return;
-    const game = table === 'diablo_prices' ? '디아블로' : 'POE2';
+    const game = table === 'diablo_prices' ? '디아블로4' : 'POE2';
     const label = [row.category, row.name, row.price].filter(Boolean).join(' · ');
     document.getElementById('delete-description').textContent =
       game + ' 시세표에서 ‘' + label + '’ 항목을 삭제할까요?';

@@ -9,7 +9,7 @@ let loaded = false;
 
 function category(post) {
   if (post.category?.slug === 'announcements') return '공지';
-  return /^\[(디아블로|POE2)\]/i.exec(post.title)?.[1].toUpperCase() || '자유';
+  return /^\[(디아블로4?|POE2)\]/i.exec(post.title)?.[1].toUpperCase().replace(/^디아블로$/, '디아블로4') || '자유';
 }
 function cell(row, value, cls) {
   const td = row.insertCell();
@@ -29,7 +29,7 @@ function render() {
     tag.textContent = category(post);
     const link = document.createElement('a');
     link.href = 'thread.html?post=' + Number(post.number);
-    link.textContent = post.title.replace(/^\[(디아블로|POE2)\]\s*/i, '')  .replace(/ · [a-f0-9-]{36}$/i, '') || post.title;
+    link.textContent = post.title.replace(/^\[(디아블로4?|POE2)\]\s*/i, '')  .replace(/ · [a-f0-9-]{36}$/i, '') || post.title;
     subject.append(tag, link);
     cell(row, post.user?.login || '—', 'author');
     cell(row, new Date(post.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}), 'date');

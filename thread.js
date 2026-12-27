@@ -2,8 +2,10 @@
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const repo = 'DOEshop/doeshop.github.io';
-const categories = ['자유', '디아블로', 'POE2'];
-const cat = categories.includes(query.get('category')) ? query.get('category') : '자유';
+const categories = ['자유', '디아블로4', 'POE2'];
+const originalCategory = query.get('category');
+const requestedCategory = originalCategory === '디아블로' ? '디아블로4' : originalCategory;
+const cat = categories.includes(requestedCategory) ? requestedCategory : '자유';
 const suffix = / · [a-f0-9-]{36}$/i;
 function title(text) {
   $('heading').textContent = text;
@@ -45,8 +47,8 @@ async function openThread() {
   if (!res.ok) throw Error(res.status === 404 ? '삭제되었거나 존재하지 않는 글입니다.' : '게시글을 불러오지 못했습니다.');
   const post = await res.json();
   const native = suffix.test(post.title);
-  title(post.title.replace(suffix,'').replace(/^\[(디아블로|POE2)\]\s*/i,''));
-  $('kind').textContent = post.category?.slug === 'announcements' ? '공지' : (/^\[(디아블로|POE2)\]/i.exec(post.title)?.[1] || '자유');
+  title(post.title.replace(suffix,'').replace(/^\[(디아블로4?|POE2)\]\s*/i,''));
+  $('kind').textContent = post.category?.slug === 'announcements' ? '공지' : (/^\[(디아블로4?|POE2)\]/i.exec(post.title)?.[1].toUpperCase().replace(/^디아블로$/, '디아블로4') || '자유');
   $('byline').textContent = [native && post.user?.type === 'Bot' ? '' : post.user?.login, new Date(post.created_at).toLocaleDateString('ko-KR')].filter(Boolean).join(' · ');
   if (native) $('conversationTitle').textContent = '본문 및 댓글';
   else $('body').textContent = (post.body || '').replace(/\*\*([^*]+)\*\*/g,'$1');
@@ -59,7 +61,7 @@ if (query.has('new')) {
     title(subject);
     $('kind').textContent = cat;
     $('conversationTitle').textContent = '본문 작성';
-    widget('specific', (cat === '자유' ? '' : '['+cat+'] ') + subject + ' · ' + draft, true);
+    widget('specific', (cat === '자유' ? '' : '['+originalCategory+'] ') + subject + ' · ' + draft, true);
   } else {
     title('새 글 쓰기');
     const form = $('start');

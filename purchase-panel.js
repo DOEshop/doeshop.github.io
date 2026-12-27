@@ -10,7 +10,7 @@ for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria
     event.preventDefault();
     const url = new URL(link.href);
     game = url.searchParams.get('game');
-    const title = (game === 'poe' ? 'POE2' : '디아블로') + ' 구매문의';
+    const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' 구매문의';
     document.getElementById('purchase-title').textContent = title;
     frame = document.createElement('iframe');
     frame.title = title + ' 대화';

@@ -2,7 +2,7 @@
   const home = document.getElementById('home-view');
   const prices = document.getElementById('price-view');
   const homeTitle = document.title;
-  const titles = new Map([['#diablo-prices','디아블로 시세표'], ['#poe-prices','POE2 시세표']]);
+  const titles = new Map([['#diablo-prices','디아블로4 시세표'], ['#poe-prices','POE2 시세표']]);
   function render() {
     const title = titles.get(location.hash);
     const open = Boolean(title);
