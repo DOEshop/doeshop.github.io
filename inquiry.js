@@ -2,7 +2,8 @@ import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
 const game = new URLSearchParams(location.search).get('game') === 'poe' ? 'poe' : 'diablo';
-el('heading').textContent = (game === 'poe' ? 'POE2' : '디아블로') + ' 구매문의';
+const admin = document.body.hasAttribute('data-admin');
+if (!admin) el('heading').textContent = (game === 'poe' ? 'POE2' : '디아블로') + ' 구매문의';
 const status = message => { el('status').textContent = message; };
 
 async function start() {
@@ -11,19 +12,34 @@ async function start() {
     return;
   }
   const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.49.4');
-  const db = createClient(projectUrl, publishableKey);
-  const { data, error } = await db.auth.getUser();
+  // Existing email links may return to the project's original inquiry URL.
+  if (!admin && (location.hash.includes('access_token=') || location.hash.includes('error_description=') || new URLSearchParams(location.search).has('code'))) {
+    location.replace('admin.html' + location.search + location.hash);
+    return;
+  }
+  const makeClient = storageKey => createClient(projectUrl, publishableKey, {auth: storageKey ? {storageKey} : {}});
+  let db = makeClient(admin ? 'doeshop-admin-session' : undefined);
+  let {data, error} = await db.auth.getUser();
+  if (!admin && data.user && !data.user.is_anonymous) {
+    // Preserve legacy customer sessions and isolate customers from old staff logins.
+    db = makeClient('doeshop-customer-session');
+    ({data, error} = await db.auth.getUser());
+  }
   if (!data.user) {
     el('auth').hidden = false;
-    status('관리자와 비공개로 대화할 수 있습니다.');
-    el('guest').onclick = async () => {
-      el('guest').disabled = true;
-      const result = await db.auth.signInAnonymously();
-      if (result.error) {
-        status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-        el('guest').disabled = false;
-      } else location.reload();
-    };
+    if (!admin) {
+      status('관리자와 비공개로 대화할 수 있습니다.');
+      el('guest').onclick = async () => {
+        el('guest').disabled = true;
+        const result = await db.auth.signInAnonymously();
+        if (result.error) {
+          status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+          el('guest').disabled = false;
+        } else location.reload();
+      };
+      return;
+    }
+    status('상담 관리자 계정으로 로그인해 주세요.');
     el('login').onsubmit = async event => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -48,58 +64,95 @@ async function start() {
   if (error) throw error;
   const user = data.user.id;
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') location.reload(); });
-  const role = await db.from('inquiry_staff').select('user_id').maybeSingle();
-  if (role.error) throw role.error;
-  const staff = Boolean(role.data);
+  if (admin) {
+    const role = await db.from('inquiry_staff').select('user_id').eq('user_id',user).maybeSingle();
+    if (role.error) throw role.error;
+    if (!role.data) {
+      status('이 계정에는 구매문의 관리 권한이 없습니다.');
+      el('workspace').hidden = false;
+      el('logout').onclick = () => db.auth.signOut({scope:'local'});
+      return;
+    }
+    el('inbox').hidden = false;
+  }
   el('workspace').hidden = false;
-  el('inbox').hidden = !staff;
-  el('logout').hidden = Boolean(data.user.is_anonymous);
+  el('logout').hidden = !admin;
   el('logout').onclick = async () => {
-    const result = await db.auth.signOut();
+    const result = await db.auth.signOut({scope:'local'});
     if (result.error) status('로그아웃하지 못했습니다. 다시 시도해 주세요.');
   };
   const rooms = el('rooms');
-  const recipient = () => staff ? rooms.value : user;
+  const selectedRoom = () => admin ? rooms.value : game + '/' + user;
   let version = 0;
+  let messageLimit = 100;
   async function refresh() {
     const current = ++version;
-    if (staff) {
-      const list = await db.from('inquiry_inbox').select('customer').eq('game',game).order('latest',{ascending:false});
-      if (current !== version) return;
-      if (list.error) throw list.error;
+    if (admin) {
+      const all = [];
+      const pageSize = 200;
+      let before = null;
+      while (true) {
+        let query = db.from('inquiry_inbox').select('game,customer,latest').order('latest',{ascending:false}).limit(pageSize);
+        if (before !== null) query = query.lt('latest',before);
+        const list = await query;
+        if (current !== version) return;
+        if (list.error) throw list.error;
+        all.push(...list.data);
+        if (list.data.length < pageSize) break;
+        before = list.data.at(-1).latest;
+      }
+      const options = all.map(row => {
+        const label = row.game === 'poe' ? 'POE2' : '디아블로';
+        return new Option(label + ' · 고객 ' + row.customer, row.game + '/' + row.customer);
+      });
       const selected = rooms.value;
-      rooms.replaceChildren(...list.data.map(row => new Option('고객 ' + row.customer, row.customer)));
-      if (list.data.some(row => row.customer === selected)) rooms.value = selected;
+      rooms.replaceChildren(...options);
+      if (options.some(option => option.value === selected)) rooms.value = selected;
     }
-    const customer = recipient();
-    el('chat').hidden = !customer;
-    if (!customer) { status('접수된 구매문의가 없습니다.'); return; }
-    const result = await db.from('inquiry_messages').select('sender,body,created_at').eq('game',game)
-      .eq('customer',customer).order('id',{ascending:false}).limit(100);
-    if (current !== version || customer !== recipient()) return;
-    if (result.error) throw result.error;
-    el('messages').replaceChildren(...result.data.reverse().map(row => {
+    const key = selectedRoom();
+    el('chat').hidden = !key;
+    if (!key) { status('접수된 구매문의가 없습니다.'); return; }
+    const [roomGame,customer] = key.split('/');
+    const messages = [];
+    let hasOlder = false;
+    while (messages.length < messageLimit) {
+      const size = Math.min(100, messageLimit - messages.length);
+      let query = db.from('inquiry_messages').select('id,sender,body,created_at').eq('game',roomGame)
+        .eq('customer',customer).order('id',{ascending:false}).limit(size + 1);
+      if (messages.length) query = query.lt('id',messages.at(-1).id);
+      const result = await query;
+      if (current !== version || key !== selectedRoom()) return;
+      if (result.error) throw result.error;
+      messages.push(...result.data.slice(0,size));
+      hasOlder = result.data.length > size;
+      if (!hasOlder) break;
+    }
+    if (admin) el('older').hidden = !hasOlder;
+    el('messages').replaceChildren(...messages.reverse().map(row => {
       const li = document.createElement('li');
       const by = row.sender === customer ? '고객' : '관리자';
       li.textContent = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR') + '\n' + row.body;
       return li;
     }));
-    status(result.data.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
+    status(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
   }
   const update = () => refresh().catch(() => status('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.'));
-  rooms.onchange = () => { el('messages').replaceChildren(); el('compose').reset(); update(); };
+  if (admin) el('older').onclick = () => { messageLimit += 100; update(); };
+  if (rooms) rooms.onchange = () => { messageLimit = 100; el('messages').replaceChildren(); el('compose').reset(); update(); };
   el('compose').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const body = form.elements.body.value.trim();
-    if (!body || !recipient()) return;
+    const key = selectedRoom();
+    if (!body || !key) return;
+    const [roomGame,customer] = key.split('/');
     const button = form.querySelector('button');
     if (button.disabled) return;
     button.disabled = true;
     try {
-      const sent = await db.from('inquiry_messages').insert({ game, customer:recipient(), body });
+      const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body});
       if (sent.error) throw sent.error;
-      if (form.elements.body.value.trim() === body) form.reset();
+      if (selectedRoom() === key && form.elements.body.value.trim() === body) form.reset();
       await update();
     } catch { status('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
     finally { button.disabled = false; }
