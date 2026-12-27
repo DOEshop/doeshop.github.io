@@ -130,12 +130,16 @@ async function start() {
       if (!hasOlder) break;
     }
     if (admin) el('older').hidden = !hasOlder;
-    el('messages').replaceChildren(...messages.reverse().map(row => {
+    const history = el('messages');
+    const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
+    history.replaceChildren(...messages.reverse().map(row => {
       const li = document.createElement('li');
+      li.className = row.sender === customer ? 'customer-message' : 'staff-message';
       const by = row.sender === customer ? '고객' : '관리자';
       li.textContent = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR') + '\n' + row.body;
       return li;
     }));
+    if (atBottom && document.documentElement.classList.contains('embedded-chat')) history.scrollTop = history.scrollHeight;
     status(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
   }
   const update = () => refresh().catch(() => status('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.'));

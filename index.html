@@ -7,7 +7,8 @@
 <title>DOEshop · 디아블로와 POE2 커뮤니티</title>
 <link rel="stylesheet" href="site.css">
 <script src="board.js" defer></script>
-</head>
+<link rel="stylesheet" href="purchase-panel.css">
+<script defer src="purchase-panel.js"></script></head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈">DOE<i>shop</i></a>
@@ -21,14 +22,14 @@
 <h2><a href="https://invendiablo.github.io/">디아블로</a></h2>
 <div class="actions">
 <a class="gold" href="https://invendiablo.github.io/">시세표 보기</a>
-<a href="inquiry.html?game=diablo">구매문의</a>
+<a aria-haspopup="dialog" href="inquiry.html?game=diablo">구매문의</a>
 <a href="https://open.kakao.com/o/sOgqwH0i">오픈카톡방</a>
 </div></div></article>
 <article class="game poe"><div>
 <h2><a href="https://invenpoe2.github.io/">POE2</a></h2>
 <div class="actions">
 <a class="gold" href="poe-prices.html">시세표 보기</a>
-<a href="inquiry.html?game=poe">구매문의</a>
+<a aria-haspopup="dialog" href="inquiry.html?game=poe">구매문의</a>
 <a href="https://open.kakao.com/o/geKz5Drh">오픈카톡방</a>
 </div></div></article>
 </section>
@@ -41,4 +42,8 @@
 <noscript>게시판을 이용하려면 자바스크립트를 켜 주세요.</noscript>
 <a class="more" href="?all=1#board">게시판 전체 보기 →</a>
 </section></main>
+<dialog id="purchase-panel" aria-labelledby="purchase-title">
+<div class="purchase-bar"><strong id="purchase-title">구매문의</strong>
+<button type="button" aria-label="대화창 닫기">×</button></div>
+</dialog>
 </body></html>

@@ -1,0 +1,23 @@
+#purchase-panel { position:fixed; inset:auto 20px 20px auto; margin:0; padding:0; width:min(410px,calc(100vw - 32px)); height:min(620px,calc(100dvh - 40px)); max-width:none; max-height:none; border:1px solid #756447; border-radius:16px; background:#faf7f0; color:#211e19; box-shadow:0 16px 60px #16130e44; }
+#purchase-panel[open] { display:flex; flex-direction:column; }
+#purchase-panel::backdrop { background:#17141029; }
+.purchase-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 12px 8px 20px; background:#201f1b; color:#fff5df; }
+.purchase-bar strong { font-size:1.12rem; }
+.purchase-bar button { width:40px; height:40px; border:0; background:transparent; color:inherit; font:28px/1 system-ui; cursor:pointer; }
+#purchase-panel iframe { display:block; flex:1; min-height:0; width:100%; border:0; }
+html:has(#purchase-panel[open]) { overflow:hidden; }
+@media(max-width:600px) {
+  #purchase-panel { inset:auto 0 0; width:100%; height:min(740px,94dvh); border-radius:16px 16px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+}
+.embedded-chat,.embedded-chat body { height:100%; }
+.embedded-chat body > header,.embedded-chat .back,.embedded-chat #heading,.embedded-chat #chat h2 { display:none; }
+.embedded-chat .thread { margin:0; padding:14px; height:100%; display:flex; flex-direction:column; }
+.embedded-chat #status { margin:0 0 8px; color:#645b50; font-size:.88rem; }
+.embedded-chat #workspace:not([hidden]),.embedded-chat #chat:not([hidden]) { display:flex; flex-direction:column; flex:1; min-height:0; }
+.embedded-chat #messages { flex:1; min-height:0; margin:0; overflow:auto; overscroll-behavior:contain; }
+.embedded-chat #messages li { width:fit-content; max-width:88%; padding:10px 13px; border-radius:14px 14px 14px 3px; background:#fff; }
+.embedded-chat #messages .customer-message { margin-left:auto; background:#f6e3b9; border-radius:14px 14px 3px 14px; }
+.embedded-chat #compose { display:flex; align-items:end; gap:8px; padding-top:10px; border-top:1px solid #dcd4c8; }
+.embedded-chat #compose label { flex:1; margin:0; font-size:.85rem; }
+.embedded-chat #compose textarea { height:64px; resize:none; border:1px solid #c6bbaa; border-radius:8px; background:white; font-size:16px; }
+.embedded-chat #compose button,.embedded-chat #guest { border-radius:8px; background:#28251e; color:white; min-height:44px; padding:8px 14px; }
