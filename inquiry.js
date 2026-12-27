@@ -11,10 +11,8 @@ if (!admin) {
 }
 const status = message => { el('status').textContent = message; };
 
-if (!admin) {
-  const order = new URLSearchParams(location.hash.slice(1)).get('order');
-  if (order && order.length <= el('compose').elements.body.maxLength) el('compose').elements.body.value = order;
-}
+const order = !admin && new URLSearchParams(location.search).get('mode') === 'order'
+  && new URLSearchParams(location.hash.slice(1)).get('order');
 
 async function start() {
   if (!projectUrl || !publishableKey) {
@@ -190,6 +188,30 @@ async function start() {
   };
   if (admin) el('older').onclick = () => { messageLimit += 100; update(); };
   if (rooms) rooms.onchange = () => { messageLimit = 100; el('messages').replaceChildren(); el('compose').reset(); update(); };
+  if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
+    const confirm = el('confirm-order');
+    el('review-body').textContent = order;
+    el('message-entry').hidden = true;
+    el('order-review').hidden = false;
+    confirm.onclick = async () => {
+      if (confirm.disabled) return;
+      confirm.disabled = true;
+      el('review-status').textContent = '주문을 전송하고 있습니다.';
+      try {
+        const {error} = await db.from('inquiry_messages').insert({game, customer:user, body:order});
+        if (error) throw error;
+      } catch {
+        el('review-status').textContent = '전송을 확인하지 못했습니다. 대화 내역을 확인한 후 다시 시도해 주세요.';
+        confirm.disabled = false;
+        await update();
+        return;
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      el('order-review').hidden = true;
+      el('message-entry').hidden = false;
+      await update();
+    };
+  }
   el('compose').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
