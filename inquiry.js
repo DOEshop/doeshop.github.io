@@ -42,26 +42,17 @@ async function start() {
       userRecord = await customerSession();
     }
     if (!userRecord) {
-      el('auth').hidden = false;
-      status('관리자와 비공개로 대화할 수 있습니다.');
-      userRecord = await new Promise(resolve => {
-        const guest = el('guest');
-        guest.onclick = async () => {
-          if (guest.disabled) return;
-          guest.disabled = true;
-          status('비공개 대화를 시작하고 있습니다.');
-          try {
-            const {data,error} = await db.auth.signInAnonymously();
-            if (error || !data.user) throw error || new Error('Missing guest session');
-            guest.onclick = null;
-            el('auth').hidden = true;
-            resolve(data.user);
-          } catch {
-            status('문의를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-            guest.disabled = false;
-          }
-        };
-      });
+      status('비공개 대화를 시작하고 있습니다.');
+      try {
+        const {data,error} = await db.auth.signInAnonymously();
+        if (error || !data.user) throw error || new Error('Missing guest session');
+        userRecord = data.user;
+      } catch {
+        status('연결하지 못했습니다. 잠시 후 다시 연결해 주세요.');
+        el('auth').hidden = false;
+        el('retry').onclick = () => location.reload();
+        return;
+      }
     }
     status('대화 내역을 불러오는 중입니다.');
   }
