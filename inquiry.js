@@ -3,7 +3,12 @@ import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 const el = id => document.getElementById(id);
 const game = new URLSearchParams(location.search).get('game') === 'poe' ? 'poe' : 'diablo';
 const admin = document.body.hasAttribute('data-admin');
-if (!admin) el('heading').textContent = (game === 'poe' ? 'POE2' : '디아블로4') + ' 구매문의';
+if (!admin) {
+  const action = new URLSearchParams(location.search).get('mode') === 'order' ? '주문' : '구매문의';
+  const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
+  el('heading').textContent = title;
+  document.title = title + ' · DOEshop';
+}
 const status = message => { el('status').textContent = message; };
 
 if (!admin) {

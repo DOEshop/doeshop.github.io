@@ -50,7 +50,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     }
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
-    const message = lines.length ? [gameName + ' 구매문의', ...lines, totalLabel].join('\n') : '';
+    const message = lines.length ? [gameName + ' 주문', ...lines, totalLabel].join('\n') : '';
     document.getElementById('order-count').textContent = totalQuantity + '개';
     document.getElementById('order-empty').hidden = lines.length > 0;
     reset.disabled = !lines.length;

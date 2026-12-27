@@ -10,8 +10,9 @@ for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria
     event.preventDefault();
     const url = new URL(link.href);
     const game = url.searchParams.get('game');
-    draftKey = game + url.hash;
-    const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' 구매문의';
+    draftKey = url.href;
+    const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
+    const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
     document.getElementById('purchase-title').textContent = title;
     frame = document.createElement('iframe');
     frame.title = title + ' 대화';
