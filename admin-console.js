@@ -1,8 +1,11 @@
+import {setupBoardAdmin} from './board-admin.js';
+
 const titles = new Map([
-  ['home','운영 현황'], ['inbox','상담 관리'], ['diablo','디아블로4 시세표'], ['poe','POE2 시세표']
+  ['home','운영 현황'], ['board','게시판 관리'], ['inbox','상담 관리'], ['diablo','디아블로4 시세표'], ['poe','POE2 시세표']
 ]);
 
-export function setupAdminConsole() {
+export function setupAdminConsole(db) {
+  const loadBoard = setupBoardAdmin(db);
   const nav = document.getElementById('admin-nav');
   const panels = document.querySelectorAll('[data-view]');
   function render() {
@@ -10,6 +13,7 @@ export function setupAdminConsole() {
     const view = titles.has(fragment) ? fragment : 'home';
     const title = titles.get(view);
     document.getElementById('heading').textContent = title;
+    if (view === 'board') loadBoard();
     document.title = title + ' · DOEshop 관리자';
     for (const panel of panels) panel.hidden = panel.dataset.view !== view;
     for (const link of nav.querySelectorAll('a')) {

@@ -1,66 +1,51 @@
-const fullList = new URLSearchParams(location.search).has('all');
-if (fullList) document.querySelector('.more').hidden = true;
-const rows = document.querySelector('#rows');
-const message = document.querySelector('#message');
-const filters = [...document.querySelectorAll('.filters button')];
-let posts = [];
-let filter = '전체';
-let loaded = false;
+import {boardPosts} from './board-data.js';
 
-function category(post) {
-  if (post.category?.slug === 'announcements') return '공지';
-  return /^\[(디아블로4?|POE2)\]/i.exec(post.title)?.[1].toUpperCase().replace(/^디아블로$/, '디아블로4') || '자유';
-}
-function cell(row, value, cls) {
+const fullList = new URLSearchParams(location.search).has('all');
+document.querySelector('.more').hidden = fullList;
+const rows = document.getElementById('rows');
+const message = document.getElementById('message');
+const filters = [...document.querySelectorAll('.filters button')];
+let filter = '전체';
+let version = 0;
+function cell(row,value,cls) {
   const td = row.insertCell();
   td.textContent = value;
   if (cls) td.className = cls;
   return td;
 }
-function render() {
-  rows.replaceChildren();
-  const visible = posts.filter(p => filter === '전체' || category(p) === filter).slice(0, fullList ? undefined : 12);
-  for (const post of visible) {
-    const row = rows.insertRow();
-    cell(row, post.number, 'num');
-    const subject = cell(row, '', 'subject');
-    const tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = category(post);
-    const link = document.createElement('a');
-    link.href = 'thread.html?post=' + Number(post.number);
-    link.textContent = post.title.replace(/^\[(디아블로4?|POE2)\]\s*/i, '')  .replace(/ · [a-f0-9-]{36}$/i, '') || post.title;
-    subject.append(tag, link);
-    cell(row, post.user?.login || '—', 'author');
-    cell(row, new Date(post.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}), 'date');
-    cell(row, Math.max(0, post.comments - (/ · [a-f0-9-]{36}$/i.test(post.title) ? 1 : 0)));
-  }
-  if (loaded) message.textContent = visible.length ? '' : '최근 게시글 중 이 분류의 글이 없습니다.';
-  message.hidden = !message.textContent;
-}
-for (const button of filters) button.addEventListener('click', () => {
-  filter = button.textContent;
-  for (const tab of filters) tab.setAttribute('aria-pressed', String(tab === button));
-  document.querySelector('#write').href = 'thread.html?new=1&category=' + encodeURIComponent(filter);
-  render();
-});
 async function refresh() {
+  const current = ++version;
   try {
-    let page = 1;
-    const entries = [];
-    do {
-      const res = await fetch('https://api.github.com/repos/DOEshop/doeshop.github.io/discussions?per_page=100&sort=created&direction=desc&page=' + page);
-      if (!res.ok) throw new Error(String(res.status));
-      entries.push(...await res.json());
-      if (!fullList || !(res.headers.get('Link') || '').includes('rel="next"')) break;
-      page++;
-    } while (true);
-    posts = entries;
-    loaded = true;
-    render();
+    const posts = await boardPosts(filter,fullList ? Infinity : 12);
+    if (current !== version) return;
+    rows.replaceChildren();
+    for (const post of posts) {
+      const row = rows.insertRow();
+      cell(row,post.id,'num');
+      const subject = cell(row,'','subject');
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = post.category;
+      const link = document.createElement('a');
+      link.href = 'thread.html?post=' + post.id;
+      link.textContent = post.title;
+      subject.append(tag,link);
+      cell(row,post.author,'author');
+      cell(row,new Date(post.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}),'date');
+      cell(row,post.board_comments[0].count);
+    }
+    message.textContent = posts.length ? '' : '이 분류에 등록된 글이 없습니다.';
   } catch {
-    if (!loaded) message.textContent = '최근 글을 불러오지 못했습니다. 게시판 전체 보기에서 확인해 주세요.';
+    if (current === version) message.textContent = '게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
   }
 }
+for (const button of filters) button.onclick = () => {
+  filter = button.textContent;
+  for (const other of filters) other.setAttribute('aria-pressed', String(other===button));
+  document.getElementById('write').href = 'thread.html?new=1&category=' + encodeURIComponent(filter);
+  rows.replaceChildren();
+  message.textContent = '게시글을 불러오는 중입니다.';
+  refresh();
+};
 refresh();
-window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+window.addEventListener('pageshow',event => { if (event.persisted) refresh(); });

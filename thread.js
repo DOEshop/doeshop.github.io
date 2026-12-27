@@ -1,77 +1,80 @@
-'use strict';
-const $ = id => document.getElementById(id);
+import {readBoard,guestClient} from './board-data.js';
+const el = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const repo = 'DOEshop/doeshop.github.io';
-const categories = ['자유', '디아블로4', 'POE2'];
-const originalCategory = query.get('category');
-const requestedCategory = originalCategory === '디아블로' ? '디아블로4' : originalCategory;
-const cat = categories.includes(requestedCategory) ? requestedCategory : '자유';
-const suffix = / · [a-f0-9-]{36}$/i;
+const id = query.get('post');
+const displayDate = value => new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
 function title(text) {
-  $('heading').textContent = text;
+  el('heading').textContent = text;
   document.title = text + ' · DOEshop';
 }
-function widget(mapping, term, composer) {
-  $('conversation').hidden = false;
-  $('hint').textContent = composer
-    ? '아래 작성기에 본문을 입력하고 등록하세요. 첫 메시지가 게시글 본문이 됩니다.'
-    : 'GitHub 계정으로 로그인하면 이 페이지에서 댓글을 남길 수 있습니다.';
-  const script = document.createElement('script');
-  Object.assign(script.dataset, {
-    repo, repoId:'R_kgDOWjb-vQ', category:'General', categoryId:'DIC_kwDOWjb-vc4DOe24',
-    mapping, term, strict:'1', emitMetadata:'1', reactionsEnabled:'0',
-    inputPosition:'bottom', lang:'ko', theme:'light'
-  });
-  script.src = 'https://giscus.app/client.js';
-  script.crossOrigin = 'anonymous';
-  script.onerror = () => { $('widgetStatus').textContent = '작성기를 불러오지 못했습니다. 새로고침해 주세요.'; };
-  window.addEventListener('message', event => {
-    if (event.origin !== 'https://giscus.app' || event.source !== document.querySelector('.giscus-frame')?.contentWindow) return;
-    const data = event.data?.giscus;
-    if (!data) return;
-    if (data.resizeHeight) $('widgetStatus').hidden = true;
-    if (!composer || !data.discussion?.totalCommentCount) return;
-    const match = /^https:\/\/github\.com\/DOEshop\/doeshop\.github\.io\/discussions\/(\d+)$/i.exec(data.discussion.url);
-    if (match) {
-      history.replaceState(null, '', '?post=' + match[1]);
-      $('conversationTitle').textContent = '본문 및 댓글';
-      $('hint').textContent = '게시된 글입니다. 이 페이지의 주소를 공유할 수 있습니다.';
-    }
-  });
-  document.body.append(script);
+function bindSubmit(form,save) {
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    el('problem').textContent = '등록 중입니다.';
+    try { await save(form); }
+    catch { el('problem').textContent = '등록 결과를 확인할 수 없습니다. 목록을 확인한 뒤 다시 시도해 주세요.'; }
+    finally { button.disabled = false; }
+  };
 }
-async function openThread() {
-  const number = query.get('post');
-  if (!/^\d+$/.test(number || '')) throw Error('게시글 주소를 확인해 주세요.');
-  const res = await fetch('https://api.github.com/repos/' + repo + '/discussions/' + number);
-  if (!res.ok) throw Error(res.status === 404 ? '삭제되었거나 존재하지 않는 글입니다.' : '게시글을 불러오지 못했습니다.');
-  const post = await res.json();
-  const native = suffix.test(post.title);
-  title(post.title.replace(suffix,'').replace(/^\[(디아블로4?|POE2)\]\s*/i,''));
-  $('kind').textContent = post.category?.slug === 'announcements' ? '공지' : (/^\[(디아블로4?|POE2)\]/i.exec(post.title)?.[1].toUpperCase().replace(/^디아블로$/, '디아블로4') || '자유');
-  $('byline').textContent = [native && post.user?.type === 'Bot' ? '' : post.user?.login, new Date(post.created_at).toLocaleDateString('ko-KR')].filter(Boolean).join(' · ');
-  if (native) $('conversationTitle').textContent = '본문 및 댓글';
-  else $('body').textContent = (post.body || '').replace(/\*\*([^*]+)\*\*/g,'$1');
-  widget('number', number, false);
+async function loadComments() {
+  const comments = [];
+  for (;;) {
+    const params = {select:'id,body,created_at',post_id:'eq.'+id,order:'id.asc',limit:100};
+    if (comments.length) params.id='gt.'+comments.at(-1).id;
+    const page = await readBoard('board_comments',params);
+    comments.push(...page);
+    if (page.length < 100) break;
+  }
+  el('comments').replaceChildren(...comments.map(comment => {
+    const entry = document.createElement('li');
+    const by = document.createElement('small');
+    by.textContent = '익명 · '+displayDate(comment.created_at);
+    const body = document.createElement('p');
+    body.textContent = comment.body;
+    entry.append(by,body);
+    return entry;
+  }));
+  el('comment-count').textContent = comments.length;
+}
+async function openPost() {
+  if (!/^\d+$/.test(id || '')) throw new Error('게시글 주소를 확인해 주세요.');
+  const [post] = await readBoard('board_posts',{select:'category,title,author,created_at,body',id:'eq.'+id});
+  if (!post) throw new Error('삭제되었거나 존재하지 않는 게시글입니다.');
+  title(post.title);
+  el('kind').textContent = post.category;
+  el('byline').textContent = post.author+' · '+displayDate(post.created_at);
+  el('body').textContent = post.body;
+  el('conversation').hidden = false;
+  bindSubmit(el('reply'),async form => {
+    const body = form.elements.body.value.trim();
+    if (!body) { el('problem').textContent='댓글을 입력해 주세요.';return; }
+    const db = await guestClient();
+    const result = await db.from('board_comments').insert({post_id:id,body});
+    if (result.error) throw result.error;
+    form.reset();
+    el('problem').textContent = '댓글을 등록했습니다.';
+    try { await loadComments(); } catch { el('problem').textContent='댓글을 등록했습니다. 새로고침하면 확인할 수 있습니다.'; }
+  });
+  try { await loadComments(); } catch { el('problem').textContent='댓글을 불러오지 못했습니다. 새로고침해 주세요.'; }
 }
 if (query.has('new')) {
-  const draft = query.get('draft');
-  const subject = (query.get('title') || '').trim().slice(0,90);
-  if (subject && /^[a-f0-9-]{36}$/i.test(draft || '')) {
-    title(subject);
-    $('kind').textContent = cat;
-    $('conversationTitle').textContent = '본문 작성';
-    widget('specific', (cat === '자유' ? '' : '['+originalCategory+'] ') + subject + ' · ' + draft, true);
-  } else {
-    title('새 글 쓰기');
-    const form = $('start');
-    form.hidden = false;
-    form.elements.category.value = cat;
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const value = form.elements.title.value.trim();
-      if (!value) { form.elements.title.focus(); return; }
-      location.search = new URLSearchParams({new:'1', category:form.elements.category.value, title:value, draft:crypto.randomUUID()});
-    });
-  }
-} else openThread().catch(e => {title('게시글 안내');$('problem').textContent = e.message;});
+  title('새 글 쓰기');
+  const form = el('start');
+  form.hidden = false;
+  el('byline').textContent = '로그인 없이 익명으로 게시됩니다.';
+  const category = query.get('category');
+  form.elements.category.value = ['디아블로4','POE2'].includes(category) ? category : category==='디아블로' ? '디아블로4' : '자유';
+  form.elements.title.value = (query.get('title') || '').slice(0,90);
+  bindSubmit(form,async form => {
+    const title = form.elements.title.value.trim();
+    const body = form.elements.body.value.trim();
+    if (!title || !body) { el('problem').textContent='제목과 본문을 입력해 주세요.';return; }
+    const db = await guestClient();
+    const result = await db.from('board_posts').insert({category:form.elements.category.value,title,body}).select('id').single();
+    if (result.error) throw result.error;
+    location.replace('thread.html?post='+result.data.id);
+  });
+} else openPost().catch(error=>{title('게시글 안내');el('problem').textContent=error.message;});
