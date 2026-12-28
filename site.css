@@ -57,7 +57,7 @@ header .external-links a:focus-visible { outline:2px solid white; outline-offset
   header .bar > nav:first-of-type { grid-area:2/1/3/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; width:100%; padding:0; border:0; border-top:1px solid #39372f; }
   header .bar > nav:first-of-type a { display:grid; place-items:center; min-height:48px; position:relative; font-size:15px; white-space:nowrap; text-decoration:none; }
   header .bar > nav:first-of-type a[aria-current]::after { content:""; position:absolute; inset:auto 12% 0; height:3px; background:#ffd36b; border-radius:3px 3px 0 0; }
-  header .external-links { grid-area:1/2; display:flex; width:auto; margin:0; padding:1px 0; gap:4px; }
+  header .external-links { grid-area:1/2; display:grid; grid-template-columns:repeat(3,1fr); width:auto; margin:0; padding:1px 0; gap:4px; }
   header .external-links .itembus-shortcut { background:transparent; }
   header .external-links a { position:relative; isolation:isolate; background:transparent; height:44px; min-height:44px; gap:4px; padding:0 4px; font-size:14px; }
   header .external-links a::before { content:""; position:absolute; z-index:-1; inset:6px 0; border-radius:8px; background:#ffe500; }
@@ -74,14 +74,18 @@ header .external-links a:focus-visible { outline:2px solid white; outline-offset
 @media(max-width:599px) {
   header .bar { width:calc(100% - 12px); }
   header .brand { font-size:clamp(20px,calc(5vw + 2px),31px); }
-  header .external-links a { font-size:clamp(13px,3.4vw,15px); padding-inline:5px; }
+  header .external-links a { font-size:clamp(13px,3.4vw,15px); padding-inline:4px; }
 }
 @media(max-width:499px) {
   header .external-links img { display:none; }
   header .external-links a { padding-inline:2px; letter-spacing:-.025em; }
 }
+@media(max-width:359px) {
+  header .external-links a { padding-inline:0; }
+}
 @media(max-width:339px) {
   header .bar { width:calc(100% - 8px); }
   header .brand { font-size:17px; }
   header .external-links { gap:3px; }
+  header .external-links a { font-size:12.75px; }
 }
