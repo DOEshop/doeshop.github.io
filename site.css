@@ -11,6 +11,7 @@ table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:cent
   header nav a { white-space: nowrap; }
 }
 .game > div { width: 100%; }
+.game.poe h2 { letter-spacing: .01em; }
 #compose textarea { display: block; width: 100%; padding: 10px; font: inherit; }
 #messages { list-style: none; padding: 0; }
 #messages li { margin-block: 10px; padding: 12px; border-radius: 6px; background: white; white-space: pre-wrap; overflow-wrap: anywhere; }
