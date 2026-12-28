@@ -134,7 +134,9 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner #order-items:not(:empty),.dock-inner #order-empty { min-height:clamp(150px,29dvh,290px); }
   .dock-inner #order-empty { align-content:center; margin:0; text-align:center; color:var(--muted); }
   .dock-inner .order-controls { justify-content:flex-end; padding:0 12px; }
-  .dock-inner .order-actions { padding:4px 16px 16px; }
+  .dock-inner .order-actions { justify-content:flex-end; padding:4px 16px 16px; }
+  .dock-inner #order-inquiry { margin-inline-end:56px; }
+  .dock-inner .chat-launcher { position:fixed; bottom:max(20px,env(safe-area-inset-bottom)); }
   .dock-inner .order-actions a { flex:1; padding:9px 0; }
 }
 
