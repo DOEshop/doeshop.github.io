@@ -110,7 +110,11 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     entries.get(id)?.querySelector('.edit-action').focus();
   };
   fields.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.isComposing && !cancelEdit.disabled) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && (event.target === itemName || event.target === price)) {
+      event.preventDefault();
+      if (!save.disabled && !event.repeat) form.requestSubmit(save);
+    } else if (event.key === 'Escape' && !cancelEdit.disabled) {
       event.preventDefault();
       cancelEdit.click();
     }
