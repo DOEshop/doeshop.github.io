@@ -94,6 +94,7 @@ form.onsubmit = async event => {
     controls.forEach(control => { control.disabled = false; });
     submitOrder.textContent = '주문 확인';
   }
+  document.getElementById('order-reset').click();
   info.close();
   openChat(url);
 };
