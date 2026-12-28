@@ -168,8 +168,9 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner .order-controls { width:100%; justify-content:space-between; }
   #cart-collapse {
     display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
-    border:1px solid #625743; border-radius:8px; background:#302d27; color:#fff3d9; font:inherit;
+    padding:0; border:0; background:transparent; color:inherit; font:inherit;
   }
+  #cart-collapse span { display:list-item; list-style:disclosure-open inside; font-weight:700; }
   .cart-heading { justify-content:flex-start; }
   #cart-total { margin-inline-start:auto; }
   #order-details { flex:1; }
