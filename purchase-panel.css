@@ -23,6 +23,20 @@ html:has(#purchase-panel[open]) { overflow:hidden; }
 .embedded-chat #compose button,.embedded-chat #guest { border-radius:8px; background:#28251e; color:white; min-height:44px; padding:8px 14px; }
 #order-review { overflow:auto; padding:12px; border:1px solid #c6bbaa; border-radius:8px; }
 #order-review h3 { margin:0; }
-#review-body { white-space:pre-wrap; overflow-wrap:anywhere; }
+#review-body { overflow-wrap:anywhere; }
+#review-body .review-line { display:grid; grid-template-columns:minmax(0,1fr) 4.5ch clamp(5.6em,26vw,7em) 12px; align-items:center; column-gap:5px; }
+.review-labels { font-size:.75rem; color:#625c52; padding-top:10px; }
+.review-labels span:nth-child(3),.review-subtotal { text-align:right; }
+.review-product { position:relative; border-bottom:1px solid #ddd6ca; }
+.review-product button { width:100%; min-height:44px; padding:4px 0; border:0; background:transparent; color:inherit; text-align:left; font:inherit; cursor:pointer; }
+.review-product button:focus-visible { outline:2px solid #976819; outline-offset:-2px; }
+.review-name,.review-subtotal { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.review-quantity,.review-subtotal { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.review-product button::after { content:"⌄"; text-align:center; }
+.review-product button[aria-expanded=true]::after { transform:rotate(180deg); }
+.review-detail { margin:0 0 6px; padding:8px; background:#f1ebde; border-radius:5px; white-space:pre-wrap; }
+.review-product:not(.pinned) .review-detail { position:absolute; z-index:1; inset:auto 0; top:100%; pointer-events:none; box-shadow:0 2px 6px #30241633; }
+.review-total { display:flex; justify-content:space-between; gap:8px; margin:12px 0 6px; font-weight:750; }
+#review-body .review-fallback { white-space:pre-wrap; }
 #confirm-order { min-height:44px; width:100%; border:0; border-radius:8px; background:#28251e; color:white; font:inherit; cursor:pointer; }
 #confirm-order:disabled { opacity:.65; }

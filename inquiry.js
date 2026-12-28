@@ -159,7 +159,8 @@ async function start() {
   }
   if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
     const confirm = el('confirm-order');
-    el('review-body').textContent = order;
+    const {renderOrderReview} = await import('./order-review.js?v=1');
+    renderOrderReview(el('review-body'),order);
     el('message-entry').hidden = true;
     el('order-review').hidden = false;
     confirm.onclick = async () => {
