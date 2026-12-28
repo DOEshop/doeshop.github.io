@@ -57,21 +57,64 @@ async function start() {
   }
   if (!userRecord) {
     el('auth').hidden = false;
-    status('상담 관리자 계정으로 로그인해 주세요.');
-    el('login').onsubmit = async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const email = form.elements.email.value.trim();
-      const button = form.querySelector('button[type=submit]') || form.querySelector('button');
-      if (button.disabled) return;
-      button.disabled = true;
+    const form = el('login');
+    const email = form.elements.email;
+    const password = form.elements.gatePassword;
+    const check = el('check-password');
+    const send = form.querySelector('button[type=submit]');
+    let verified = false;
+    let busy = false;
+    function controls() {
+      send.disabled = busy || !verified || !email.validity.valid;
+      check.disabled = busy || !password.value;
+    }
+    const instructions = '관리자 이메일과 비밀번호를 입력한 후 비밀번호 확인을 눌러 주세요.';
+    status(instructions);
+    function resetVerification() {
+      verified = false;
+      controls();
+      status(instructions);
+    }
+    password.oninput = resetVerification;
+    email.oninput = resetVerification;
+    async function verifyPassword() {
+      const result = await db.rpc('verify_staff_login_password',{candidate:password.value});
+      if (result.error) throw result.error;
+      verified = result.data === 'ok';
+      if (!verified) status(result.data === 'limited' ? '확인 시도가 많습니다. 5분 뒤 다시 시도해 주세요.' : '비밀번호를 확인해 주세요.');
+      return verified;
+    }
+    function setBusy(value) {
+      busy = value;
+      password.readOnly = email.readOnly = value;
+      controls();
+    }
+    check.onclick = async () => {
+      if (busy || !form.reportValidity()) return;
+      setBusy(true);
       try {
-        const result = await db.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
-        if (result.error) throw result.error;
-        status('관리자 이메일로 보낸 로그인 링크를 열어 주세요.');
-      } catch { status('로그인을 진행하지 못했습니다. 계정 정보를 확인하고 잠시 후 다시 시도해 주세요.'); }
-      finally { button.disabled = false; }
+        if (await verifyPassword()) status('비밀번호를 확인했습니다. 이메일 로그인 링크를 요청해 주세요.');
+      } catch { verified = false; status('비밀번호를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.'); }
+      finally { setBusy(false); }
     };
+    password.onkeydown = event => {
+      if (event.key === 'Enter' && !verified) { event.preventDefault(); check.click(); }
+    };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (send.disabled || !verified || !form.reportValidity()) return;
+      setBusy(true);
+      try {
+        if (!await verifyPassword()) return;
+        const result = await db.auth.signInWithOtp({email:email.value.trim(), options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+        if (result.error) throw result.error;
+        password.value = '';
+        verified = false;
+        status('관리자 이메일로 보낸 로그인 링크를 열어 주세요.');
+      } catch { status('로그인 링크를 요청하지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
+      finally { setBusy(false); }
+    };
+    controls();
     return;
   }
   const user = userRecord.id;
