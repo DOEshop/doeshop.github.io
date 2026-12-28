@@ -104,7 +104,7 @@ body > header { position:sticky; top:0; z-index:10; }
   .catalog-tools { flex-direction:column; align-items:flex-end; gap:4px; }
 }
 
-.rail-heading,.chat-label { display:none; }
+.rail-heading { display:none; }
 @media (min-width:1024px) {
   body {
     --catalog-width:min(94%,1700px);
@@ -148,36 +148,32 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner .order-actions :is(a,button) { flex:1; padding:9px 0; }
 }
 
-.catalog .order-actions .chat-launcher {
-  display:inline-grid; place-items:center; flex:0 0 auto; width:46px; height:46px;
-  padding:0; border:1px solid #ffe4a6; border-radius:50%;
-  background:#ffd36b; color:#241b0c; box-shadow:0 3px 14px #0005;
+
+.contact-actions {
+  display:grid; gap:6px; flex:none; width:116px;
 }
-.chat-launcher:hover { filter:brightness(1.08); }
+.catalog .contact-actions a {
+  box-sizing:border-box; display:grid; grid-template-columns:20px 1fr; align-items:center;
+  gap:7px; height:44px; padding:0 12px; border:1px solid #0002; border-radius:999px;
+  color:#241b0c; text-decoration:none; text-align:center; white-space:nowrap;
+  font-family:inherit; font-size:.875rem; font-weight:700; line-height:1.2;
+  box-shadow:0 2px 8px #0004;
+}
+.contact-actions :is(img,svg) { grid-column:1; grid-row:1; width:20px; height:20px; }
+.contact-actions .chat-label { grid-column:2; grid-row:1; }
+.contact-actions .kakao-direct { background:#fee500; }
+.contact-actions .chat-launcher { background:#ffd36b; }
+.contact-actions a:hover { filter:brightness(1.05); }
+.contact-actions a:focus-visible { outline:2px solid white; outline-offset:2px; }
 @media (min-width:1024px) {
-  .catalog .order-actions .chat-launcher {
-    position:fixed; bottom:max(20px,env(safe-area-inset-bottom));
-    display:inline-flex; align-items:center; gap:8px; width:auto;
-    padding:0 9px 0 16px; border-radius:999px;
+  .catalog .contact-actions {
+    position:fixed; right:calc((100% - var(--catalog-width)) / 2 + 16px);
+    bottom:max(20px,env(safe-area-inset-bottom));
   }
-  .chat-launcher .chat-label { display:inline; white-space:nowrap; font-size:.9rem; }
 }
 @media (max-width:1023px) {
+  .contact-actions { width:108px; }
+  .catalog .contact-actions a { padding-inline:9px; }
   .dock-inner .order-actions { padding-inline-end:max(12px,env(safe-area-inset-right)); }
-}
-
-.contact-actions { position:relative; display:flex; justify-content:flex-end; }
-.catalog .order-actions .kakao-direct {
-  position:absolute; right:0; bottom:calc(100% + 8px); display:inline-flex; align-items:center; gap:6px;
-  white-space:nowrap; min-height:40px; padding:0 12px; border-radius:999px;
-  background:#fee500; color:#241b0c; box-shadow:0 3px 14px #0005;
-}
-@media (min-width:1024px) {
-  .catalog .contact-actions { position:fixed; bottom:max(20px,env(safe-area-inset-bottom)); }
-  .catalog .order-actions .contact-actions .chat-launcher { position:static; }
-}
-
-@media (max-width:1023px) {
-  .contact-actions { flex-direction:column; align-items:flex-end; gap:5px; }
-  .catalog .order-actions .kakao-direct { position:static; flex:none; }
+  .catalog { padding-bottom:calc(160px + env(safe-area-inset-bottom)); }
 }
