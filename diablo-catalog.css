@@ -117,13 +117,13 @@ body > header { position:sticky; top:0; z-index:10; }
   .hero-inner,.catalog-inner { width:100%; }
   #cart-details,#order-details { display:none; }
   .order-dock {
-    grid-column:2; grid-row:1 / span 2; align-self:start; position:sticky;
-    inset:auto; top:94px; margin-top:var(--hero-top); padding:0; border:1px solid #484238;
+    grid-column:2; grid-row:2; align-self:start; position:sticky;
+    inset:auto; top:94px; margin-top:24px; padding:0; border:1px solid #484238;
     border-radius:14px; overflow:auto; max-height:calc(100dvh - 110px);
   }
   .embedded .order-dock { top:16px; max-height:calc(100dvh - 32px); }
   .dock-inner { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; }
-  .rail-heading { display:flex; align-items:center; gap:10px; border-bottom:1px solid #383633; padding:0 16px; min-height:calc(var(--catalog-title-size) * 1.12); }
+  .rail-heading { display:flex; align-items:center; gap:10px; border-bottom:1px solid #383633; padding:0 16px; min-height:65px; }
   .rail-heading h2 { margin:0; font-size:1.13rem; }
   #rail-count { background:#ffda83; color:#211a0c; border-radius:14px; padding:1px 8px; font-size:.84rem; font-weight:750; }
   .dock-inner > .order-popover {
