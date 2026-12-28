@@ -135,6 +135,22 @@ async function start() {
   let version = 0;
   let messageLimit = 100;
   const orderTotals = new Map();
+  let optionsKey;
+  let chosenOrder = '';
+  const sending = new Set();
+  function showPaymentOrders(orders) {
+    const select = el('payment-order');
+    const signature = JSON.stringify(orders);
+    if (signature !== optionsKey) {
+      optionsKey = signature;
+      if (!orders.some(([id]) => id === chosenOrder)) chosenOrder = '';
+      select.replaceChildren(new Option(orders.length ? '전송할 주문을 선택하세요' : '미전송 주문 없음',''));
+      for (const [id,label] of orders) select.add(new Option(label,id));
+      select.value = orders.length === 1 ? orders[0][0] : chosenOrder;
+    }
+    select.disabled = orders.length <= 1 || sending.has(select.value);
+    el('send-account').disabled = !select.value || sending.has(select.value);
+  }
   async function refresh() {
     const current = ++version;
     const key = selectedRoom();
@@ -155,7 +171,31 @@ async function start() {
       hasOlder = result.data.length > size;
       if (!hasOlder) break;
     }
-    const sentOrders = new Set(messages.map(row => row.payment_for).filter(Boolean).map(String));
+    const orderHistory = [...messages];
+    if (admin && hasOlder) {
+      let before = messages.at(-1).id;
+      for (;;) {
+        const older = await db.from('inquiry_messages').select('id,sender,body,payment_for')
+          .eq('game',roomGame).eq('customer',customer).lt('id',before)
+          .or('payment_for.not.is.null,body.like.POE2 주문*,body.like.디아블로4 주문*,body.like.디아블로 주문*')
+          .order('id',{ascending:false}).limit(200);
+        if (current !== version || key !== selectedRoom()) return;
+        if (older.error) throw older.error;
+        orderHistory.push(...older.data);
+        if (older.data.length < 200) break;
+        before = older.data.at(-1).id;
+      }
+    }
+    const sentOrders = new Set(orderHistory.map(row => row.payment_for).filter(Boolean).map(String));
+    if (admin) {
+      const pending = [];
+      for (const row of orderHistory) {
+        if (row.sender !== customer || sentOrders.has(String(row.id)) || !/^(POE2|디아블로4?) 주문\r?\n/.test(row.body)) continue;
+        const order = parseOrder(row.body);
+        if (order) pending.push([String(row.id),order.title + ' #' + row.id + ' · ' + order.total]);
+      }
+      showPaymentOrders(pending);
+    }
     for (const row of messages) {
       if (sentOrders.has(String(row.id))) orderTotals.set(String(row.id),parseOrder(row.body)?.total);
     }
@@ -197,24 +237,9 @@ async function start() {
           renderOrder(content,orderData,admin);
           li.append(stamp,heading,admin ? content : orderReceipt(orderData,content));
           if (admin) {
-            const send = document.createElement('button');
-            send.type = 'button';
-            send.className = 'send-account';
-            send.textContent = '계좌번호 전송';
-            send.onclick = async () => {
-              send.disabled = true;
-              send.textContent = '전송 중…';
-              try {
-                const {error} = await db.rpc('send_order_account',{order_id:id});
-                if (error) throw error;
-                send.textContent = '계좌 전송 완료';
-                await sync();
-              } catch {
-                send.disabled = false;
-                send.textContent = '계좌번호 다시 전송';
-              }
-            };
-            li.append(send);
+            const state = document.createElement('small');
+            state.className = 'order-payment-state';
+            li.append(state);
           }
         } else if (account || row.payment_for) {
           const stamp = document.createElement('small');
@@ -227,12 +252,9 @@ async function start() {
         const value = li.querySelector('.payment-total');
         if (value) value.textContent = orderTotals.get(String(row.payment_for)) || '금액 확인 필요';
       }
-      if (admin && sentOrders.has(id)) {
-        const send = li.querySelector('.send-account');
-        if (send) {
-          send.disabled = true;
-          send.textContent = '계좌 전송 완료';
-        }
+      if (admin) {
+        const state = li.querySelector('.order-payment-state');
+        if (state) state.textContent = sentOrders.has(id) ? '계좌 전송 완료' : '계좌 미전송';
       }
       if (li !== next) history.insertBefore(li,next);
       next = li.nextElementSibling;
@@ -245,7 +267,42 @@ async function start() {
   });
   if (admin) {
     const {setupInbox} = await import('./staff-inbox.js?v=3');
+    const select = el('payment-order');
+    const send = el('send-account');
+    const feedback = el('payment-feedback');
+    select.onchange = () => {
+      chosenOrder = select.value;
+      send.disabled = !chosenOrder || sending.has(chosenOrder);
+      feedback.textContent = '';
+    };
+    send.onclick = async () => {
+      const id = select.value;
+      const room = selectedRoom();
+      if (!id || !room || send.disabled) return;
+      sending.add(id);
+      select.disabled = send.disabled = true;
+      feedback.textContent = '계좌번호 전송 중…';
+      try {
+        const {error} = await db.rpc('send_order_account',{order_id:id});
+        if (error) throw error;
+        if (room === selectedRoom()) {
+          feedback.textContent = '주문 #' + id + ' 계좌 전송 완료';
+          chosenOrder = '';
+          optionsKey = undefined;
+          select.value = '';
+        }
+      } catch {
+        if (room === selectedRoom()) feedback.textContent = '전송하지 못했습니다. 다시 시도해 주세요.';
+      } finally {
+        sending.delete(id);
+        await sync();
+      }
+    };
     inbox = setupInbox(db, consoleView, () => {
+      optionsKey = undefined;
+      chosenOrder = '';
+      feedback.textContent = '';
+      showPaymentOrders([]);
       messageLimit = 100;
       el('messages').replaceChildren();
       el('older').hidden = true;
@@ -271,13 +328,13 @@ async function start() {
     const key = selectedRoom();
     if (!body || !key) return;
     const [roomGame,customer] = key.split('/');
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type=submit],button:not([type])');
     if (button.disabled) return;
     button.disabled = true;
     try {
       const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body});
       if (sent.error) throw sent.error;
-      if (selectedRoom() === key && form.elements.body.value.trim() === body) form.reset();
+      if (selectedRoom() === key && form.elements.body.value.trim() === body) form.elements.body.value = '';
       if (admin) inbox.clearSentDraft(key,body);
       await sync();
     } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }

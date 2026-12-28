@@ -104,3 +104,11 @@ dialog::backdrop { background:#1d211b77; }
 .payment-notice .receipt-account { font-variant-numeric: tabular-nums; }
 .payment-notice .receipt-payment button { justify-self: start; }
 .payment-notice .receipt-copy-status:empty { display: none; }
+
+#compose .payment-choice { margin: .5rem 0; }
+#compose .reply-actions { justify-content: flex-end; flex-wrap: wrap; }
+#compose .reply-actions small { margin-right: auto; }
+#compose .reply-actions button { margin: 0; }
+#compose #send-account { color: #39382c; background: #f8f3e5; border-color: #cbb678; }
+#compose #send-account:disabled { opacity: .5; }
+@media (max-width: 520px) { #compose .reply-actions small { width: 100%; } }
