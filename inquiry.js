@@ -111,7 +111,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=4');
+    const {setupAdminConsole} = await import('./admin-console.js?v=5');
     consoleView = setupAdminConsole(db);
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
@@ -270,6 +270,24 @@ async function start() {
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
+    const guide = el('send-guidance');
+    guide.onclick = async () => {
+      const room = selectedRoom();
+      if (!room || guide.disabled) return;
+      guide.disabled = true;
+      try {
+        const {data,error} = await db.from('order_payment_account').select('guidance').eq('id',1).single();
+        if (error || !data?.guidance?.trim()) throw new Error('Guidance unavailable');
+        if (room !== selectedRoom()) return;
+        const [game,customer] = room.split('/');
+        const sent = await db.from('inquiry_messages').insert({game,customer,body:data.guidance});
+        if (sent.error) throw sent.error;
+        if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송했습니다.';
+        await sync();
+      } catch {
+        if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송하지 못했습니다. 다시 시도해 주세요.';
+      } finally { guide.disabled = false; }
+    };
     select.onchange = () => {
       chosenOrder = select.value;
       send.disabled = !chosenOrder || sending.has(chosenOrder);

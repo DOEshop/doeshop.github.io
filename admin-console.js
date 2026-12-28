@@ -1,9 +1,9 @@
 import {setupBoardAdmin} from './board-admin.js';
 
-import {setupAccountEditor} from './payment-account.js?v=2';
+import {setupAccountEditor} from './payment-account.js?v=3';
 
 const titles = new Map([
-  ['payment','입금 계좌'], ['home','운영 현황'], ['board','게시판 관리'], ['inbox','상담 관리'], ['diablo','디아블로4 시세표'], ['poe','POE2 시세표']
+  ['payment','입금 계좌 · 안내 문구'], ['home','운영 현황'], ['board','게시판 관리'], ['inbox','상담 관리'], ['diablo','디아블로4 시세표'], ['poe','POE2 시세표']
 ]);
 
 export function setupAdminConsole(db) {
