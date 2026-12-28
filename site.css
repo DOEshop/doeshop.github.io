@@ -38,3 +38,20 @@ header nav a[aria-current], header nav a:active, header nav a[target="_blank"]:f
 @media (max-width:700px) {
   .game-actions a { padding:10px 12px; font-size:15px; }
 }
+
+header .external-links { margin-left:auto; gap:clamp(8px,1.2vw,20px); padding:0; border:0; color:#f3dba8; font-size:.88rem; white-space:nowrap; }
+.external-links a { padding-block:5px; }
+@media(max-width:900px) {
+  header .bar { display:grid; grid-template-columns:auto 1fr; padding:10px 0; gap:6px 8px; }
+  header .bar > nav:first-of-type { grid-column:1/-1; grid-row:2; padding:0; border:0; }
+  header .external-links { grid-column:2; grid-row:1; width:auto; }
+}
+@media(max-width:480px) {
+  header .brand { font-size:clamp(21px,6.6vw,30px); }
+  header .external-links { gap:6px; font-size:clamp(.75rem,3.4vw,.875rem); }
+}
+@media(max-width:359px) {
+  header .bar { column-gap:4px; }
+  header .brand { font-size:18px; }
+  header .external-links { gap:4px; font-size:.72rem; }
+}
