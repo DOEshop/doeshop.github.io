@@ -26,11 +26,13 @@ export function createCatalog(list, gameName = '디아블로4') {
   }
   desktop.addEventListener('change',placeCart);
   placeCart();
+  function collapseCart() {
+    details.open = false;
+    details.querySelector('summary').focus({preventScroll:true});
+  }
+  document.getElementById('cart-collapse').addEventListener('click',collapseCart);
   details.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && details.open) {
-      details.open = false;
-      details.querySelector('summary').focus();
-    }
+    if (event.key === 'Escape' && details.open) collapseCart();
   });
   let prices = [];
   let snapshot;
