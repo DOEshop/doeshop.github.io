@@ -144,8 +144,6 @@ body > header { position:sticky; top:0; z-index:10; }
   background:#ffd36b; color:#241b0c; box-shadow:0 3px 14px #0005;
 }
 .chat-launcher:hover { filter:brightness(1.08); }
-@media (min-width:1024px) {
-  .chat-launcher { position:fixed; right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); }
-  .order-dock:has(.chat-launcher) { max-height:calc(100dvh - 170px); }
-  .embedded .order-dock:has(.chat-launcher) { max-height:calc(100dvh - 92px); }
+@media (max-width:1023px) {
+  .dock-inner .order-actions { padding-inline-end:max(12px,env(safe-area-inset-right)); }
 }
