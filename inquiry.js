@@ -1,4 +1,5 @@
-import {parseOrder,renderOrder} from './order-review.js?v=3';
+import {orderReceipt} from './order-receipt.js?v=1';
+import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
@@ -181,7 +182,7 @@ async function start() {
           heading.textContent = orderData.title;
           const content = document.createElement('div');
           renderOrder(content,orderData,admin);
-          li.append(stamp,heading,content);
+          li.append(stamp,heading,admin ? content : orderReceipt(orderData,content));
         } else li.textContent = meta + '\n' + row.body;
       }
       if (li !== next) history.insertBefore(li,next);

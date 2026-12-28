@@ -59,6 +59,9 @@ export function parseOrder(order) {
   const boundary = order.indexOf(separator);
   const info = boundary < 0 ? '' : order.slice(boundary + separator.length);
   const lines = (boundary < 0 ? order : order.slice(0,boundary)).split(/\r?\n/);
+  if (lines.length === 1 && info && /^(디아블로4|POE2) 주문$/.test(lines[0])) {
+    return {title:lines[0],products:[],total:'상담 후 확정',info};
+  }
   const total = lines.at(-1);
   const products = lines.slice(1,-1).map(line => line.match(/^(.+) · (.+) × (\d+)개 = (.+)$/));
   if (!total.startsWith('총금액 ') || !products.length || products.some(match => !match)) return null;

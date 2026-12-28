@@ -55,3 +55,18 @@ html:has(#purchase-panel[open]) { overflow:hidden; }
 #order-info footer { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
 #order-info footer button { border:1px solid #736a58; border-radius:8px; padding:9px 16px; background:transparent; color:inherit; }
 #order-info footer button[type=submit] { background:#ffd36b; color:#231c0f; font-weight:700; }
+
+.order-receipt { margin-top:8px; border:1px solid #534831; border-radius:12px; padding:14px; background:#211f1a; color:#fff9ee; white-space:normal; overflow-wrap:anywhere; }
+.receipt-heading { display:flex; align-items:center; gap:8px; }
+.receipt-check { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:#ffd36b; color:#282015; font-weight:800; }
+.receipt-facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.receipt-facts dt,.receipt-payment small { font-size:.8rem; color:#d3c6ae; }
+.receipt-facts dd { margin:3px 0 0; font-weight:750; color:#ffe19a; }
+.receipt-payment { display:grid; gap:5px; padding:10px; border:1px solid #736243; border-radius:8px; }
+.receipt-account { user-select:all; }
+.receipt-payment button { margin-top:4px; min-height:42px; background:#ffd36b; color:#281e0b; border-radius:7px; font-weight:750; }
+.receipt-copy-status { font-size:.85rem; }
+.receipt-copy-status:empty { display:none; }
+.receipt-items { margin-top:10px; }
+.receipt-items summary { cursor:pointer; padding-block:4px; }
+.receipt-items .compact-order { margin-top:6px; border-radius:6px; padding:8px; background:#faf7f0; color:#28251e; }
