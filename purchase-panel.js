@@ -22,7 +22,7 @@ function openChat(url) {
     });
   });
   url.searchParams.set('panel','1');
-  url.searchParams.set('chat','payment-total-1');
+  url.searchParams.set('chat','customer-session-2');
   frame.src = url.href;
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
@@ -83,7 +83,7 @@ form.onsubmit = async event => {
   submitOrder.textContent = '전송 중…';
   error.textContent = '';
   try {
-    const {connectCustomer} = await import('./customer-chat.js');
+    const {connectCustomer} = await import('./customer-chat.js?v=2');
     const {db,user} = await connectCustomer();
     const result = await db.from('inquiry_messages').insert({game:poe ? 'poe' : 'diablo',customer:user.id,body:order});
     if (result.error) throw result.error;

@@ -27,7 +27,7 @@ async function start() {
     userRecord = data.user;
   } else {
     try {
-      const {connectCustomer} = await import('./customer-chat.js');
+      const {connectCustomer} = await import('./customer-chat.js?v=2');
       ({db,user:userRecord} = await connectCustomer());
     } catch {
       status('연결하지 못했습니다. 잠시 후 다시 연결해 주세요.');

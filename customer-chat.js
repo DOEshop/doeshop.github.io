@@ -1,34 +1,44 @@
 import {projectUrl,publishableKey} from './inquiry-config.js?v=2';
 
+const customerKey = 'doeshop-customer-session';
+const legacyKey = 'sb-' + new URL(projectUrl).hostname.split('.')[0] + '-auth-token';
 let connection;
+
 export function connectCustomer() {
-  if (!connection) connection = openSession().catch(error => {
-    connection = undefined;
-    throw error;
-  });
+  if (!connection) {
+    // Order forms, chat frames and other tabs may all open the first session at once.
+    const opening = navigator.locks
+      ? navigator.locks.request('doeshop-customer-connect',openSession)
+      : openSession();
+    connection = opening.catch(error => {
+      connection = undefined;
+      throw error;
+    });
+  }
   return connection;
 }
 
 async function openSession() {
   const {createClient} = window.supabase || await import('https://esm.sh/@supabase/supabase-js@2.49.4');
-  const makeClient = storageKey => createClient(projectUrl,publishableKey,{
-    auth:{detectSessionInUrl:false,...(storageKey ? {storageKey} : {})}
+  // Keep existing anonymous customers on the key that owns their conversations.
+  // New customers always use the dedicated key, independently of other site logins.
+  let key = customerKey;
+  if (!localStorage.getItem(customerKey) && JSON.parse(localStorage.getItem(legacyKey))?.user?.is_anonymous) {
+    key = legacyKey;
+  }
+  const db = createClient(projectUrl,publishableKey,{
+    auth:{storageKey:key,storage:localStorage,persistSession:true,detectSessionInUrl:false}
   });
-  async function sessionUser(db) {
-    const {data,error} = await db.auth.getSession();
-    if (error) throw error;
-    return data.session?.user;
-  }
-  let db = makeClient();
-  let user = await sessionUser(db);
-  if (user && !user.is_anonymous) {
-    db = makeClient('doeshop-customer-session');
-    user = await sessionUser(db);
-  }
+  const {data,error} = await db.auth.getSession();
+  if (error) throw error;
+  let user = data.session?.user;
   if (!user) {
-    const {data,error} = await db.auth.signInAnonymously();
-    if (error || !data.user) throw error || new Error('Missing guest session');
-    user = data.user;
+    const signed = await db.auth.signInAnonymously();
+    if (signed.error) throw signed.error;
+    user = signed.data.user;
+  }
+  if (!user?.is_anonymous || JSON.parse(localStorage.getItem(key))?.user?.id !== user.id) {
+    throw new Error('Customer session could not be persisted');
   }
   return {db,user};
 }
