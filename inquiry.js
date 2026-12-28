@@ -145,9 +145,9 @@ async function start() {
     if (signature !== optionsKey) {
       optionsKey = signature;
       if (!orders.some(([id]) => id === chosenOrder)) chosenOrder = '';
-      select.replaceChildren(new Option(orders.length ? '전송할 주문을 선택하세요' : '미전송 주문 없음',''));
-      for (const [id,label] of orders) select.add(new Option(label,id));
-      select.value = orders.length === 1 ? orders[0][0] : chosenOrder;
+      select.replaceChildren(...orders.map(([id,label]) => new Option(label,id)));
+      if (orders.length) select.value = chosenOrder || orders[0][0];
+      else select.add(new Option('미전송 주문 없음',''));
     }
     select.disabled = orders.length <= 1 || sending.has(select.value);
     el('send-account').disabled = !select.value || sending.has(select.value);
