@@ -39,15 +39,21 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   const categoryList = form.querySelector('.category-rows');
   const itemList = form.querySelector('.price-rows:not(.category-rows)');
   const meta = form.querySelector('.manager-meta');
+  const collapsed = new Set();
+  const entries = new Map();
+  const families = new Map();
   function filterRows() {
     const search = findItem.value.trim().toLowerCase();
     let count = 0;
-    for (const [index, entry] of Array.from(itemList.children).entries()) {
-      const row = rows[index];
-      const matches = (row.category + ' ' + row.name).toLowerCase().includes(search) &&
+    for (const row of rows) {
+      const entry = entries.get(row.id);
+      const matches = ((row.category || '미분류') + ' ' + row.name).toLowerCase().includes(search) &&
         (!stateFilter.value || Boolean(row.is_hidden) === (stateFilter.value === 'hidden'));
       entry.hidden = !sorting && !matches && !(entry.contains(fields) && !fields.hidden);
       if (!entry.hidden) count++;
+    }
+    for (const family of families.values()) {
+      family.hidden = !family.querySelector('.family-items > li:not([hidden])') && !family.contains(fields);
     }
     meta.textContent = sorting ? '품목 순서 · ' + rows.length + '개' :
       count ? '표시 ' + count + '개 / 전체 ' + rows.length + '개' : '표시할 품목이 없습니다.';
@@ -62,25 +68,33 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     form.before(feedback);
     item.value = '';
   }
-  function editRow(row) {
+  function editRow(row, parentCategory) {
     if (save.disabled) return;
     const id = row?.id || '';
-    if (!fields.hidden && item.value === id) { price.focus(); return; }
+    if (row && !fields.hidden && item.value === id) { price.focus(); return; }
     if (!mayLeave()) return;
     closeFields();
     options(id);
     showItem();
-    fields.querySelector('h3').textContent = row ? row.name + ' 수정' : '새 품목';
+    if (parentCategory !== undefined) form.elements.category.value = parentCategory;
+    fields.querySelector('h3').textContent = row ? (row.category || '미분류') + ' › ' + row.name + ' 수정' :
+      parentCategory !== undefined ? (parentCategory || '미분류') + ' › 소분류 추가' : '새 품목';
     remove.hidden = !row;
     fields.hidden = false;
     fields.append(feedback);
-    if (row) Array.from(itemList.children).find(entry => entry.dataset.id === id).append(fields);
+    if (row) entries.get(id).append(fields);
+    else if (parentCategory !== undefined) families.get(parentCategory).querySelector('.family-editor').append(fields);
     (row ? price : itemName).focus();
     if (row) price.select();
   }
   fields.addEventListener('input', () => { dirty = true; });
   cancelEdit.onclick = () => { closeFields(); options(''); setBusy(false); };
-  findItem.oninput = stateFilter.onchange = filterRows;
+  findItem.oninput = stateFilter.onchange = () => {
+    filterRows();
+    if (findItem.value.trim() || stateFilter.value) {
+      for (const [name,family] of families) if (!family.hidden) expandFamily(name,true);
+    }
+  };
   findItem.onkeydown = event => { if (event.key === 'Enter') event.preventDefault(); };
   function setMode(next) {
     if (sorting === next || !mayLeave()) return;
@@ -108,6 +122,63 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       groups.get(row.category).push(row);
     }
     return groups;
+  }
+  function expandFamily(name,open) {
+    const family = families.get(name);
+    family.querySelector('.family-toggle').setAttribute('aria-expanded',String(open));
+    family.querySelector('.family-body').hidden = !open;
+    if (open) collapsed.delete(name);
+    else collapsed.add(name);
+  }
+  function buildFamily(name,members,index) {
+    const family = document.createElement('li');
+    family.className = 'price-family';
+    families.set(name,family);
+    const bar = document.createElement('div');
+    bar.className = 'family-bar';
+    const heading = document.createElement('h3');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'family-toggle';
+    const title = name || '미분류';
+    const caption = document.createElement('small');
+    caption.textContent = '대분류';
+    const label = document.createElement('strong');
+    label.textContent = title;
+    const count = document.createElement('span');
+    count.textContent = '소분류 ' + members.length + '개';
+    toggle.append(caption,label,count);
+    toggle.onclick = () => expandFamily(name,collapsed.has(name));
+    heading.append(toggle);
+    const rename = document.createElement('button');
+    rename.type = 'button';
+    rename.textContent = '대분류명 수정';
+    rename.setAttribute('aria-label',title + ' 대분류명 수정');
+    rename.onclick = () => {
+      if (!mayLeave()) return;
+      if (!fields.hidden) { closeFields(); options(''); setBusy(false); }
+      editCategory(name,members);
+    };
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = '+ 소분류';
+    add.setAttribute('aria-label',title + ' 소분류 추가');
+    add.onclick = () => { expandFamily(name,true); editRow(null,name); };
+    bar.append(heading,rename,add);
+    const body = document.createElement('div');
+    body.id = prefix + '-family-' + index;
+    body.className = 'family-body';
+    toggle.setAttribute('aria-controls',body.id);
+    const slot = document.createElement('div');
+    slot.className = 'family-editor';
+    const children = document.createElement('ul');
+    children.className = 'family-items';
+    children.setAttribute('aria-label',title + ' 소분류');
+    children.append(...members.map(row => entries.get(row.id)));
+    body.append(slot,children);
+    family.append(bar,body);
+    expandFamily(name,!collapsed.has(name));
+    return family;
   }
   if (categoryList) {
     bindPriceDrag(categoryList, (source, target, after) => {
@@ -237,7 +308,9 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       }));
     }
     const list = itemList;
-    list.replaceChildren(...rows.map((row,i) => {
+    entries.clear();
+    families.clear();
+    rows.forEach((row,i) => {
       const entry = document.createElement('li');
       entry.dataset.id = row.id;
       const handle = document.createElement('span');
@@ -270,7 +343,8 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
         visibility.textContent = row.is_hidden ? '복구' : '숨김';
         visibility.setAttribute('aria-label', row.name + ' ' + visibility.textContent);
         entry.classList.toggle('is-hidden',Boolean(row.is_hidden));
-        category.textContent = (sorting ? (i+1) + '. ' : '') + (row.category || '미분류') + (row.is_hidden ? ' · 숨김' : '');
+        category.textContent = sorting ? (i+1) + '. ' + (row.category || '미분류') : '';
+        if (row.is_hidden) category.textContent += sorting ? ' · 숨김' : '숨김';
       }
       showVisibility();
       visibility.onclick = async () => {
@@ -296,8 +370,10 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       edit.setAttribute('aria-label',row.name + ' 수정');
       edit.onclick = () => editRow(row);
       entry.append(handle,button,edit,visibility);
-      return entry;
-    }));
+      entries.set(row.id,entry);
+    });
+    list.replaceChildren(...(sorting ? entries.values() :
+      Array.from(groups, ([name,members],index) => buildFamily(name,members,index))));
     filterRows();
   }
   function orderChanged() {

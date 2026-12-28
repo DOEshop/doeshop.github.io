@@ -6,9 +6,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=4"><link rel="stylesheet" href="admin-console.css?v=inbox6"><link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="price-order.css?v=5"><link rel="stylesheet" href="admin-console.css?v=inbox6"><link rel="stylesheet" href="board.css">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console10"></script></head>
+<script type="module" src="inquiry.js?v=console11"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a></nav>
@@ -27,28 +27,28 @@
 <h2>시세표 관리</h2><div class="shortcuts"><a href="#diablo">디아블로4 시세표 <span>→</span></a><a href="#poe">POE2 시세표 <span>→</span></a></div></section>
 <section data-view="diablo" hidden><div class="surface" id="diablo-price-editor" hidden>
 <form id="diablo-price-form" class="catalog-manager"><input type="hidden" name="item">
-<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">품목 편집</button><button type="button" name="organize" aria-pressed="false">분류·순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
-<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="품목명 또는 분류명"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
-<div class="manager-order" hidden><details class="category-sort"><summary>분류 이름·순서 관리</summary>
+<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">대분류별 품목</button><button type="button" name="organize" aria-pressed="false">순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
+<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="대분류 또는 소분류 검색"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
+<div class="manager-order" hidden><details class="category-sort"><summary>대분류 이름·순서 관리</summary>
 <ol class="price-rows category-rows" aria-label="분류 순서"></ol></details>
 <p class="order-help">손잡이를 끌어 순서를 바꾸세요. 품목을 선택하면 위·아래 버튼으로도 이동할 수 있습니다.</p>
 <div class="sort-tools"><button type="button" name="up" disabled>위로</button><button type="button" name="down" disabled>아래로</button><button type="button" name="sortSave" disabled>순서 저장</button></div></div>
 <div class="manager-meta" role="status"></div>
 <div class="edit-home"><section class="item-fields" hidden><h3></h3>
-<div class="field-grid"><label>분류<input name="category" list="diablo-price-categories" maxlength="100"></label><datalist id="diablo-price-categories"></datalist><label>품목명<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
+<div class="field-grid"><label>소속 대분류<input name="category" list="diablo-price-categories" maxlength="100"></label><datalist id="diablo-price-categories"></datalist><label>소분류(품목명)<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
 <div class="field-actions"><button name="removeItem" type="button">품목 삭제</button><button type="button" name="cancelEdit">취소</button><button type="submit">저장</button></div></section></div>
 <ol class="price-rows item-rows" aria-label="시세표 품목"></ol></form><p id="diablo-price-feedback" role="status"></p></div></section>
 <section data-view="poe" hidden><div class="surface" id="price-editor" hidden>
 <form id="price-form" class="catalog-manager"><input type="hidden" name="item">
-<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">품목 편집</button><button type="button" name="organize" aria-pressed="false">분류·순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
-<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="품목명 또는 분류명"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
-<div class="manager-order" hidden><details class="category-sort"><summary>분류 이름·순서 관리</summary>
+<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">대분류별 품목</button><button type="button" name="organize" aria-pressed="false">순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
+<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="대분류 또는 소분류 검색"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
+<div class="manager-order" hidden><details class="category-sort"><summary>대분류 이름·순서 관리</summary>
 <ol class="price-rows category-rows" aria-label="분류 순서"></ol></details>
 <p class="order-help">손잡이를 끌어 순서를 바꾸세요. 품목을 선택하면 위·아래 버튼으로도 이동할 수 있습니다.</p>
 <div class="sort-tools"><button type="button" name="up" disabled>위로</button><button type="button" name="down" disabled>아래로</button><button type="button" name="sortSave" disabled>순서 저장</button></div></div>
 <div class="manager-meta" role="status"></div>
 <div class="edit-home"><section class="item-fields" hidden><h3></h3>
-<div class="field-grid"><label>분류<input name="category" list="price-categories" maxlength="100"></label><datalist id="price-categories"></datalist><label>품목명<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
+<div class="field-grid"><label>소속 대분류<input name="category" list="price-categories" maxlength="100"></label><datalist id="price-categories"></datalist><label>소분류(품목명)<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
 <div class="field-actions"><button name="removeItem" type="button">품목 삭제</button><button type="button" name="cancelEdit">취소</button><button type="submit">저장</button></div></section></div>
 <ol class="price-rows item-rows" aria-label="시세표 품목"></ol></form><p id="price-feedback" role="status"></p></div></section>
 <section data-view="board" hidden><div class="surface"><h2>자유게시판 게시글</h2><button id="reload-board" type="button">새로고침</button><p id="board-status" role="status"></p><ul id="board-posts"></ul></div></section>
