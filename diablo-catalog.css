@@ -172,7 +172,7 @@ body > header { position:sticky; top:0; z-index:10; }
   }
 }
 @media (max-width:1023px) {
-  .dock-inner { display:grid; gap:4px; }
+  .dock-inner { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
   .dock-inner .order-controls { width:100%; justify-content:space-between; }
   .dock-inner .order-actions {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr));

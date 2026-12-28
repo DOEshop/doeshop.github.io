@@ -23,7 +23,7 @@
     if (open && prices.firstElementChild?.title !== title) {
       const frame = document.createElement('iframe');
       frame.title = title;
-      frame.src = '/' + location.hash.slice(1) + '.html?v=mobile-order-row-2';
+      frame.src = '/' + location.hash.slice(1) + '.html?v=mobile-order-row-3';
       prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();
