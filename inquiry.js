@@ -1,4 +1,4 @@
-import {orderReceipt} from './order-receipt.js?v=2';
+import {orderReceipt,watchPaymentAccount} from './order-receipt.js?v=3';
 import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
@@ -100,6 +100,7 @@ async function start() {
     return;
   }
   const user = userRecord.id;
+  if (!admin) watchPaymentAccount(db);
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') location.reload(); });
   let consoleView;
   if (admin) {
@@ -111,7 +112,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=2');
+    const {setupAdminConsole} = await import('./admin-console.js?v=3');
     consoleView = setupAdminConsole(db);
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
