@@ -1,13 +1,13 @@
 body { background:#f5f2eb; }
 body > header { position:sticky; top:0; z-index:10; }
 .embedded body > header { display:none; }
-.catalog { --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
+.catalog { --catalog-title-size:clamp(32px,5.4vw,64px); --hero-top:clamp(28px,5vw,64px); --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
 .catalog-hero { color:#fff6e5; background-color:#251b16; background-image:linear-gradient(90deg,rgba(27,20,17,.95) 4%,rgba(31,22,19,.8) 44%,rgba(32,22,20,.18)),url(realms.webp); background-size:cover,200% auto; background-position:center,left 43%; }
 .hero-inner,.catalog-inner,.dock-inner { width:min(960px,calc(100% - 40px)); margin-inline:auto; }
 .hero-inner { padding-block:38px 42px; }
 .season { display:inline-block; border-top:2px solid #e9b86c; padding-top:5px; color:#ffd394; font-size:.86rem; font-weight:750; }
 .catalog-hero p { margin:0; }
-.catalog-hero h1 { margin:7px 0 10px; font-size:clamp(32px,5.4vw,64px); letter-spacing:-.065em; line-height:1.12; }
+.catalog-hero h1 { margin:7px 0 10px; font-size:var(--catalog-title-size); letter-spacing:-.065em; line-height:1.12; }
 .catalog-hero h1 span { color:#edbd77; }
 .catalog-section { margin:28px 0; }
 .catalog-section h2 { margin:0; padding:0 0 10px; font-size:clamp(20px,3vw,28px); letter-spacing:-.045em; border-bottom:2px solid var(--ink); }
@@ -58,7 +58,7 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) { background:#000; color:#fff; }
 :is(.poe-page, .diablo-page) .catalog { --ink:#fff; --muted:#b8b8ba; --rule:#303033; color-scheme:dark; }
 :is(.poe-page, .diablo-page) .catalog-hero { background:#000; color:white; }
-:is(.poe-page, .diablo-page) .hero-inner { display:grid; grid-template-columns:1fr auto; align-items:end; gap:12px 24px; padding-block:clamp(28px,5vw,64px) 28px; border-bottom:1px solid #858589; }
+:is(.poe-page, .diablo-page) .hero-inner { display:grid; grid-template-columns:1fr auto; align-items:end; gap:12px 24px; padding-block:var(--hero-top) 28px; border-bottom:1px solid #858589; }
 :is(.poe-page, .diablo-page) .season { grid-column:2; grid-row:1; align-self:center; border:1px solid #55555a; border-radius:2px; padding:5px 10px; font-size:.82rem; font-weight:650; color:#ededee; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 { grid-column:1; grid-row:1; margin:0; color:white; font-weight:800; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 span { color:white; font-weight:400; }
@@ -118,12 +118,12 @@ body > header { position:sticky; top:0; z-index:10; }
   #cart-details,#order-details { display:none; }
   .order-dock {
     grid-column:2; grid-row:1 / span 2; align-self:start; position:sticky;
-    inset:auto; top:94px; margin-top:16px; padding:0; border:1px solid #484238;
+    inset:auto; top:94px; margin-top:var(--hero-top); padding:0; border:1px solid #484238;
     border-radius:14px; overflow:auto; max-height:calc(100dvh - 110px);
   }
   .embedded .order-dock { top:16px; max-height:calc(100dvh - 32px); }
   .dock-inner { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; }
-  .rail-heading { display:flex; align-items:center; gap:10px; border-bottom:1px solid #383633; padding:16px; }
+  .rail-heading { display:flex; align-items:center; gap:10px; border-bottom:1px solid #383633; padding:0 16px; min-height:calc(var(--catalog-title-size) * 1.12); }
   .rail-heading h2 { margin:0; font-size:1.13rem; }
   #rail-count { background:#ffda83; color:#211a0c; border-radius:14px; padding:1px 8px; font-size:.84rem; font-weight:750; }
   .dock-inner > .order-popover {
