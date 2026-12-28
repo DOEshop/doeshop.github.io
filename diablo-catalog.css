@@ -108,12 +108,12 @@ body > header { position:sticky; top:0; z-index:10; }
 @media (min-width:1024px) {
   body {
     --catalog-width:min(94%,1700px);
-    --cart-width:clamp(268px,21vw,336px);
+    --cart-width:410px;
   }
   #purchase-panel.cart-aligned {
     --cart-left:calc((100% + var(--catalog-width)) / 2 - var(--cart-width));
     left:var(--cart-left); right:auto;
-    width:min(410px,calc(100% - var(--cart-left) - 16px));
+    width:var(--cart-width);
   }
   .catalog {
     display:grid; grid-template-columns:minmax(0,960px) var(--cart-width);
