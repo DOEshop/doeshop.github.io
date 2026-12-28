@@ -22,7 +22,7 @@ function openChat(url) {
     });
   });
   url.searchParams.set('panel','1');
-  if (action === '주문') url.searchParams.set('review','5');
+  url.searchParams.set('chat','2');
   frame.src = url.href;
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
@@ -50,8 +50,11 @@ form.oninput = () => {
   error.textContent = '';
   document.getElementById('note-count').textContent = note.value.length + ' / 500';
 };
-form.onsubmit = event => {
+const submitOrder = form.querySelector('[type=submit]');
+info.addEventListener('cancel', event => { if (submitOrder.disabled) event.preventDefault(); });
+form.onsubmit = async event => {
   event.preventDefault();
+  if (!info.open || submitOrder.disabled) return;
   for (const field of [identity,payer]) {
     if (!field.value.trim()) {
       field.setCustomValidity('필수 항목을 입력해 주세요.');
@@ -75,7 +78,22 @@ form.onsubmit = event => {
     error.textContent = '주문 내용이 2,000자를 초과했습니다. 요청사항이나 품목 수를 줄여 주세요.';
     return;
   }
-  url.hash = new URLSearchParams({order}).toString();
+  const controls = [...form.querySelectorAll('input,textarea,button')];
+  controls.forEach(control => { control.disabled = true; });
+  submitOrder.textContent = '전송 중…';
+  error.textContent = '';
+  try {
+    const {connectCustomer} = await import('./customer-chat.js');
+    const {db,user} = await connectCustomer();
+    const result = await db.from('inquiry_messages').insert({game:poe ? 'poe' : 'diablo',customer:user.id,body:order});
+    if (result.error) throw result.error;
+  } catch {
+    error.textContent = '전송을 확인하지 못했습니다. 대화 내역을 확인한 뒤 다시 시도해 주세요.';
+    return;
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    submitOrder.textContent = '주문 확인';
+  }
   info.close();
   openChat(url);
 };

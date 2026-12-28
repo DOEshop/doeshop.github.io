@@ -12,46 +12,27 @@ if (!admin) {
 }
 const status = message => { el('status').textContent = message; };
 
-const order = !admin && new URLSearchParams(location.search).get('mode') === 'order'
-  && new URLSearchParams(location.hash.slice(1)).get('order');
-
 async function start() {
   if (!projectUrl || !publishableKey) {
     status('비공개 상담을 준비 중입니다. 아직 문의를 접수하지 않습니다.');
     return;
   }
-  const { createClient } = window.supabase || await import('https://esm.sh/@supabase/supabase-js@2.49.4');
-  const makeClient = storageKey => createClient(projectUrl, publishableKey, {auth: {...(storageKey ? {storageKey} : {}), detectSessionInUrl: admin}});
-  let db = makeClient(admin ? 'doeshop-admin-session' : undefined);
-  async function customerSession() {
-    const {data,error} = await db.auth.getSession();
-    if (error) throw error;
-    return data.session?.user;
-  }
-  let userRecord;
+  let db,userRecord;
   if (admin) {
+    const { createClient } = window.supabase || await import('https://esm.sh/@supabase/supabase-js@2.49.4');
+    db = createClient(projectUrl,publishableKey,{auth:{storageKey:'doeshop-admin-session',detectSessionInUrl:true}});
     const {data,error} = await db.auth.getUser();
     if (error && data.user) throw error;
     userRecord = data.user;
   } else {
-    // The server validates the session token and row permissions on every message query.
-    userRecord = await customerSession();
-    if (userRecord && !userRecord.is_anonymous) {
-      db = makeClient('doeshop-customer-session');
-      userRecord = await customerSession();
-    }
-    if (!userRecord) {
-      status('비공개 대화를 시작하고 있습니다.');
-      try {
-        const {data,error} = await db.auth.signInAnonymously();
-        if (error || !data.user) throw error || new Error('Missing guest session');
-        userRecord = data.user;
-      } catch {
-        status('연결하지 못했습니다. 잠시 후 다시 연결해 주세요.');
-        el('auth').hidden = false;
-        el('retry').onclick = () => location.reload();
-        return;
-      }
+    try {
+      const {connectCustomer} = await import('./customer-chat.js');
+      ({db,user:userRecord} = await connectCustomer());
+    } catch {
+      status('연결하지 못했습니다. 잠시 후 다시 연결해 주세요.');
+      el('auth').hidden = false;
+      el('retry').onclick = () => location.reload();
+      return;
     }
     status('대화 내역을 불러오는 중입니다.');
   }
@@ -225,35 +206,6 @@ async function start() {
   async function sync() {
     if (admin) await inbox.refresh();
     await update();
-  }
-  if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
-    const confirm = el('confirm-order');
-    const parsed = parseOrder(order);
-    const body = el('review-body');
-    if (parsed) {
-      renderOrder(body,parsed);
-      body.before(body.querySelector('.review-total'));
-    } else body.textContent = order;
-    el('message-entry').hidden = true;
-    el('order-review').hidden = false;
-    confirm.onclick = async () => {
-      if (confirm.disabled) return;
-      confirm.disabled = true;
-      el('review-status').textContent = '주문을 전송하고 있습니다.';
-      try {
-        const {error} = await db.from('inquiry_messages').insert({game, customer:user, body:order});
-        if (error) throw error;
-      } catch {
-        el('review-status').textContent = '전송을 확인하지 못했습니다. 대화 내역을 확인한 후 다시 시도해 주세요.';
-        confirm.disabled = false;
-        await update();
-        return;
-      }
-      history.replaceState(null, '', location.pathname + location.search);
-      el('order-review').hidden = true;
-      el('message-entry').hidden = false;
-      await update();
-    };
   }
   const compose = el('compose');
   compose.elements.body.addEventListener('keydown', event => {
