@@ -55,3 +55,9 @@ header .external-links { margin-left:auto; gap:clamp(8px,1.2vw,20px); padding:0;
   header .brand { font-size:18px; }
   header .external-links { gap:4px; font-size:.72rem; }
 }
+
+.external-links a { display:inline-flex; align-items:center; gap:5px; }
+.external-links img { display:block; width:20px; height:20px; object-fit:contain; border-radius:4px; }
+@media(max-width:540px) {
+  .external-links a { flex-direction:column; gap:2px; padding-block:2px; }
+}
