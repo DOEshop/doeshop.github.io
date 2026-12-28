@@ -28,6 +28,7 @@ h2 { margin:22px 0 12px; font-size:1.18rem; }
 #status:empty,#chat-status:empty { display:none; }
 .surface,#auth,dialog,.metrics a,.shortcuts a { background:#fff; border:1px solid #dadbd3; border-radius:12px; }
 .surface,#auth,dialog { padding:clamp(14px,2.5vw,28px); }
+[data-view="payment"] > .surface + .surface { margin-block-start:16px; }
 .metrics,.shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .metrics a,.shortcuts a { padding:clamp(14px,2vw,24px); }
 .metrics span { display:block; color:#5a5e53; }
