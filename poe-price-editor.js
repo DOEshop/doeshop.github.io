@@ -160,6 +160,14 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     if (open) collapsed.delete(name);
     else collapsed.add(name);
   }
+  function updateFamilyVisibility(family,members) {
+    const hiddenCount = members.filter(row => row.is_hidden).length;
+    family.querySelector('.family-count').textContent = '소분류 ' + members.length + '개' +
+      (hiddenCount ? ' · 숨김 ' + hiddenCount + '개' : '');
+    const action = family.querySelector('.family-visibility');
+    action.textContent = hiddenCount === members.length ? '전체 복구' : '전체 숨김';
+    action.setAttribute('aria-label',(members[0].category || '미분류') + ' ' + action.textContent);
+  }
   function buildFamily(name,members,index) {
     const family = document.createElement('li');
     family.className = 'price-family';
@@ -176,7 +184,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     const label = document.createElement('strong');
     label.textContent = title;
     const count = document.createElement('span');
-    count.textContent = '소분류 ' + members.length + '개';
+    count.className = 'family-count';
     toggle.append(caption,label,count);
     toggle.onclick = () => expandFamily(name,collapsed.has(name));
     heading.append(toggle);
@@ -194,7 +202,31 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     add.textContent = '+ 소분류';
     add.setAttribute('aria-label',title + ' 소분류 추가');
     add.onclick = () => { expandFamily(name,true); editRow(null,name); };
-    bar.append(heading,rename,add);
+    const visibility = document.createElement('button');
+    visibility.type = 'button';
+    visibility.className = 'family-visibility';
+    visibility.onclick = async () => {
+      if (save.disabled) return;
+      const hide = members.some(row => !row.is_hidden);
+      const action = hide ? '숨길까요?' : '다시 공개할까요?';
+      if (!window.confirm('‘' + title + '’의 소분류 ' + members.length + '개를 모두 ' + action) || !mayLeave()) return;
+      closeFields();
+      setBusy(true);
+      try {
+        const query = db.from(table).update({is_hidden:hide}, {count:'exact'});
+        const result = await (name == null ? query.is('category',null) : query.eq('category',name));
+        if (result.error) throw result.error;
+        rows = await loadPrices(db,table);
+        baseline = rows.map(row => row.id);
+        feedback.textContent = title + ' · ' + result.count + '개 품목을 ' + (hide ? '숨겼습니다.' : '공개했습니다.');
+      } catch {
+        feedback.textContent = '변경 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
+      } finally {
+        options('');
+        setBusy(false);
+      }
+    };
+    bar.append(heading,rename,add,visibility);
     const body = document.createElement('div');
     body.id = prefix + '-family-' + index;
     body.className = 'family-body';
@@ -207,6 +239,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     children.append(...members.map(row => entries.get(row.id)));
     body.append(slot,children);
     family.append(bar,body);
+    updateFamilyVisibility(family,members);
     expandFamily(name,!collapsed.has(name));
     return family;
   }
@@ -387,6 +420,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
           if (result.error || result.data?.is_hidden !== next) throw new Error('visibility');
           row.is_hidden = next;
           showVisibility();
+          updateFamilyVisibility(families.get(row.category),groups.get(row.category));
           filterRows();
           feedback.textContent = row.name + (next ? ' 항목을 시세표에서 숨겼습니다.' : ' 항목을 시세표에 복구했습니다.');
         } catch {
@@ -503,11 +537,17 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     try {
       const values = {name, price:amount};
       if (form.elements.category) values.category = form.elements.category.value.trim();
+      const destination = groupRows().get(values.category);
+      if ((!original || original.category !== values.category) && destination?.every(row => row.is_hidden)) {
+        values.is_hidden = true;
+      }
       const prices = db.from(table);
       let query;
       if (original) {
         query = prices.update(values).eq('id',id);
-        for (const field of Object.keys(values)) query = query.eq(field, original[field]);
+        for (const field of Object.keys(values)) {
+          query = original[field] == null ? query.is(field,null) : query.eq(field,original[field]);
+        }
       } else {
         query = prices.insert({id,...values});
       }
