@@ -1,4 +1,4 @@
-import {orderReceipt} from './order-receipt.js?v=1';
+import {orderReceipt} from './order-receipt.js?v=2';
 import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 

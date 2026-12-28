@@ -1,5 +1,4 @@
-// Display payment instructions only when the shop has supplied its receiving account.
-const account = null;
+const exampleAccount = {bank:'예시은행',number:'000-0000-0000',holder:'디오샵(예시)'};
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -20,7 +19,7 @@ function paymentBox({bank,number,holder}) {
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(number.replace(/[-\s]/g,''));
-      status.textContent = '계좌번호를 복사했습니다.';
+      status.textContent = '예시 계좌번호를 복사했습니다.';
     } catch {
       const range = document.createRange();
       range.selectNodeContents(digits);
@@ -30,7 +29,7 @@ function paymentBox({bank,number,holder}) {
       status.textContent = '계좌번호를 선택했습니다. 복사 메뉴를 이용해 주세요.';
     }
   };
-  box.append(element('small','입금 계좌'),bankLine,element('span','예금주 ' + holder),copy,status);
+  box.append(element('small','예시 계좌 · 입금용 아님'),bankLine,element('span','예금주 ' + holder),copy,status);
   return box;
 }
 
@@ -51,7 +50,7 @@ export function orderReceipt(order,content) {
   const details = element('details','','receipt-items');
   details.append(element('summary','주문 내역 보기'),content);
   receipt.append(heading,facts);
-  if (account) receipt.append(paymentBox(account));
+  receipt.append(paymentBox(exampleAccount));
   receipt.append(details);
   return receipt;
 }
