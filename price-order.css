@@ -15,3 +15,36 @@
 .category-rows button { align-self:center; flex-shrink:0; }
 #category-rename { max-width:min(28rem,90vw); }
 #category-rename input { display:block; width:100%; box-sizing:border-box; }
+
+.manager-head,.manager-tabs,.sort-tools,.field-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.manager-head { justify-content:space-between; gap:10px; padding-bottom:14px; border-bottom:1px solid #deddd5; }
+.manager-tabs { background:#f1f1eb; padding:3px; border-radius:9px; }
+.manager-tabs button { border:0; background:transparent; font-weight:650; }
+.manager-tabs button[aria-pressed=true] { background:white; box-shadow:0 1px 3px #30342926; }
+.manager-head .manager-add,.sort-tools button[name=sortSave]:enabled { background:#282b25; border-color:#282b25; color:#fff; }
+.manager-search { display:grid; grid-template-columns:minmax(0,1fr) minmax(96px,22%); gap:10px; }
+.manager-search label,.field-grid label { font-size:.86rem; }
+.manager-meta { color:#56594f; font-size:.86rem; margin:12px 0 6px; }
+.catalog-manager .item-rows { max-height:min(68vh,44rem); border-top:1px solid #d9dbd2; }
+.catalog-manager .item-rows li { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 2px; }
+.catalog-manager .price-choice { padding:5px 8px; border-radius:6px; }
+.price-choice small,.price-choice b { display:block; }
+.price-choice small { color:#606553; font-weight:500; }
+.price-choice strong { font-variant-numeric:tabular-nums; }
+.catalog-manager .price-choice:hover { background:#f4f4ef; }
+.catalog-manager:not(.sorting) .item-rows .price-grip,.catalog-manager.sorting .item-rows .edit-action,.catalog-manager.sorting .item-rows .edit-action + button { display:none; }
+.catalog-manager .item-rows .is-hidden { background:#f5f5f1; }
+.catalog-manager .item-fields { flex:0 0 100%; min-width:0; border-radius:9px; padding:12px; background:#faf7ef; border:1px solid #d9c9a6; }
+.item-fields h3 { margin:0; font-size:1rem; overflow-wrap:anywhere; }
+.field-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr); gap:10px; }
+.field-actions { justify-content:flex-end; }
+.field-actions button[name=removeItem] { margin-right:auto; }
+.catalog-manager .price-grip { flex:0 0 30px; }
+@media(max-width:600px) {
+  .field-grid { grid-template-columns:1fr; gap:0; }
+  .field-grid label { margin:5px 0; }
+  .catalog-manager .item-rows li { gap:4px; }
+  .catalog-manager .item-rows li > button:not(.price-choice) { padding:7px 6px; }
+  .catalog-manager .price-choice { display:block; }
+  .catalog-manager .price-choice strong { display:block; }
+}
