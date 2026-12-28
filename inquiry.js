@@ -56,6 +56,7 @@ async function start() {
     status('대화 내역을 불러오는 중입니다.');
   }
   if (!userRecord) {
+    el('auth').hidden = false;
     status('상담 관리자 계정으로 로그인해 주세요.');
     el('login').onsubmit = async event => {
       event.preventDefault();
