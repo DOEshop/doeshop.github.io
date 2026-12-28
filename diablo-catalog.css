@@ -136,7 +136,6 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner #order-empty { align-content:center; margin:0; text-align:center; color:var(--muted); }
   .dock-inner .order-controls { justify-content:flex-end; padding:0 12px; }
   .dock-inner .order-actions { justify-content:flex-end; padding:4px 16px 16px; }
-  .dock-inner #order-inquiry { margin-inline-end:56px; }
   .dock-inner .order-actions :is(a,button) { flex:1; padding:9px 0; }
 }
 
@@ -153,7 +152,6 @@ body > header { position:sticky; top:0; z-index:10; }
 }
 .contact-actions :is(img,svg) { grid-column:1; grid-row:1; width:20px; height:20px; }
 .contact-actions .chat-label { grid-column:2; grid-row:1; }
-.contact-actions .kakao-direct { background:#fee500; }
 .contact-actions .chat-launcher { background:#ffd36b; }
 .contact-actions a:hover { filter:brightness(1.05); }
 .contact-actions a:focus-visible { outline:2px solid white; outline-offset:2px; }
@@ -177,7 +175,7 @@ body > header { position:sticky; top:0; z-index:10; }
   #order-details summary { min-height:44px; align-content:center; }
   #order-count { display:inline-block; padding:1px 6px; border-radius:8px; background:#363026; font-size:.85em; }
   .dock-inner .order-actions {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
     gap:6px; width:100%; padding:0;
   }
   .contact-actions { display:contents; }
