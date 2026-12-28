@@ -36,7 +36,10 @@ export function paymentBox({bank,number,holder},orderId) {
       status.textContent = '계좌번호를 선택했습니다. 복사 메뉴를 이용해 주세요.';
     }
   };
-  box.append(element('small',orderId ? '주문 #' + orderId + ' · 입금 안내' : '입금 안내'),bankLine,element('span','예금주 ' + holder),copy,status);
+  box.append(element('small',orderId ? '주문 #' + orderId + ' · 입금 안내' : '입금 안내'));
+  const amount = element('div','','payment-amount');
+  amount.append(element('span','입금하실 금액 '),element('strong','금액 확인 필요','payment-total'));
+  box.append(amount,bankLine,element('span','예금주 ' + holder),copy,status);
   return box;
 }
 

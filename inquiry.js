@@ -1,4 +1,4 @@
-import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=5';
+import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=6';
 import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
@@ -134,6 +134,7 @@ async function start() {
   const chatStatus = admin ? text => { el('chat-status').textContent = text; } : status;
   let version = 0;
   let messageLimit = 100;
+  const orderTotals = new Map();
   async function refresh() {
     const current = ++version;
     const key = selectedRoom();
@@ -154,11 +155,21 @@ async function start() {
       hasOlder = result.data.length > size;
       if (!hasOlder) break;
     }
+    const sentOrders = new Set(messages.map(row => row.payment_for).filter(Boolean).map(String));
+    for (const row of messages) {
+      if (sentOrders.has(String(row.id))) orderTotals.set(String(row.id),parseOrder(row.body)?.total);
+    }
+    const missing = [...sentOrders].filter(id => !orderTotals.has(id));
+    for (let i = 0; i < missing.length; i += 100) {
+      const orders = await db.from('inquiry_messages').select('id,body').eq('game',roomGame)
+        .eq('customer',customer).in('id',missing.slice(i,i+100));
+      if (current !== version || key !== selectedRoom()) return;
+      for (const row of orders.data || []) orderTotals.set(String(row.id),parseOrder(row.body)?.total);
+    }
     if (admin) el('older').hidden = !hasOlder;
     const history = el('messages');
     const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
     const nodes = new Map(Array.from(history.children,li => [li.dataset.id,li]));
-    const sentOrders = new Set(messages.map(row => row.payment_for).filter(Boolean).map(String));
     const ids = new Set(messages.map(row => String(row.id)));
     for (const [id,li] of nodes) if (!ids.has(id)) li.remove();
     let next = history.firstElementChild;
@@ -211,6 +222,10 @@ async function start() {
           li.classList.add('payment-notice');
           li.append(stamp,account ? paymentBox(account,row.payment_for) : '입금 안내를 불러올 수 없습니다.');
         } else li.textContent = meta + '\n' + row.body;
+      }
+      if (row.payment_for) {
+        const value = li.querySelector('.payment-total');
+        if (value) value.textContent = orderTotals.get(String(row.payment_for)) || '금액 확인 필요';
       }
       if (admin && sentOrders.has(id)) {
         const send = li.querySelector('.send-account');
