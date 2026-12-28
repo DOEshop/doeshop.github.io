@@ -5,7 +5,9 @@ function textElement(tag, text, className) {
   return element;
 }
 
-function productRow(match, index) {
+let detailNumber = 0;
+
+function productRow(match) {
   const [line, name, , quantity, subtotal] = match;
   const row = document.createElement('div');
   row.className = 'review-product';
@@ -16,7 +18,7 @@ function productRow(match, index) {
     textElement('span','×' + quantity,'review-quantity'),
     textElement('strong',subtotal,'review-subtotal'));
   const detail = textElement('p',line,'review-detail');
-  detail.id = 'review-detail-' + index;
+  detail.id = 'review-detail-' + ++detailNumber;
   button.setAttribute('aria-controls',detail.id);
   let pinned = false;
   let hovering = false;
@@ -52,19 +54,42 @@ function productRow(match, index) {
   return row;
 }
 
-export function renderOrderReview(container, order) {
-  const lines = order.split('\n');
+export function parseOrder(order) {
+  const lines = order.split(/\r?\n/);
   const total = lines.at(-1);
   const products = lines.slice(1,-1).map(line => line.match(/^(.+) · (.+) × (\d+)개 = (.+)$/));
-  if (!total.startsWith('총금액 ') || !products.length || products.some(match => !match)) {
-    container.replaceChildren(textElement('p',order,'review-fallback'));
-    return;
+  if (!total.startsWith('총금액 ') || !products.length || products.some(match => !match)) return null;
+  return {title:lines[0],products,total:total.slice(4)};
+}
+
+function staffTable(products) {
+  const table = document.createElement('table');
+  table.className = 'order-table';
+  table.setAttribute('aria-label','주문 품목 상세');
+  const head = table.createTHead().insertRow();
+  for (const label of ['품목','단가','수량','소계']) {
+    const th = textElement('th',label);
+    th.scope = 'col';
+    head.append(th);
   }
+  const body = table.createTBody();
+  for (const [,name,unit,quantity,subtotal] of products) {
+    const row = body.insertRow();
+    for (const value of [name,unit,quantity + '개',subtotal]) row.insertCell().textContent = value;
+  }
+  return table;
+}
+
+export function renderOrder(container, {products,total}, staff = false) {
   const labels = document.createElement('div');
   labels.className = 'review-line review-labels';
   labels.append(...['품목','수량','소계'].map(label => textElement('span',label)));
   const sum = document.createElement('p');
   sum.className = 'review-total';
-  sum.append(textElement('span','총금액'),textElement('strong',total.slice(4)));
-  container.replaceChildren(labels,...products.map(productRow),sum);
+  sum.append(textElement('span','총금액'),textElement('strong',total));
+  if (staff) container.replaceChildren(staffTable(products),sum);
+  else {
+    container.classList.add('compact-order');
+    container.replaceChildren(labels,...products.map(productRow),sum);
+  }
 }

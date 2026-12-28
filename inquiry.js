@@ -1,3 +1,4 @@
+import {parseOrder,renderOrder} from './order-review.js?v=2';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
@@ -130,14 +131,38 @@ async function start() {
     if (admin) el('older').hidden = !hasOlder;
     const history = el('messages');
     const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
-    history.replaceChildren(...messages.reverse().map(row => {
-      const li = document.createElement('li');
-      li.className = row.sender === customer ? 'customer-message' : 'staff-message';
-      const by = row.sender === customer ? '고객' : '관리자';
-      li.textContent = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR') + '\n' + row.body;
-      return li;
-    }));
-    if (atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
+    const nodes = new Map(Array.from(history.children,li => [li.dataset.id,li]));
+    const ids = new Set(messages.map(row => String(row.id)));
+    for (const [id,li] of nodes) if (!ids.has(id)) li.remove();
+    let next = history.firstElementChild;
+    let added = false;
+    for (const row of messages.reverse()) {
+      const id = String(row.id);
+      let li = nodes.get(id);
+      if (!li) {
+        added = true;
+        li = document.createElement('li');
+        li.dataset.id = id;
+        const fromCustomer = row.sender === customer;
+        li.className = fromCustomer ? 'customer-message' : 'staff-message';
+        const by = fromCustomer ? '고객' : '관리자';
+        const meta = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR');
+        const orderData = fromCustomer && /^(디아블로4|디아블로|POE2) 주문\r?\n/.test(row.body) && parseOrder(row.body);
+        if (orderData) {
+          li.classList.add('sent-order');
+          const stamp = document.createElement('small');
+          stamp.textContent = meta;
+          const heading = document.createElement('strong');
+          heading.textContent = orderData.title;
+          const content = document.createElement('div');
+          renderOrder(content,orderData,admin);
+          li.append(stamp,heading,content);
+        } else li.textContent = meta + '\n' + row.body;
+      }
+      if (li !== next) history.insertBefore(li,next);
+      next = li.nextElementSibling;
+    }
+    if (added && atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
     chatStatus(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
   }
   const update = () => refresh().catch(() => {
@@ -159,8 +184,9 @@ async function start() {
   }
   if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
     const confirm = el('confirm-order');
-    const {renderOrderReview} = await import('./order-review.js?v=1');
-    renderOrderReview(el('review-body'),order);
+    const parsed = parseOrder(order);
+    if (parsed) renderOrder(el('review-body'),parsed);
+    else el('review-body').textContent = order;
     el('message-entry').hidden = true;
     el('order-review').hidden = false;
     confirm.onclick = async () => {

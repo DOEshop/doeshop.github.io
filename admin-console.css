@@ -90,3 +90,11 @@ dialog::backdrop { background:#1d211b77; }
   .inbox-columns { grid-template-columns:minmax(0,1fr); }
   #rooms { max-height:30vh; }
 }
+
+#messages li.sent-order { width:100%; max-width:100%; white-space:normal; }
+.sent-order > strong { display:block; margin:5px 0; }
+.order-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9rem; }
+.order-table th,.order-table td { padding:6px 4px; border-bottom:1px solid #dbdcd3; text-align:right; overflow-wrap:anywhere; }
+.order-table th:first-child,.order-table td:first-child { width:40%; text-align:left; }
+.order-table th:nth-child(3) { width:12%; }
+.sent-order .review-total { display:flex; justify-content:space-between; gap:8px; margin:8px 0 0; }
