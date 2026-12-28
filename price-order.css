@@ -45,8 +45,6 @@
   .field-grid label { margin:5px 0; }
   .catalog-manager .item-rows li { gap:4px; }
   .catalog-manager .item-rows li > button:not(.price-choice) { padding:7px 6px; }
-  .catalog-manager .price-choice { display:block; }
-  .catalog-manager .price-choice strong { display:block; }
 }
 
 /* Group labels and their child price rows share a single reading order. */
@@ -71,4 +69,35 @@
   .family-bar > button:first-of-type { margin-left:20px; }
   .family-body { padding:0 4px 0 8px; }
   .family-items { padding-left:5px; }
+}
+
+
+/* The catalog keeps the storefront's name / sale price reading order. */
+.catalog-manager .item-rows .price-choice {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:8px;
+  min-width:0;
+}
+.price-choice > span { min-width:0; }
+.price-choice b { line-height:1.35; }
+.price-choice strong { white-space:nowrap; text-align:right; font-size:1em; }
+.catalog-manager .price-family { background:#121212; }
+.price-family .family-bar { background:#202020; color:#fff; }
+.price-family .family-toggle strong { color:#ffd46e; }
+.price-family .family-toggle :is(small,span),.price-family .family-toggle::before { color:#dfcfab; }
+.price-family .family-bar > button,.family-items > li > button:not(.price-choice) {
+  background:#242424; color:#eee; border-color:#585858;
+}
+.price-family .family-body { background:#121212; border-radius:0 0 9px 9px; padding:0 8px; }
+.price-family .family-items { padding:0; border:0; }
+.catalog-manager .family-items > li { background:transparent; color:white; border-color:#383838; }
+.catalog-manager .family-items > .is-hidden { background:#242424; }
+.family-items .price-choice small { color:#dcc89d; }
+.catalog-manager .family-items .price-choice:is(:hover,[aria-pressed=true]) { background:#333028; }
+.price-family .item-fields { color:#24251f; }
+@media(max-width:600px) {
+  .catalog-manager .item-rows .price-choice { padding:6px 2px; column-gap:4px; font-size:.9rem; }
+  .catalog-manager .family-items > li > button:not(.price-choice) { font-size:.8rem; padding:6px 4px; }
 }
