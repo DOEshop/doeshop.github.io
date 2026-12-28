@@ -1,3 +1,4 @@
+import {paymentDetails} from './order-receipt.js?v=5';
 export function setupInbox(db, consoleView, onSelect) {
   const el = id => document.getElementById(id);
   const rooms = el('rooms');
@@ -97,13 +98,16 @@ export function setupInbox(db, consoleView, onSelect) {
       }
       const missing = rows.map(row => row.latest).filter(id => !previews.has(id));
       for (let i = 0; i < missing.length; i += 100) {
-        const result = await db.from('inquiry_messages').select('id,body,created_at,payment_for').in('id',missing.slice(i,i+100));
+        const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for').in('id',missing.slice(i,i+100));
         if (result.error) throw result.error;
         for (const msg of result.data) previews.set(msg.id,msg);
       }
       previews = new Map(rows.filter(row => previews.has(row.latest)).map(row => [row.latest,previews.get(row.latest)]));
-      records = rows.map(row => ({...row,preview:previews.get(row.latest)?.payment_for ? '입금 계좌를 전송했습니다.' : previews.get(row.latest)?.body || '',time:previews.get(row.latest)?.created_at}))
-        .sort((a,b) => Number(b.unanswered) - Number(a.unanswered));
+      records = rows.map(row => {
+        const message = previews.get(row.latest);
+        const payment = message && (message.payment_for || paymentDetails(message,row.customer));
+        return {...row,preview:payment ? '입금 계좌를 전송했습니다.' : message?.body || '',time:message?.created_at};
+      }).sort((a,b) => Number(b.unanswered) - Number(a.unanswered));
       const pending = records.filter(row => row.unanswered).length;
       consoleView.setCounts(records.length,pending);
       el('pending').textContent = '미답변 ' + pending + '건';

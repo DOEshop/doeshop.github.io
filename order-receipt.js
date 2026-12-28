@@ -5,6 +5,15 @@ function element(tag, text, className) {
   return node;
 }
 
+export function paymentDetails(row,customer) {
+  if (!row.payment_for && (row.sender === customer || !row.body?.trimStart().startsWith('{'))) return null;
+  try {
+    const account = JSON.parse(row.body);
+    if (['bank','number','holder'].every(key => typeof account?.[key] === 'string' && account[key].trim())) return account;
+  } catch { /* Ordinary chat messages can also begin with a brace. */ }
+  return null;
+}
+
 export function paymentBox({bank,number,holder},orderId) {
   const box = element('div','','receipt-payment');
   const digits = element('span',number,'receipt-account');
@@ -27,7 +36,7 @@ export function paymentBox({bank,number,holder},orderId) {
       status.textContent = '계좌번호를 선택했습니다. 복사 메뉴를 이용해 주세요.';
     }
   };
-  box.append(element('small','주문 #' + orderId + ' · 입금 안내'),bankLine,element('span','예금주 ' + holder),copy,status);
+  box.append(element('small',orderId ? '주문 #' + orderId + ' · 입금 안내' : '입금 안내'),bankLine,element('span','예금주 ' + holder),copy,status);
   return box;
 }
 

@@ -1,4 +1,4 @@
-import {orderReceipt,paymentBox} from './order-receipt.js?v=4';
+import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=5';
 import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
@@ -170,7 +170,8 @@ async function start() {
         added = true;
         li = document.createElement('li');
         li.dataset.id = id;
-        const fromCustomer = row.sender === customer;
+        const account = paymentDetails(row,customer);
+        const fromCustomer = !row.payment_for && row.sender === customer;
         li.className = fromCustomer ? 'customer-message' : 'staff-message';
         const by = fromCustomer ? '고객' : '관리자';
         const meta = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR');
@@ -204,10 +205,11 @@ async function start() {
             };
             li.append(send);
           }
-        } else if (!fromCustomer && row.payment_for) {
+        } else if (account || row.payment_for) {
           const stamp = document.createElement('small');
           stamp.textContent = meta;
-          li.append(stamp,paymentBox(JSON.parse(row.body),row.payment_for));
+          li.classList.add('payment-notice');
+          li.append(stamp,account ? paymentBox(account,row.payment_for) : '입금 안내를 불러올 수 없습니다.');
         } else li.textContent = meta + '\n' + row.body;
       }
       if (admin && sentOrders.has(id)) {
@@ -227,7 +229,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=2');
+    const {setupInbox} = await import('./staff-inbox.js?v=3');
     inbox = setupInbox(db, consoleView, () => {
       messageLimit = 100;
       el('messages').replaceChildren();
