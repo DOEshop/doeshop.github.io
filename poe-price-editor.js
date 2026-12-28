@@ -61,7 +61,17 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
   function mayLeave() {
     return !dirty || window.confirm('저장하지 않은 수정을 취소할까요?');
   }
+  const itemOptions = form.elements.itemOptions;
+  itemOptions.onclick = () => {
+    const open = itemOptions.getAttribute('aria-expanded') !== 'true';
+    itemOptions.setAttribute('aria-expanded',String(open));
+    fields.classList.toggle('show-options',open);
+    if (open) form.elements.category.focus();
+  };
   function closeFields() {
+    fields.classList.remove('inline-fields','show-options');
+    itemOptions.hidden = true;
+    itemOptions.setAttribute('aria-expanded','false');
     dirty = false;
     fields.hidden = true;
     home.append(fields);
@@ -82,13 +92,29 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     remove.hidden = !row;
     fields.hidden = false;
     fields.append(feedback);
-    if (row) entries.get(id).append(fields);
+    if (row) {
+      fields.classList.add('inline-fields');
+      itemOptions.hidden = false;
+      entries.get(id).append(fields);
+    }
     else if (parentCategory !== undefined) families.get(parentCategory).querySelector('.family-editor').append(fields);
     (row ? price : itemName).focus();
     if (row) price.select();
   }
   fields.addEventListener('input', () => { dirty = true; });
-  cancelEdit.onclick = () => { closeFields(); options(''); setBusy(false); };
+  cancelEdit.onclick = () => {
+    const id = item.value;
+    closeFields();
+    options('');
+    setBusy(false);
+    entries.get(id)?.querySelector('.edit-action').focus();
+  };
+  fields.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing && !cancelEdit.disabled) {
+      event.preventDefault();
+      cancelEdit.click();
+    }
+  });
   findItem.oninput = stateFilter.onchange = () => {
     filterRows();
     if (findItem.value.trim() || stateFilter.value) {
@@ -494,6 +520,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       else { rows.push(value); baseline.push(id); }
       closeFields();
       options('');
+      entries.get(id)?.querySelector('.edit-action').focus();
       feedback.textContent = name + ' · ' + amount + ' 저장 완료';
     } catch { feedback.textContent = '저장 결과를 확인할 수 없습니다. 다시 시도해 주세요.'; }
     finally { setBusy(false); }

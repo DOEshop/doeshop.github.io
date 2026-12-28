@@ -101,3 +101,22 @@
   .catalog-manager .item-rows .price-choice { padding:6px 2px; column-gap:4px; font-size:.9rem; }
   .catalog-manager .family-items > li > button:not(.price-choice) { font-size:.8rem; padding:6px 4px; }
 }
+
+.catalog-manager .item-rows .family-items > li:has(.inline-fields) > button { display:none; }
+.catalog-manager .family-items .inline-fields {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.85fr) auto auto auto;
+  align-items:center; gap:4px; padding:3px 0; border:0; background:transparent; color:#fff;
+}
+.inline-fields .field-grid,.inline-fields .field-actions { display:contents; }
+.inline-fields h3,.inline-fields label:first-child,.inline-fields button[name=removeItem] { display:none; }
+.inline-fields .field-grid label { margin:0; min-width:0; font-size:0; }
+.inline-fields input { margin:0; padding:6px 3px; font-size:1rem; line-height:1.4; }
+.inline-fields input[name=price] { text-align:right; font-variant-numeric:tabular-nums; }
+.inline-fields .field-actions button { padding:6px 4px; font-size:.83rem; color:#25251f; }
+.inline-fields .field-actions button[type=submit] { background:#ffd46e; border-color:#ffd46e; color:#211a0c; }
+.inline-fields.show-options label:first-child {
+  display:block; grid-column:1/4; grid-row:2; font-size:.8rem;
+}
+.inline-fields.show-options button[name=removeItem] { display:block; grid-column:4/6; grid-row:2; margin:0; align-self:end; }
+.inline-fields [role=status] { grid-column:1/-1; margin:0; }
+.inline-fields [role=status]:empty { display:none; }
