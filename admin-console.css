@@ -47,7 +47,7 @@ details { margin:12px 0; }
 .order-help,#soundStatus,#status,#chat-status { color:#595d52; font-size:.92rem; }
 .room-fields { display:grid; grid-template-columns:minmax(8rem,1fr) minmax(0,3fr); gap:16px; }
 #pending { color:#75500f; }
-#messages { list-style:none; padding:8px; margin:12px 0; max-height:48vh; overflow:auto; background:#f6f7f3; border-radius:8px; }
+#messages { list-style:none; padding:8px; margin:6px 0; max-height:40dvh; overflow:auto; background:#f6f7f3; border-radius:8px; }
 #messages li { max-width:88%; width:fit-content; padding:8px 12px; margin:8px 0; border-radius:9px; background:#fff; border:1px solid #dce0d6; white-space:pre-wrap; overflow-wrap:anywhere; }
 #messages .staff-message { background:#fff1cd; margin-left:auto; }
 .price-rows .price-choice { border:0; }
@@ -116,3 +116,30 @@ dialog::backdrop { background:#1d211b77; }
 #item-inspector { width:min(40rem,92vw); max-width:92vw; max-height:85dvh; overflow:auto; }
 #item-inspector .sent-order { margin:1rem 0; overflow-wrap:anywhere; }
 #item-inspector form { text-align:right; }
+
+#compose label { margin:6px 0; }
+#compose textarea { padding:6px 9px; max-height:18dvh; }
+#compose .payment-choice { margin:6px 0 8px; }
+#compose .payment-choice select { padding-block:5px; }
+#payment-feedback:empty { display:none; }
+.conversation-panel, #chat { display:flex; flex-direction:column; min-height:0; }
+.conversation-panel { max-height:calc(100dvh - 16px); }
+#chat > :not(#messages) { flex-shrink:0; }
+#chat > h2 { margin:0 0 6px; }
+#chat > #older { align-self:flex-start; }
+#messages { min-height:0; }
+@media (min-width:901px) {
+  .layout main:has([data-view="inbox"]:not([hidden])) {
+    display:flex; flex-direction:column; height:calc(100dvh - 71px); padding-bottom:12px;
+  }
+  #workspace:has([data-view="inbox"]:not([hidden])), [data-view="inbox"], #inbox {
+    flex:1; display:flex; flex-direction:column; min-height:0;
+  }
+  .inbox-columns { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); }
+  .conversation-panel { max-height:100%; }
+}
+@media (min-width:901px) and (max-height:680px) {
+  .layout main:has([data-view="inbox"]:not([hidden])) { padding-top:10px; }
+  main:has([data-view="inbox"]:not([hidden])) h1 { font-size:28px; margin-bottom:8px; }
+  .inbox-tools { margin-bottom:6px; }
+}
