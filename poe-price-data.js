@@ -12,7 +12,7 @@ async function readPages(fetchPage) {
 
 export function loadPrices(db, table = 'poe_prices') {
   return readPages(async offset => {
-    const result = await db.from(table).select(columns + ',is_hidden')
+    const result = await db.from(table).select(columns + ',is_hidden,individually_hidden,category_hidden')
       .order('sort_rank',{ascending:true,nullsFirst:false}).order('created_at').order('id').range(offset, offset + pageSize - 1);
     if (result.error) throw result.error;
     return result.data;

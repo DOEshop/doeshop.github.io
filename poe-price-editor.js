@@ -1,5 +1,5 @@
 import {bindPriceDrag} from './price-order-drag.js';
-import {loadPrices} from './poe-price-data.js?v=6';
+import {loadPrices} from './poe-price-data.js?v=7';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
   const editor = document.getElementById(prefix + '-editor');
@@ -161,11 +161,12 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     else collapsed.add(name);
   }
   function updateFamilyVisibility(family,members) {
-    const hiddenCount = members.filter(row => row.is_hidden).length;
+    const hiddenCount = members.filter(row => row.individually_hidden).length;
+    const categoryHidden = members.some(row => row.category_hidden);
     family.querySelector('.family-count').textContent = '소분류 ' + members.length + '개' +
-      (hiddenCount ? ' · 숨김 ' + hiddenCount + '개' : '');
+      (categoryHidden ? ' · 대분류 숨김' : '') + (hiddenCount ? ' · 개별 숨김 ' + hiddenCount + '개' : '');
     const action = family.querySelector('.family-visibility');
-    action.textContent = hiddenCount === members.length ? '전체 복구' : '전체 숨김';
+    action.textContent = categoryHidden ? '전체 복구' : '전체 숨김';
     action.setAttribute('aria-label',(members[0].category || '미분류') + ' ' + action.textContent);
   }
   function buildFamily(name,members,index) {
@@ -207,18 +208,19 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     visibility.className = 'family-visibility';
     visibility.onclick = async () => {
       if (save.disabled) return;
-      const hide = members.some(row => !row.is_hidden);
-      const action = hide ? '숨길까요?' : '다시 공개할까요?';
-      if (!window.confirm('‘' + title + '’의 소분류 ' + members.length + '개를 모두 ' + action) || !mayLeave()) return;
+      const hide = !members.some(row => row.category_hidden);
+      const prompt = hide ? '‘' + title + '’의 소분류 ' + members.length + '개를 모두 숨길까요?' :
+        '‘' + title + '’의 대분류 숨김을 해제할까요? 개별 숨김 품목은 계속 숨겨집니다.';
+      if (!window.confirm(prompt) || !mayLeave()) return;
       closeFields();
       setBusy(true);
       try {
-        const query = db.from(table).update({is_hidden:hide}, {count:'exact'});
+        const query = db.from(table).update({category_hidden:hide}, {count:'exact'});
         const result = await (name == null ? query.is('category',null) : query.eq('category',name));
         if (result.error) throw result.error;
         rows = await loadPrices(db,table);
         baseline = rows.map(row => row.id);
-        feedback.textContent = title + ' · ' + result.count + '개 품목을 ' + (hide ? '숨겼습니다.' : '공개했습니다.');
+        feedback.textContent = title + (hide ? ' 대분류를 숨겼습니다.' : ' 대분류를 복구했습니다. 개별 숨김 설정은 유지됩니다.');
       } catch {
         feedback.textContent = '변경 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
       } finally {
@@ -403,26 +405,26 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       const visibility = document.createElement('button');
       visibility.type = 'button';
       function showVisibility() {
-        visibility.textContent = row.is_hidden ? '복구' : '숨김';
+        visibility.textContent = row.individually_hidden ? '복구' : '숨김';
         visibility.setAttribute('aria-label', row.name + ' ' + visibility.textContent);
         entry.classList.toggle('is-hidden',Boolean(row.is_hidden));
         category.textContent = sorting ? (i+1) + '. ' + (row.category || '미분류') : '';
-        if (row.is_hidden) category.textContent += sorting ? ' · 숨김' : '숨김';
+        if (row.is_hidden) category.textContent += (sorting ? ' · ' : '') + (row.individually_hidden ? '개별 숨김' : '대분류 숨김');
       }
       showVisibility();
       visibility.onclick = async () => {
         if (save.disabled) return;
-        const next = !row.is_hidden;
+        const next = !row.individually_hidden;
         setBusy(true);
         try {
-          const result = await db.from(table).update({is_hidden:next}).eq('id',row.id)
-            .select('is_hidden').single();
-          if (result.error || result.data?.is_hidden !== next) throw new Error('visibility');
-          row.is_hidden = next;
+          const result = await db.from(table).update({individually_hidden:next}).eq('id',row.id)
+            .select('individually_hidden,category_hidden,is_hidden').single();
+          if (result.error || result.data?.individually_hidden !== next) throw new Error('visibility');
+          Object.assign(row,result.data);
           showVisibility();
           updateFamilyVisibility(families.get(row.category),groups.get(row.category));
           filterRows();
-          feedback.textContent = row.name + (next ? ' 항목을 시세표에서 숨겼습니다.' : ' 항목을 시세표에 복구했습니다.');
+          feedback.textContent = row.name + (next ? ' 항목을 개별 숨김으로 설정했습니다.' : row.category_hidden ? ' 항목의 개별 숨김을 해제했습니다. 대분류는 숨김 상태입니다.' : ' 항목을 시세표에 복구했습니다.');
         } catch {
           feedback.textContent = '공개 상태를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
         } finally { setBusy(false); }
@@ -538,8 +540,8 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
       const values = {name, price:amount};
       if (form.elements.category) values.category = form.elements.category.value.trim();
       const destination = groupRows().get(values.category);
-      if ((!original || original.category !== values.category) && destination?.every(row => row.is_hidden)) {
-        values.is_hidden = true;
+      if (!original || original.category !== values.category) {
+        values.category_hidden = Boolean(destination?.some(row => row.category_hidden));
       }
       const prices = db.from(table);
       let query;
@@ -560,6 +562,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
         }
       }
       const value = {...original,id,...values};
+      value.is_hidden = Boolean(value.individually_hidden || value.category_hidden);
       if (original) rows[rows.indexOf(original)] = value;
       else { rows.push(value); baseline.push(id); }
       closeFields();
