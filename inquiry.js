@@ -367,6 +367,7 @@ async function start() {
     event.preventDefault();
     if (!event.repeat && compose.elements.body.value.trim()) compose.requestSubmit();
   });
+  let sendingReply = false;
   compose.onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -375,8 +376,9 @@ async function start() {
     if (!body || !key) return;
     const [roomGame,customer] = key.split('/');
     const button = form.querySelector('button[type=submit],button:not([type])');
-    if (button.disabled) return;
-    button.disabled = true;
+    if (sendingReply) return;
+    sendingReply = true;
+    if (button) button.disabled = true;
     try {
       const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body});
       if (sent.error) throw sent.error;
@@ -384,7 +386,10 @@ async function start() {
       if (admin) inbox.clearSentDraft(key,body);
       await sync();
     } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
-    finally { button.disabled = false; }
+    finally {
+      sendingReply = false;
+      if (button) button.disabled = false;
+    }
   };
   if (admin && el('soundToggle')) {
     const {setupInquirySound} = await import('./inquiry-sound.js?v=3');
