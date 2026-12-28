@@ -52,13 +52,18 @@ header .external-links a:hover { box-shadow:inset 0 0 0 2px #17171040; }
 header .external-links a:focus-visible { outline:2px solid white; outline-offset:2px; }
 @media(max-width:1000px) {
   body > header { position:sticky; top:0; z-index:10; }
-  header .bar { display:grid; grid-template-columns:minmax(0,1fr) max-content; column-gap:6px; row-gap:0; width:calc(100% - 24px); padding:4px 0 0; }
-  header .brand { grid-area:1/1; justify-self:start; display:inline-flex; align-items:center; min-height:44px; font-size:28px; }
+  header .bar { display:grid; grid-template-columns:minmax(0,1fr) max-content; column-gap:6px; row-gap:0; width:calc(100% - 24px); padding:2px 0 0; }
+  header .brand { grid-area:1/1; justify-self:start; align-self:center; display:inline-flex; align-items:center; height:44px; font-size:28px; }
   header .bar > nav:first-of-type { grid-area:2/1/3/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; width:100%; padding:0; border:0; border-top:1px solid #39372f; }
   header .bar > nav:first-of-type a { display:grid; place-items:center; min-height:48px; position:relative; font-size:15px; white-space:nowrap; text-decoration:none; }
   header .bar > nav:first-of-type a[aria-current]::after { content:""; position:absolute; inset:auto 12% 0; height:3px; background:#ffd36b; border-radius:3px 3px 0 0; }
-  header .external-links { grid-area:1/2; display:flex; width:auto; margin:0; padding:2px 0; gap:4px; }
-  header .external-links a { min-height:44px; gap:4px; padding:4px; font-size:14px; border-radius:8px; }
+  header .external-links { grid-area:1/2; display:flex; width:auto; margin:0; padding:1px 0; gap:4px; }
+  header .external-links .itembus-shortcut { background:transparent; }
+  header .external-links a { position:relative; isolation:isolate; background:transparent; height:44px; min-height:44px; gap:4px; padding:0 4px; font-size:14px; }
+  header .external-links a::before { content:""; position:absolute; z-index:-1; inset:6px 0; border-radius:8px; background:#ffe500; }
+  header .external-links .itembus-shortcut::before { background:#f6f1e7; }
+  header .external-links a:hover { box-shadow:none; }
+  header .external-links a:hover::before { box-shadow:inset 0 0 0 1px #17171040; }
   header .external-links img { width:16px; height:16px; }
   header .bar :focus-visible { outline:2px solid #ffd36b; outline-offset:-2px; }
   #board { scroll-margin-top:7rem; }
@@ -77,5 +82,5 @@ header .external-links a:focus-visible { outline:2px solid white; outline-offset
 }
 @media(max-width:339px) {
   header .brand { font-size:16px; }
-  header .external-links { gap:2px; }
+  header .external-links { gap:3px; }
 }
