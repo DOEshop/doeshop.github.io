@@ -16,31 +16,22 @@ export function createCatalog(list, gameName = '디아블로4') {
   const details = document.getElementById('order-details');
   const summary = document.getElementById('order-items');
   const warning = document.getElementById('order-warning');
-  const cart = document.getElementById('cart-details');
   const panel = details.querySelector('.order-popover');
   const desktop = window.matchMedia('(min-width: 1024px)');
   const dock = document.querySelector('.dock-inner');
   function placeCart() {
-    cart.open = details.open = false;
+    details.open = false;
     if (desktop.matches) dock.querySelector('.order-controls').before(panel);
     else details.append(panel);
   }
   desktop.addEventListener('change',placeCart);
   placeCart();
-  // Both disclosures use the same editable list and quantity controls.
-  for (const [active,other] of [[cart,details],[details,cart]]) {
-    active.addEventListener('toggle', () => {
-      if (desktop.matches || !active.open) return;
-      other.open = false;
-      active.append(panel);
-    });
-    active.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && active.open) {
-        active.open = false;
-        active.querySelector('summary').focus();
-      }
-    });
-  }
+  details.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && details.open) {
+      details.open = false;
+      details.querySelector('summary').focus();
+    }
+  });
   let prices = [];
   let snapshot;
 
@@ -74,7 +65,6 @@ export function createCatalog(list, gameName = '디아블로4') {
     }
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
-    document.getElementById('cart-count').textContent = totalQuantity + '개';
     document.getElementById('rail-count').textContent = totalQuantity + '개';
     document.getElementById('cart-total').textContent = totalLabel;
     const message = lines.length ? [gameName + ' 주문', ...lines, totalLabel].join('\n') : '';
@@ -96,7 +86,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     if (inquiry.hasAttribute('aria-disabled')) {
       event.preventDefault();
       event.stopImmediatePropagation();
-    } else cart.open = details.open = false;
+    } else details.open = false;
   }, true);
 
   function setQuantity(id, value) {
@@ -161,7 +151,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     remove.type = 'button';
     remove.className = 'selection-remove';
     remove.textContent = '삭제';
-    remove.setAttribute('aria-label',item.name + ' 선택 내역에서 삭제');
+    remove.setAttribute('aria-label',item.name + ' 장바구니에서 삭제');
     remove.onclick = () => setQuantity(item.id,0);
     actions.append(control.element,remove);
     row.append(label,actions);
@@ -208,7 +198,7 @@ export function createCatalog(list, gameName = '디아블로4') {
   }
   reset.onclick = () => {
     quantities.clear();
-    cart.open = details.open = false;
+    details.open = false;
     draw();
   };
   return {

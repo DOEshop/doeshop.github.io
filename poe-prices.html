@@ -13,11 +13,11 @@
   <title>POE2 시세표 · DOEshop</title>
 
   <link rel="stylesheet" href="site.css?v=mobilemenu7">
-  <link rel="stylesheet" href="diablo-catalog.css?v=31">
+  <link rel="stylesheet" href="diablo-catalog.css?v=32">
   <link rel="stylesheet" href="purchase-panel.css?v=taller3">
   <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
   <script defer src="purchase-panel.js?v=12"></script>
-  <script type="module" src="poe-price-list.js?v=15"></script>
+  <script type="module" src="poe-price-list.js?v=16"></script>
 </head>
 
 <body class="poe-page">
@@ -33,9 +33,6 @@
 <main class="catalog">
   <div class="catalog-hero"><div class="hero-inner">
     <h1>POE2 <span>시세표</span></h1>
-    <div class="catalog-tools">
-      <details id="cart-details"><summary>장바구니 <strong id="cart-count">0개</strong></summary></details>
-    </div>
     <p>원하는 품목의 수량을 선택한 뒤 주문하기를 누르세요.</p>
   </div></div>
   <div class="catalog-inner">
@@ -46,10 +43,10 @@
       <a href="https://itembus.com/" target="_blank" rel="noopener noreferrer">아이템버스 ↗</a>
     </footer>
   </div>
-  <aside class="order-dock" aria-label="주문 선택 내역"><div class="dock-inner">
+  <aside class="order-dock" aria-label="주문 장바구니"><div class="dock-inner">
     <div class="rail-heading"><h2>장바구니</h2><span id="rail-count">0개</span></div>
-    <div class="order-controls"><details id="order-details"><summary>선택 내역 <strong id="order-count">0개</strong> · <span id="order-total" aria-live="polite">총금액 0원</span></summary>
-      <div class="order-popover"><div class="cart-heading"><h2>선택한 품목</h2><strong id="cart-total">총금액 0원</strong></div><ul id="order-items"></ul><p id="order-empty">선택한 품목이 없습니다.</p></div>
+    <div class="order-controls"><details id="order-details"><summary>장바구니 <strong id="order-count">0개</strong> · <span id="order-total" aria-live="polite">총금액 0원</span></summary>
+      <div class="order-popover"><div class="cart-heading"><h2>선택한 품목</h2><strong id="cart-total">총금액 0원</strong></div><ul id="order-items"></ul><p id="order-empty">장바구니가 비어 있습니다.</p></div>
     </details><button type="button" id="order-reset" disabled>초기화</button></div>
     <div class="order-actions"><button type="button" id="order-inquiry" data-url="inquiry.html?game=poe&amp;mode=order" aria-haspopup="dialog" aria-controls="order-info">주문하기</button>
       <div class="contact-actions"><a class="kakao-direct" href="https://open.kakao.com/o/sWwfE0Hi" target="_blank" rel="noopener noreferrer" aria-label="1:1 카톡방 (새 탭에서 열기)"><img src="/chat-bubbles.svg" alt="" width="18" height="18">1:1 카톡방</a>
