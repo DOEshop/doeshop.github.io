@@ -33,7 +33,7 @@
   for (const link of document.querySelectorAll('a[href="/diablo-prices.html"], a[href="/poe-prices.html"]')) {
     link.href = '#' + link.pathname.slice(1, -5);
   }
-  for (const card of home.querySelectorAll('a.game')) {
+  for (const card of home.querySelectorAll('.game')) {
     card.addEventListener('pointerdown', event => {
       if (event.isPrimary && event.pointerType === 'touch') card.classList.add('is-pressed');
     });
