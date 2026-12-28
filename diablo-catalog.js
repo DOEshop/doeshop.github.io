@@ -16,6 +16,22 @@ export function createCatalog(list, gameName = '디아블로4') {
   const details = document.getElementById('order-details');
   const summary = document.getElementById('order-items');
   const warning = document.getElementById('order-warning');
+  const cart = document.getElementById('cart-details');
+  const panel = details.querySelector('.order-popover');
+  // Both disclosures use the same editable list and quantity controls.
+  for (const [active,other] of [[cart,details],[details,cart]]) {
+    active.addEventListener('toggle', () => {
+      if (!active.open) return;
+      other.open = false;
+      active.append(panel);
+    });
+    active.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && active.open) {
+        active.open = false;
+        active.querySelector('summary').focus();
+      }
+    });
+  }
   const inquiryUrl = inquiry.href;
   let prices = [];
   let snapshot;
@@ -50,6 +66,8 @@ export function createCatalog(list, gameName = '디아블로4') {
     }
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
+    document.getElementById('cart-count').textContent = totalQuantity + '개';
+    document.getElementById('cart-total').textContent = totalLabel;
     const message = lines.length ? [gameName + ' 주문', ...lines, totalLabel].join('\n') : '';
     document.getElementById('order-count').textContent = totalQuantity + '개';
     document.getElementById('order-empty').hidden = lines.length > 0;
@@ -68,7 +86,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     if (inquiry.hasAttribute('aria-disabled')) {
       event.preventDefault();
       event.stopImmediatePropagation();
-    } else details.open = false;
+    } else cart.open = details.open = false;
   }, true);
 
   function setQuantity(id, value) {
@@ -78,7 +96,7 @@ export function createCatalog(list, gameName = '디아블로4') {
       quantities.delete(id);
       const entry = selectedRows.get(id);
       if (entry) {
-        if (entry.row.contains(document.activeElement)) details.querySelector('summary').focus();
+        if (entry.row.contains(document.activeElement)) panel.parentElement.querySelector('summary').focus();
         entry.row.remove();
         selectedRows.delete(id);
       }
@@ -180,7 +198,7 @@ export function createCatalog(list, gameName = '디아블로4') {
   }
   reset.onclick = () => {
     quantities.clear();
-    details.open = false;
+    cart.open = details.open = false;
     draw();
   };
   return {

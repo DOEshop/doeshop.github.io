@@ -13,10 +13,10 @@
   <title>디아블로4 시세표 시즌16</title>
 
   <link rel="stylesheet" href="site.css?v=chatpills1">
-  <link rel="stylesheet" href="diablo-catalog.css?v=12">
+  <link rel="stylesheet" href="diablo-catalog.css?v=13">
   <link rel="stylesheet" href="purchase-panel.css">
   <script defer src="purchase-panel.js?v=5"></script>
-  <script type="module" src="poe-price-list.js?v=12"></script>
+  <script type="module" src="poe-price-list.js?v=13"></script>
 </head>
 
 <body class="diablo-page">
@@ -31,7 +31,10 @@
 </div></header>
 <main class="catalog">
   <div class="catalog-hero"><div class="hero-inner">
-    <p class="season">시즌 16</p><h1>디아블로4 <span>시세표</span></h1>
+    <h1>디아블로4 <span>시세표</span></h1>
+    <div class="catalog-tools"><p class="season">시즌 16</p>
+      <details id="cart-details"><summary>장바구니 <strong id="cart-count">0개</strong></summary></details>
+    </div>
     <p>원하는 품목의 수량을 선택한 뒤 주문하기를 누르세요.</p>
   </div></div>
   <div class="catalog-inner">
@@ -44,7 +47,7 @@
   </div>
   <aside class="order-dock" aria-label="주문 선택 내역"><div class="dock-inner">
     <div class="order-controls"><details id="order-details"><summary>선택 내역 <strong id="order-count">0개</strong> · <span id="order-total" aria-live="polite">총금액 0원</span></summary>
-      <div class="order-popover"><h2>선택한 품목</h2><ul id="order-items"></ul><p id="order-empty">선택한 품목이 없습니다.</p></div>
+      <div class="order-popover"><div class="cart-heading"><h2>선택한 품목</h2><strong id="cart-total">총금액 0원</strong></div><ul id="order-items"></ul><p id="order-empty">선택한 품목이 없습니다.</p></div>
     </details><button type="button" id="order-reset" disabled>초기화</button></div>
     <div class="order-actions"><a class="ask" href="inquiry.html?game=diablo" aria-haspopup="dialog">문의하기</a>
       <a id="order-inquiry" href="inquiry.html?game=diablo&amp;mode=order" aria-haspopup="dialog">주문하기</a></div>
