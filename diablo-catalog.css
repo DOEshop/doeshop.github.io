@@ -110,7 +110,7 @@ body > header { position:sticky; top:0; z-index:10; }
     --catalog-width:min(94%,1700px);
     --cart-width:410px;
   }
-  .diablo-page #purchase-panel, #purchase-panel.cart-aligned {
+  :is(.diablo-page, .poe-page) #purchase-panel {
     --cart-left:calc((100% + var(--catalog-width)) / 2 - var(--cart-width));
     left:var(--cart-left); right:auto;
     width:var(--cart-width);
