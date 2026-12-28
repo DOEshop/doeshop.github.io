@@ -21,9 +21,15 @@ html:has(#purchase-panel[open]) { overflow:hidden; }
 .embedded-chat #compose label { flex:1; margin:0; font-size:.85rem; }
 .embedded-chat #compose textarea { height:64px; resize:none; border:1px solid #c6bbaa; border-radius:8px; background:white; font-size:16px; }
 .embedded-chat #compose button,.embedded-chat #guest { border-radius:8px; background:#28251e; color:white; min-height:44px; padding:8px 14px; }
-#order-review { overflow:auto; padding:12px; border:1px solid #c6bbaa; border-radius:8px; }
+#order-review { padding:12px; border:1px solid #c6bbaa; border-radius:8px; }
 #order-review h3 { margin:0; }
-#review-body { overflow-wrap:anywhere; }
+#order-review:not([hidden]) { display:flex; flex-direction:column; min-height:0; max-height:100%; }
+#order-review > :not(#review-body) { flex:none; }
+#review-body { min-height:0; max-height:52dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+#review-body .review-labels { position:sticky; top:0; z-index:2; padding-bottom:4px; background:#faf7f0; }
+#review-body .review-detail { position:static; }
+#review-status { margin:6px 0 8px; }
+
 .compact-order .review-line { display:grid; grid-template-columns:minmax(0,1fr) 4.5ch clamp(5.6em,26vw,7em) 12px; align-items:center; column-gap:5px; }
 .review-labels { font-size:.75rem; color:#625c52; padding-top:10px; }
 .review-labels span:nth-child(3),.review-subtotal { text-align:right; }

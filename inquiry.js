@@ -229,8 +229,11 @@ async function start() {
   if (order && order.trim() && order.length <= el('compose').elements.body.maxLength) {
     const confirm = el('confirm-order');
     const parsed = parseOrder(order);
-    if (parsed) renderOrder(el('review-body'),parsed);
-    else el('review-body').textContent = order;
+    const body = el('review-body');
+    if (parsed) {
+      renderOrder(body,parsed);
+      body.after(body.querySelector('.review-total'));
+    } else body.textContent = order;
     el('message-entry').hidden = true;
     el('order-review').hidden = false;
     confirm.onclick = async () => {
