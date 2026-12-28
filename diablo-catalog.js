@@ -18,10 +18,19 @@ export function createCatalog(list, gameName = '디아블로4') {
   const warning = document.getElementById('order-warning');
   const cart = document.getElementById('cart-details');
   const panel = details.querySelector('.order-popover');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  const dock = document.querySelector('.dock-inner');
+  function placeCart() {
+    cart.open = details.open = false;
+    if (desktop.matches) dock.querySelector('.order-controls').before(panel);
+    else details.append(panel);
+  }
+  desktop.addEventListener('change',placeCart);
+  placeCart();
   // Both disclosures use the same editable list and quantity controls.
   for (const [active,other] of [[cart,details],[details,cart]]) {
     active.addEventListener('toggle', () => {
-      if (!active.open) return;
+      if (desktop.matches || !active.open) return;
       other.open = false;
       active.append(panel);
     });
@@ -67,6 +76,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
     document.getElementById('cart-count').textContent = totalQuantity + '개';
+    document.getElementById('rail-count').textContent = totalQuantity + '개';
     document.getElementById('cart-total').textContent = totalLabel;
     const message = lines.length ? [gameName + ' 주문', ...lines, totalLabel].join('\n') : '';
     document.getElementById('order-count').textContent = totalQuantity + '개';
@@ -96,7 +106,7 @@ export function createCatalog(list, gameName = '디아블로4') {
       quantities.delete(id);
       const entry = selectedRows.get(id);
       if (entry) {
-        if (entry.row.contains(document.activeElement)) panel.parentElement.querySelector('summary').focus();
+        if (entry.row.contains(document.activeElement)) (desktop.matches ? inquiry : panel.parentElement.querySelector('summary')).focus();
         entry.row.remove();
         selectedRows.delete(id);
       }
