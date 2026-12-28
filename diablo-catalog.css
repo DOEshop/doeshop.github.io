@@ -104,7 +104,7 @@ body > header { position:sticky; top:0; z-index:10; }
   .catalog-tools { flex-direction:column; align-items:flex-end; gap:4px; }
 }
 
-.rail-heading { display:none; }
+.rail-heading,.chat-label { display:none; }
 @media (min-width:1024px) {
   .catalog {
     display:grid; grid-template-columns:minmax(0,960px) clamp(268px,21vw,336px);
@@ -136,6 +136,11 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner .order-controls { justify-content:flex-end; padding:0 12px; }
   .dock-inner .order-actions { justify-content:flex-end; padding:4px 16px 16px; }
   .dock-inner #order-inquiry { margin-inline-end:56px; }
+  .chat-launcher .chat-label {
+    position:absolute; right:calc(100% + 6px); top:50%; transform:translateY(-50%);
+    display:block; padding:7px 12px; white-space:nowrap; font-size:.9rem; line-height:1.4;
+    color:#ffe09b; background:#252019; border:1px solid #74603b; border-radius:999px;
+  }
   .dock-inner .chat-launcher { position:fixed; bottom:max(20px,env(safe-area-inset-bottom)); }
   .dock-inner .order-actions a { flex:1; padding:9px 0; }
 }
