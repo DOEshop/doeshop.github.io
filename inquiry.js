@@ -232,7 +232,7 @@ async function start() {
     const body = el('review-body');
     if (parsed) {
       renderOrder(body,parsed);
-      body.after(body.querySelector('.review-total'));
+      body.before(body.querySelector('.review-total'));
     } else body.textContent = order;
     el('message-entry').hidden = true;
     el('order-review').hidden = false;

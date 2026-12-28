@@ -22,6 +22,7 @@ function openChat(url) {
     });
   });
   url.searchParams.set('panel','1');
+  if (action === '주문') url.searchParams.set('review','5');
   frame.src = url.href;
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
