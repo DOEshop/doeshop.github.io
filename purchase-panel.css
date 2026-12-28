@@ -44,3 +44,20 @@ html:has(#purchase-panel[open]) { overflow:hidden; }
 #messages li.sent-order { width:100%; max-width:100%; box-sizing:border-box; white-space:normal; }
 #messages .sent-order > strong { display:block; margin-top:4px; }
 #messages .sent-order .review-detail { position:static; }
+
+#order-info { margin:auto; width:min(460px,calc(100% - 24px)); max-height:90dvh; overflow:auto; padding:clamp(16px,4vw,28px); border:1px solid #655538; border-radius:16px; background:#1b1a18; color:#faf7ef; color-scheme:dark; }
+#order-info::backdrop { background:#000a; }
+.order-info-head { display:flex; align-items:center; gap:10px; background:transparent; }
+.order-info-head h2 { margin:0; font-size:1.3rem; }
+#order-info button { cursor:pointer; font:inherit; }
+#order-info .order-info-head button { margin-left:auto; width:36px; height:36px; background:transparent; border:0; color:inherit; font-size:24px; }
+#order-info-form > p { font-size:.9rem; color:#d3caba; }
+#order-info label { display:block; margin:16px 0 5px; font-weight:650; }
+#order-info small { font-size:.75rem; color:#dcc38d; }
+#order-info :is(input,textarea) { box-sizing:border-box; width:100%; padding:11px; border:1px solid #686256; border-radius:7px; color:#fff; background:#111; font:inherit; }
+#order-info textarea { resize:vertical; }
+#note-count { display:block; text-align:right; font-size:.8rem; color:#c3bcaf; }
+#order-info-error:empty { display:none; }
+#order-info footer { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+#order-info footer button { border:1px solid #736a58; border-radius:8px; padding:9px 16px; background:transparent; color:inherit; }
+#order-info footer button[type=submit] { background:#ffd36b; color:#231c0f; font-weight:700; }

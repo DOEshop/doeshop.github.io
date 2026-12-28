@@ -31,8 +31,8 @@ body > header { position:sticky; top:0; z-index:10; }
 #order-count { color:#ffd083; }
 #order-reset { color:#e5dfd4; border:0; background:transparent; text-decoration:underline; padding:6px; }
 #order-reset:disabled { opacity:.55; cursor:default; }
-.order-actions a { border-radius:7px; padding:10px 18px; font-weight:700; text-align:center; }
-#order-inquiry { color:#241a10; background:#fac576; }
+.order-actions :is(a,button) { border-radius:7px; padding:10px 18px; font-weight:700; text-align:center; }
+#order-inquiry { cursor:pointer; font:inherit; font-weight:700; border:0; color:#241a10; background:#fac576; }
 #order-inquiry[aria-disabled=true] { opacity:.5; }
 .order-popover { position:absolute; bottom:100%; left:max(10px,calc((100% - 960px)/2)); width:min(420px,calc(100% - 20px)); max-height:38dvh; overflow:auto; padding:16px; background:white; color:var(--ink); border:1px solid var(--rule); border-radius:10px 10px 0 0; }
 .order-popover h2 { margin:0; font-size:1.05rem; }
@@ -49,7 +49,7 @@ body > header { position:sticky; top:0; z-index:10; }
   .quantity button { width:40px; height:42px; }
   .dock-inner { flex-wrap:wrap; gap:4px; }
   .order-controls,.order-actions { width:100%; justify-content:space-between; }
-  .order-actions a { flex:1; padding:8px 4px; }
+  .order-actions :is(a,button) { flex:1; padding:8px 4px; }
   .order-dock { padding-top:5px; }
 }
 
@@ -145,7 +145,7 @@ body > header { position:sticky; top:0; z-index:10; }
   .dock-inner .order-controls { justify-content:flex-end; padding:0 12px; }
   .dock-inner .order-actions { justify-content:flex-end; padding:4px 16px 16px; }
   .dock-inner #order-inquiry { margin-inline-end:56px; }
-  .dock-inner .order-actions a { flex:1; padding:9px 0; }
+  .dock-inner .order-actions :is(a,button) { flex:1; padding:9px 0; }
 }
 
 .catalog .order-actions .chat-launcher {

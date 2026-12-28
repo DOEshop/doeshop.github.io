@@ -41,7 +41,6 @@ export function createCatalog(list, gameName = '디아블로4') {
       }
     });
   }
-  const inquiryUrl = inquiry.href;
   let prices = [];
   let snapshot;
 
@@ -83,13 +82,14 @@ export function createCatalog(list, gameName = '디아블로4') {
     document.getElementById('order-empty').hidden = lines.length > 0;
     reset.disabled = !lines.length;
     if (message.length > 2000) {
-      inquiry.removeAttribute('href');
+      inquiry.disabled = true;
       inquiry.setAttribute('aria-disabled','true');
       warning.textContent = '한 번에 보낼 수 있는 글자 수를 넘었습니다. 품목을 나누어 문의해 주세요.';
     } else {
       inquiry.removeAttribute('aria-disabled');
       warning.textContent = '';
-      inquiry.href = inquiryUrl + (message ? '#' + new URLSearchParams({order:message}) : '');
+      inquiry.disabled = false;
+      inquiry.dataset.order = message;
     }
   }
   inquiry.addEventListener('click', event => {

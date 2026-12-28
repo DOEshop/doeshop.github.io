@@ -55,11 +55,14 @@ function productRow(match) {
 }
 
 export function parseOrder(order) {
-  const lines = order.split(/\r?\n/);
+  const separator = '\n\n주문 정보\n';
+  const boundary = order.indexOf(separator);
+  const info = boundary < 0 ? '' : order.slice(boundary + separator.length);
+  const lines = (boundary < 0 ? order : order.slice(0,boundary)).split(/\r?\n/);
   const total = lines.at(-1);
   const products = lines.slice(1,-1).map(line => line.match(/^(.+) · (.+) × (\d+)개 = (.+)$/));
   if (!total.startsWith('총금액 ') || !products.length || products.some(match => !match)) return null;
-  return {title:lines[0],products,total:total.slice(4)};
+  return {title:lines[0],products,total:total.slice(4),info};
 }
 
 function staffTable(products) {
@@ -80,7 +83,7 @@ function staffTable(products) {
   return table;
 }
 
-export function renderOrder(container, {products,total}, staff = false) {
+export function renderOrder(container, {products,total,info}, staff = false) {
   const labels = document.createElement('div');
   labels.className = 'review-line review-labels';
   labels.append(...['품목','수량','소계'].map(label => textElement('span',label)));
@@ -91,5 +94,10 @@ export function renderOrder(container, {products,total}, staff = false) {
   else {
     container.classList.add('compact-order');
     container.replaceChildren(labels,...products.map(productRow),sum);
+  }
+  if (info) {
+    const details = textElement('p',info);
+    details.style.whiteSpace = 'pre-wrap';
+    container.append(details);
   }
 }
