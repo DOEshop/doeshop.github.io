@@ -21,7 +21,7 @@ export function setupAccountEditor(db) {
       const saved = await db.from('order_payment_account').update(account).eq('id',1).select('bank,number,holder').single();
       if (saved.error) throw saved.error;
       for (const key of keys) form.elements[key].value = saved.data[key];
-      status.textContent = '저장했습니다. 두 게임의 주문 접수 카드에 반영됩니다.';
+      status.textContent = '저장했습니다. 다음 계좌 전송부터 적용됩니다.';
     } catch {
       status.textContent = '저장하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.';
     } finally { fields.disabled = false; }

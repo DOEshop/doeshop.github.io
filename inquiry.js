@@ -1,4 +1,4 @@
-import {orderReceipt,watchPaymentAccount} from './order-receipt.js?v=3';
+import {orderReceipt,paymentBox} from './order-receipt.js?v=4';
 import {parseOrder,renderOrder} from './order-review.js?v=4';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
@@ -100,7 +100,6 @@ async function start() {
     return;
   }
   const user = userRecord.id;
-  if (!admin) watchPaymentAccount(db);
   db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') location.reload(); });
   let consoleView;
   if (admin) {
@@ -112,7 +111,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=3');
+    const {setupAdminConsole} = await import('./admin-console.js?v=4');
     consoleView = setupAdminConsole(db);
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
@@ -145,7 +144,7 @@ async function start() {
     let hasOlder = false;
     while (messages.length < messageLimit) {
       const size = Math.min(100, messageLimit - messages.length);
-      let query = db.from('inquiry_messages').select('id,sender,body,created_at').eq('game',roomGame)
+      let query = db.from('inquiry_messages').select('id,sender,body,created_at,payment_for').eq('game',roomGame)
         .eq('customer',customer).order('id',{ascending:false}).limit(size + 1);
       if (messages.length) query = query.lt('id',messages.at(-1).id);
       const result = await query;
@@ -159,6 +158,7 @@ async function start() {
     const history = el('messages');
     const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
     const nodes = new Map(Array.from(history.children,li => [li.dataset.id,li]));
+    const sentOrders = new Set(messages.map(row => row.payment_for).filter(Boolean).map(String));
     const ids = new Set(messages.map(row => String(row.id)));
     for (const [id,li] of nodes) if (!ids.has(id)) li.remove();
     let next = history.firstElementChild;
@@ -180,11 +180,42 @@ async function start() {
           const stamp = document.createElement('small');
           stamp.textContent = meta;
           const heading = document.createElement('strong');
-          heading.textContent = orderData.title;
+          heading.textContent = orderData.title + ' #' + id;
           const content = document.createElement('div');
           renderOrder(content,orderData,admin);
           li.append(stamp,heading,admin ? content : orderReceipt(orderData,content));
+          if (admin) {
+            const send = document.createElement('button');
+            send.type = 'button';
+            send.className = 'send-account';
+            send.textContent = '계좌번호 전송';
+            send.onclick = async () => {
+              send.disabled = true;
+              send.textContent = '전송 중…';
+              try {
+                const {error} = await db.rpc('send_order_account',{order_id:id});
+                if (error) throw error;
+                send.textContent = '계좌 전송 완료';
+                await sync();
+              } catch {
+                send.disabled = false;
+                send.textContent = '계좌번호 다시 전송';
+              }
+            };
+            li.append(send);
+          }
+        } else if (!fromCustomer && row.payment_for) {
+          const stamp = document.createElement('small');
+          stamp.textContent = meta;
+          li.append(stamp,paymentBox(JSON.parse(row.body),row.payment_for));
         } else li.textContent = meta + '\n' + row.body;
+      }
+      if (admin && sentOrders.has(id)) {
+        const send = li.querySelector('.send-account');
+        if (send) {
+          send.disabled = true;
+          send.textContent = '계좌 전송 완료';
+        }
       }
       if (li !== next) history.insertBefore(li,next);
       next = li.nextElementSibling;
@@ -196,7 +227,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=1');
+    const {setupInbox} = await import('./staff-inbox.js?v=2');
     inbox = setupInbox(db, consoleView, () => {
       messageLimit = 100;
       el('messages').replaceChildren();
@@ -238,6 +269,12 @@ async function start() {
   if (admin && el('soundToggle')) {
     const {setupInquirySound} = await import('./inquiry-sound.js?v=3');
     setupInquirySound(db, user, () => { if (!document.hidden) sync(); });
+  }
+  if (!admin) {
+    db.channel('customer-payment-notices').on('postgres_changes',
+      {event:'INSERT',schema:'public',table:'inquiry_messages',filter:'customer=eq.' + user},
+      event => { if (event.new.game === game && event.new.payment_for) update(); }
+    ).subscribe();
   }
   await sync();
   setInterval(() => { if (!document.hidden) sync(); }, 5000);

@@ -1,31 +1,3 @@
-import {readAccount} from './payment-account.js';
-let account;
-let pendingLabel = '계좌를 불러오는 중입니다.';
-
-function currentPayment() {
-  return account ? paymentBox(account) : element('div',pendingLabel,'receipt-payment');
-}
-
-export function watchPaymentAccount(db) {
-  let version = 0;
-  async function refresh() {
-    const request = ++version;
-    const {data,error} = await readAccount(db);
-    if (request !== version) return;
-    pendingLabel = '입금 계좌를 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.';
-    const next = error ? null : data;
-    if (account !== undefined && JSON.stringify(account) === JSON.stringify(next)) return;
-    account = next;
-    document.querySelectorAll('.order-receipt .receipt-payment').forEach(box => box.replaceWith(currentPayment()));
-  }
-  db.channel('order-payment-account').on('postgres_changes',
-    {event:'UPDATE',schema:'public',table:'order_payment_account'},refresh
-  ).subscribe(state => { if (state === 'SUBSCRIBED') refresh(); });
-  refresh();
-  window.addEventListener('focus',refresh);
-  setInterval(() => { if (!document.hidden) refresh(); },30000);
-}
-
 function element(tag, text, className) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -33,7 +5,7 @@ function element(tag, text, className) {
   return node;
 }
 
-function paymentBox({bank,number,holder}) {
+export function paymentBox({bank,number,holder},orderId) {
   const box = element('div','','receipt-payment');
   const digits = element('span',number,'receipt-account');
   const bankLine = element('strong',bank + ' ');
@@ -55,7 +27,7 @@ function paymentBox({bank,number,holder}) {
       status.textContent = '계좌번호를 선택했습니다. 복사 메뉴를 이용해 주세요.';
     }
   };
-  box.append(element('small','입금 계좌'),bankLine,element('span','예금주 ' + holder),copy,status);
+  box.append(element('small','주문 #' + orderId + ' · 입금 안내'),bankLine,element('span','예금주 ' + holder),copy,status);
   return box;
 }
 
@@ -76,7 +48,7 @@ export function orderReceipt(order,content) {
   const details = element('details','','receipt-items');
   details.append(element('summary','주문 내역 보기'),content);
   receipt.append(heading,facts);
-  receipt.append(currentPayment());
+  receipt.append(element('p','관리자가 주문을 확인하면 이 대화창으로 입금 계좌를 보내드립니다.'));
   receipt.append(details);
   return receipt;
 }
