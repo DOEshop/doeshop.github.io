@@ -28,6 +28,7 @@ for (const link of document.querySelectorAll('a[href^="inquiry.html?game="][aria
     url.searchParams.set('panel','1');
     frame.src = url.href;
     panel.append(frame);
+    panel.classList.toggle('cart-aligned',link.classList.contains('chat-launcher'));
     panel.showModal();
   });
 }

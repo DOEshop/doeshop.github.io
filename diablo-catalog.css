@@ -106,10 +106,19 @@ body > header { position:sticky; top:0; z-index:10; }
 
 .rail-heading,.chat-label { display:none; }
 @media (min-width:1024px) {
+  body {
+    --catalog-width:min(94%,1700px);
+    --cart-width:clamp(268px,21vw,336px);
+  }
+  #purchase-panel.cart-aligned {
+    --cart-left:calc((100% + var(--catalog-width)) / 2 - var(--cart-width));
+    left:var(--cart-left); right:auto;
+    width:min(410px,calc(100% - var(--cart-left) - 16px));
+  }
   .catalog {
-    display:grid; grid-template-columns:minmax(0,960px) clamp(268px,21vw,336px);
+    display:grid; grid-template-columns:minmax(0,960px) var(--cart-width);
     column-gap:clamp(18px,2vw,36px); align-content:start; justify-content:end;
-    width:min(94%,1700px); margin-inline:auto; padding-bottom:32px;
+    width:var(--catalog-width); margin-inline:auto; padding-bottom:32px;
   }
   .catalog-hero,.catalog-inner { grid-column:1; }
   .hero-inner,.catalog-inner { width:100%; }
