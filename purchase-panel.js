@@ -22,7 +22,7 @@ function openChat(url) {
     });
   });
   url.searchParams.set('panel','1');
-  url.searchParams.set('chat','2');
+  url.searchParams.set('chat','payment-total-1');
   frame.src = url.href;
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
