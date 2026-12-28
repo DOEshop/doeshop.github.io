@@ -112,3 +112,7 @@ dialog::backdrop { background:#1d211b77; }
 #compose #send-account { color: #39382c; background: #f8f3e5; border-color: #cbb678; }
 #compose #send-account:disabled { opacity: .5; }
 @media (max-width: 520px) { #compose .reply-actions small { width: 100%; } }
+
+#item-inspector { width:min(40rem,92vw); max-width:92vw; max-height:85dvh; overflow:auto; }
+#item-inspector .sent-order { margin:1rem 0; overflow-wrap:anywhere; }
+#item-inspector form { text-align:right; }

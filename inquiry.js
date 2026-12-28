@@ -136,6 +136,7 @@ async function start() {
   let messageLimit = 100;
   const orderTotals = new Map();
   let optionsKey;
+  const roomOrders = new Map();
   let chosenOrder = '';
   const sending = new Set();
   function showPaymentOrders(orders) {
@@ -188,12 +189,18 @@ async function start() {
     }
     const sentOrders = new Set(orderHistory.map(row => row.payment_for).filter(Boolean).map(String));
     if (admin) {
+      roomOrders.clear();
       const pending = [];
       for (const row of orderHistory) {
-        if (row.sender !== customer || sentOrders.has(String(row.id)) || !/^(POE2|디아블로4?) 주문\r?\n/.test(row.body)) continue;
+        if (row.sender !== customer || !/^(POE2|디아블로4?) 주문\r?\n/.test(row.body)) continue;
         const order = parseOrder(row.body);
-        if (order) pending.push([String(row.id),order.title + ' #' + row.id + ' · ' + order.total]);
+        if (!order) continue;
+        const id = String(row.id);
+        const label = order.title + ' #' + id + ' · ' + order.total;
+        roomOrders.set(id,{order,label});
+        if (!sentOrders.has(id)) pending.push([id,label]);
       }
+      el('inspect-items').disabled = !roomOrders.size;
       showPaymentOrders(pending);
     }
     for (const row of messages) {
@@ -270,6 +277,24 @@ async function start() {
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
+    const inspector = el('item-inspector');
+    const orderPicker = el('inspect-order');
+    orderPicker.onchange = () => {
+      const entry = roomOrders.get(orderPicker.value);
+      if (!entry) { inspector.close(); return; }
+      const detail = el('inspect-detail');
+      renderOrder(detail,entry.order,true);
+      if (!entry.order.products.length) {
+        detail.querySelector('table').replaceWith('이 주문에는 등록된 품목이 없습니다.');
+      }
+    };
+    el('inspect-items').onclick = () => {
+      if (!roomOrders.size) return;
+      orderPicker.replaceChildren(...Array.from(roomOrders,([id,entry]) => new Option(entry.label,id)));
+      if (roomOrders.has(select.value)) orderPicker.value = select.value;
+      orderPicker.onchange();
+      inspector.showModal();
+    };
     const guide = el('send-guidance');
     guide.onclick = async () => {
       const room = selectedRoom();
@@ -320,6 +345,9 @@ async function start() {
       optionsKey = undefined;
       chosenOrder = '';
       feedback.textContent = '';
+      roomOrders.clear();
+      if (inspector.open) inspector.close();
+      el('inspect-items').disabled = true;
       showPaymentOrders([]);
       messageLimit = 100;
       el('messages').replaceChildren();
