@@ -57,13 +57,13 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) { background:#000; color:#fff; }
 :is(.poe-page, .diablo-page) .catalog { --ink:#fff; --muted:#b8b8ba; --rule:#303033; color-scheme:dark; }
 :is(.poe-page, .diablo-page) .catalog-hero { background:#000; color:white; }
-:is(.poe-page, .diablo-page) .hero-inner { display:grid; grid-template-columns:1fr auto; align-items:end; gap:12px 24px; padding-block:8px 28px; border-bottom:1px solid #858589; }
+:is(.poe-page, .diablo-page) .hero-inner { display:grid; grid-template-columns:1fr auto; align-items:end; gap:12px 24px; padding-block:8px 12px; }
 :is(.poe-page, .diablo-page) .season { grid-column:2; grid-row:1; align-self:center; border:1px solid #55555a; border-radius:2px; padding:5px 10px; font-size:.82rem; font-weight:650; color:#ededee; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 { grid-column:1; grid-row:1; margin:0; color:white; font-weight:800; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 span { color:white; font-weight:400; }
 .hero-inner .category-links {
   grid-column:1/-1; display:flex; gap:6px; min-width:0; max-width:100%;
-  overflow-x:auto; padding:2px 0; border:0; scrollbar-width:thin;
+  overflow-x:auto; padding:2px 0; border:0; scrollbar-width:thin; scrollbar-color:#75674c transparent;
 }
 .category-links button {
   flex:none; min-height:36px; padding:4px 10px; font:inherit; font-size:.875rem;
@@ -86,7 +86,7 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) #order-count { color:white; }
 :is(.poe-page, .diablo-page) #order-inquiry { background:white; color:#111; }
 @media(max-width:600px) {
-  :is(.poe-page, .diablo-page) .hero-inner { padding-block:2px 10px; gap:4px 8px; }
+  :is(.poe-page, .diablo-page) .hero-inner { padding-block:2px 6px; gap:4px 8px; }
   :is(.poe-page, .diablo-page) .catalog-section { margin:8px 0; }
   :is(.poe-page, .diablo-page) .catalog-section h2 { padding:4px 9px; }
   :is(.poe-page, .diablo-page) .catalog-row { grid-template-columns:minmax(0,1fr) fit-content(48%) auto; gap:4px; padding:2px 6px; }
