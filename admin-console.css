@@ -88,7 +88,10 @@ dialog::backdrop { background:#1d211b77; }
 .room-preview { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 #rooms small,.reply-actions small { color:#64695b; }
 .reply-actions { display:flex; align-items:center; gap:8px; }
-.queue-actions { display:flex; gap:8px; justify-content:space-between; align-items:center; margin:6px 0; }
+#delete-status:empty { display:none; }
+#delete-status { font-size:.85rem; }
+#delete-room { color:#8f332b; }
+.queue-actions { flex-wrap:wrap; display:flex; gap:8px; justify-content:space-between; align-items:center; margin:6px 0; }
 @media(max-width:900px) {
   .inbox-columns { grid-template-columns:minmax(0,1fr); }
   #rooms { max-height:30vh; }

@@ -343,7 +343,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=3');
+    const {setupInbox} = await import('./staff-inbox.js?v=4');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');

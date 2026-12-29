@@ -8,6 +8,10 @@ export function setupInbox(db, consoleView, onSelect) {
   let previews = new Map();
   let selected = '';
   let loading = false;
+  let generation = 0;
+  let refreshQueued = false;
+  let deleting = false;
+  const remove = el('delete-room');
   let signature;
   let nextPending;
   const date = new Intl.DateTimeFormat('ko-KR', {
@@ -39,6 +43,7 @@ export function setupInbox(db, consoleView, onSelect) {
     const currentIndex = visible.findIndex(row => keyOf(row) === selected);
     nextPending = [...visible.slice(currentIndex + 1),...visible.slice(0,Math.max(0,currentIndex))]
       .find(row => row.unanswered);
+    remove.disabled = deleting || !selected;
     el('next-pending').disabled = !nextPending;
     const next = JSON.stringify([selected, visible.map(row => [keyOf(row),row.latest,row.unanswered,row.time])]);
     el('room-count').textContent = visible.length ? '상담 ' + visible.length + '건' : '조건에 맞는 상담이 없습니다.';
@@ -80,8 +85,41 @@ export function setupInbox(db, consoleView, onSelect) {
     el('room-search').value = '';
     render(true);
   });
+  remove.onclick = async () => {
+    const row = records.find(item => keyOf(item) === selected);
+    if (!row || deleting) return;
+    const key = keyOf(row);
+    const label = gameName(row.game) + ' · 고객 ' + row.customer.slice(0,8);
+    if (!window.confirm(label + ' 상담을 삭제할까요?\n대화와 주문·입금 안내 내역이 함께 삭제되며 복구할 수 없습니다.')) return;
+    deleting = true;
+    remove.disabled = true;
+    const status = el('delete-status');
+    status.textContent = '삭제 중…';
+    try {
+      const {error} = await db.rpc('delete_inquiry_room', {
+        room_game:row.game, room_customer:row.customer, last_seen:row.latest
+      });
+      if (error) throw error;
+      generation++;
+      records = records.filter(item => keyOf(item) !== key || item.latest > row.latest);
+      if (selected === key) choose(null);
+      drafts.delete(key);
+      render();
+      status.textContent = label + ' 상담을 삭제했습니다.';
+    } catch (error) {
+      status.textContent = error.message === 'room_changed'
+        ? '새 메시지가 도착했습니다. 대화를 확인한 뒤 다시 삭제해 주세요.'
+        : '삭제를 확인하지 못했습니다. 목록을 확인하고 다시 시도해 주세요.';
+    } finally {
+      deleting = false;
+      remove.disabled = !selected;
+      if (loading) refreshQueued = true;
+      else await refresh();
+    }
+  };
   async function refresh() {
     if (loading) return;
+    const started = generation;
     loading = true;
     try {
       const rows = [];
@@ -102,6 +140,7 @@ export function setupInbox(db, consoleView, onSelect) {
         if (result.error) throw result.error;
         for (const msg of result.data) previews.set(msg.id,msg);
       }
+      if (started !== generation) return;
       previews = new Map(rows.filter(row => previews.has(row.latest)).map(row => [row.latest,previews.get(row.latest)]));
       records = rows.map(row => {
         const message = previews.get(row.latest);
@@ -114,7 +153,10 @@ export function setupInbox(db, consoleView, onSelect) {
       render();
     } catch {
       el('room-count').textContent = '상담 목록을 갱신하지 못했습니다. 잠시 후 다시 시도합니다.';
-    } finally { loading = false; }
+    } finally {
+      loading = false;
+      if (refreshQueued) { refreshQueued = false; await refresh(); }
+    }
   }
   el('room-search').oninput = () => render(true);
   el('room-game').onchange = el('room-state').onchange = () => render(true);
