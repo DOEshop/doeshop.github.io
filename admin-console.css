@@ -149,3 +149,7 @@ dialog::backdrop { background:#1d211b77; }
   main:has([data-view="inbox"]:not([hidden])) h1 { font-size:28px; margin-bottom:8px; }
   .inbox-tools { margin-bottom:6px; }
 }
+
+button.copy-game-id { max-width:100%; min-height:0; padding:2px 5px; border:1px solid transparent; background:transparent; color:inherit; font:inherit; font-weight:650; text-decoration:underline dotted; text-underline-offset:3px; cursor:pointer; overflow-wrap:anywhere; }
+button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c9; border-color:#bc9653; text-decoration:underline; }
+.identity-feedback:not(:empty) { margin-inline-start:6px; font-size:.8rem; }

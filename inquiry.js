@@ -1,5 +1,5 @@
 import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=6';
-import {parseOrder,renderOrder} from './order-review.js?v=4';
+import {parseOrder,renderOrder} from './order-review.js?v=5';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
