@@ -1,99 +1,51 @@
-const panel = document.getElementById('purchase-panel');
-const desktop = window.matchMedia('(min-width:1024px)');
-const cartTab = document.getElementById('cart-tab');
-const chatTab = document.getElementById('chat-tab');
-let savedScroll;
-function selectTab(chat) {
-  cartTab.setAttribute('aria-selected',String(!chat));
-  chatTab.setAttribute('aria-selected',String(chat));
-  cartTab.tabIndex = chat ? -1 : 0;
-  chatTab.tabIndex = chat ? 0 : -1;
-}
-function showCart() {
-  if (panel.open) {
-    const history = frame?.contentDocument?.getElementById('messages');
-    if (history) savedScroll = history.scrollHeight - history.clientHeight - history.scrollTop < 2 ? Infinity : history.scrollTop;
-    panel.close();
-  }
-  selectTab(false);
-  cartTab.focus({preventScroll:true});
-}
-function dismissChat() {
-  if (desktop.matches) showCart();
-  else closeChat();
-}
-function closeChat() {
-  if (!frame) return;
-  const input = frame?.contentDocument?.querySelector('#compose textarea');
-  if (input?.value) drafts.set(draftKey,input.value);
-  else drafts.delete(draftKey);
-  panel.close();
-  setFolded(false);
-  frame?.remove();
-  frame = null;
-  savedScroll = undefined;
-  selectTab(false);
-}
-const drafts = new Map();
+const desktop = matchMedia('(min-width:1024px)');
+const dialogue = document.getElementById('dialogue');
+const fold = document.getElementById('chat-fold');
 let frame;
-let draftKey;
+let mobileOpen = false;
+let readingPosition;
 
-function openChat(url) {
-  const game = url.searchParams.get('game');
-  const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
-  const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
-  document.getElementById('purchase-title').textContent = title;
-  if (frame && (draftKey === url.href || desktop.matches)) {
-    frame.title = title + ' 대화';
-    if (!panel.open) panel.show();
-    selectTab(true);
-    const history = frame.contentDocument?.getElementById('messages');
-    if (history && savedScroll !== undefined) history.scrollTop = savedScroll === Infinity ? history.scrollHeight : savedScroll;
-    savedScroll = undefined;
-    setFolded(false);
-    if (!desktop.matches) frame.focus();
-    return;
-  }
-  closeChat();
-  draftKey = url.href;
-  frame = document.createElement('iframe');
-  frame.id = 'chat-frame';
-  frame.title = title + ' 대화';
-  frame.addEventListener('load', () => {
-    const doc = frame?.contentDocument;
-    if (!doc) return;
-    const input = doc.querySelector('#compose textarea');
-    if (input && drafts.has(draftKey)) input.value = drafts.get(draftKey);
-    doc.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); dismissChat(); }
-    });
-  });
-  url.searchParams.set('panel','1');
-  url.searchParams.set('chat','customer-session-3');
-  frame.src = url.href;
-  panel.append(frame);
-  panel.classList.toggle('cart-aligned',action === '구매문의');
-  panel.show();
-  selectTab(true);
+function showConversation(open) {
+  mobileOpen = open;
+  updateConversation();
 }
 
-const chatLink = document.querySelector('.chat-launcher');
-cartTab.onclick = showCart;
-chatTab.onclick = () => {
-  openChat(new URL(chatLink.href));
-  chatTab.focus({preventScroll:true});
-};
-document.querySelector('.commerce-tabs').onkeydown = event => {
-  if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-  event.preventDefault();
-  const toChat = event.key === 'End' || (event.key !== 'Home' && event.target === cartTab);
-  (toChat ? chatTab : cartTab).click();
-};
-chatLink.addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  openChat(new URL(chatLink.href));
-});
+function updateConversation() {
+  const visible = desktop.matches || mobileOpen;
+  if (visible === !dialogue.hidden) return;
+  const history = frame?.contentDocument?.getElementById('messages');
+  if (!visible && history) {
+    const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop <= 2;
+    readingPosition = atBottom ? Infinity : history.scrollTop;
+  }
+  dialogue.hidden = !visible;
+  fold.setAttribute('aria-expanded', String(visible));
+  fold.textContent = visible ? '대화 접기' : '대화 펼치기';
+  if (!visible) return;
+  if (!frame) {
+    frame = document.createElement('iframe');
+    frame.id = 'chat-frame';
+    frame.title = (dialogue.dataset.game === 'poe' ? 'POE2' : '디아블로4') + ' 주문·문의 대화';
+    frame.src = 'inquiry.html?game=' + dialogue.dataset.game + '&panel=1&chat=customer-session-3';
+    frame.addEventListener('load', () => {
+      frame.contentDocument?.addEventListener('keydown', event => {
+        if (!desktop.matches && event.key === 'Escape' && !event.isComposing) {
+          event.preventDefault();
+          showConversation(false);
+          fold.focus();
+        }
+      });
+    });
+    dialogue.append(frame);
+  } else if (history && readingPosition !== undefined) {
+    history.scrollTop = readingPosition === Infinity ? history.scrollHeight : readingPosition;
+    readingPosition = undefined;
+  }
+}
+
+fold.onclick = () => showConversation(dialogue.hidden);
+desktop.addEventListener('change', updateConversation);
+updateConversation();
 
 const orderButton = document.getElementById('order-inquiry');
 const info = document.getElementById('order-info');
@@ -155,31 +107,5 @@ form.onsubmit = async event => {
   }
   document.getElementById('order-reset').click();
   info.close();
-  openChat(url);
+  showConversation(true);
 };
-const fold = document.getElementById('chat-fold');
-let readingPosition;
-function setFolded(folded) {
-  if (panel.classList.contains('folded') === folded) return;
-  const history = frame?.contentDocument?.getElementById('messages');
-  if (folded && history) {
-    readingPosition = history.scrollHeight - history.clientHeight - history.scrollTop < 2 ? Infinity : history.scrollTop;
-  }
-  panel.classList.toggle('folded',folded);
-  fold.setAttribute('aria-expanded',String(!folded));
-  fold.textContent = folded ? '대화 펼치기' : '대화 접기';
-  if (!folded) {
-    if (panel.open && history && readingPosition !== undefined) {
-      history.scrollTop = readingPosition === Infinity ? history.scrollHeight : readingPosition;
-    }
-    readingPosition = undefined;
-  }
-}
-fold.onclick = () => setFolded(!panel.classList.contains('folded'));
-window.matchMedia('(min-width:1024px)').addEventListener('change',event => {
-  if (event.matches) setFolded(false);
-});
-document.getElementById('chat-close').addEventListener('click', dismissChat);
-panel.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); closeChat(); }
-});
