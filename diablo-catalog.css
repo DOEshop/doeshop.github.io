@@ -1,7 +1,7 @@
 body { background:#f5f2eb; }
 body > header { position:sticky; top:0; z-index:10; }
 .embedded body > header { display:none; }
-.catalog { --catalog-title-size:clamp(32px,5.4vw,64px); --hero-top:clamp(28px,5vw,64px); --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
+.catalog { --catalog-title-size:clamp(1.625rem,1.25rem + 1.5vw,2.5rem); --hero-top:clamp(28px,5vw,64px); --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
 .catalog-hero { color:#fff6e5; background-color:#251b16; background-image:linear-gradient(90deg,rgba(27,20,17,.95) 4%,rgba(31,22,19,.8) 44%,rgba(32,22,20,.18)),url(realms.webp); background-size:cover,200% auto; background-position:center,left 43%; }
 .hero-inner,.catalog-inner,.dock-inner { width:min(960px,calc(100% - 40px)); margin-inline:auto; }
 .hero-inner { padding-block:38px 42px; }
