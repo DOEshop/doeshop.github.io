@@ -1,11 +1,24 @@
 const panel = document.getElementById('purchase-panel');
-const closeChat = () => panel.close();
+function closeChat() {
+  if (!panel.open) return;
+  const input = frame?.contentDocument?.querySelector('#compose textarea');
+  if (input?.value) drafts.set(draftKey,input.value);
+  else drafts.delete(draftKey);
+  panel.close();
+  frame?.remove();
+  frame = null;
+}
 const drafts = new Map();
 let frame;
 let draftKey;
 
 function openChat(url) {
   const game = url.searchParams.get('game');
+  if (panel.open && draftKey === url.href) {
+    frame.focus();
+    return;
+  }
+  closeChat();
   draftKey = url.href;
   const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
   const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
@@ -26,7 +39,7 @@ function openChat(url) {
   frame.src = url.href;
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
-  panel.showModal();
+  panel.show();
 }
 
 const chatLink = document.querySelector('.chat-launcher');
@@ -99,10 +112,6 @@ form.onsubmit = async event => {
   openChat(url);
 };
 panel.querySelector('button').addEventListener('click', closeChat);
-panel.addEventListener('close', () => {
-  const input = frame?.contentDocument?.querySelector('#compose textarea');
-  if (input?.value) drafts.set(draftKey,input.value);
-  else drafts.delete(draftKey);
-  frame?.remove();
-  frame = null;
+panel.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); closeChat(); }
 });
