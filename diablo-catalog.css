@@ -9,7 +9,7 @@ body > header { position:sticky; top:0; z-index:10; }
 .catalog-hero p { margin:0; }
 .catalog-hero h1 { margin:7px 0 10px; font-size:var(--catalog-title-size); letter-spacing:-.065em; line-height:1.12; }
 .catalog-hero h1 span { color:#edbd77; }
-#price-list:not(:empty) { display:grid; gap:16px; padding-block:24px; }
+#price-list:not(:empty) { display:grid; gap:16px; padding-block:14px 24px; }
 .catalog-section h2 { margin:0; padding:0 0 10px; font-size:clamp(20px,3vw,28px); letter-spacing:-.045em; border-bottom:2px solid var(--ink); }
 .catalog-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(80px,24%) auto; align-items:center; gap:16px; padding:12px 8px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
 .catalog-row.selected { background:#fff1d7; }
@@ -87,7 +87,7 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) #order-inquiry { background:white; color:#111; }
 @media(max-width:600px) {
   :is(.poe-page, .diablo-page) .hero-inner { padding-block:2px 6px; gap:4px 8px; }
-  #price-list:not(:empty) { gap:6px; padding-block:8px; }
+  #price-list:not(:empty) { gap:6px; padding-block:4px 8px; }
   :is(.poe-page, .diablo-page) .catalog-section h2 { padding:4px 9px; }
   :is(.poe-page, .diablo-page) .catalog-row { grid-template-columns:minmax(0,1fr) fit-content(48%) auto; gap:4px; padding:0 6px; }
   :is(.poe-page, .diablo-page) .item-name { grid-column:auto; line-height:1.2; }
