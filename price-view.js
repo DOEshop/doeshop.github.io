@@ -46,7 +46,7 @@ import {loadPublicPrices} from './poe-price-data.js?v=6';
       const frame = document.createElement('iframe');
       frame.title = title;
       frame.catalogPrefetch = prefetched.get(location.hash);
-      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-28';
+      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-29';
       prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();
