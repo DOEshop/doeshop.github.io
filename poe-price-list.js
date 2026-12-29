@@ -13,9 +13,16 @@ const maxPreviewAge = 5 * 60 * 1000;
 const orderButton = document.getElementById('order-inquiry');
 let preview = false;
 
+let fromHome;
+try { fromHome = window.frameElement?.catalogPrefetch; } catch { /* External embedding. */ }
+
 function showRecentPrices() {
   try {
-    const entry = JSON.parse(sessionStorage.getItem(cacheKey));
+    let entry = fromHome?.time ? fromHome : null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(cacheKey));
+      if (saved && (!entry || saved.time > entry.time)) entry = saved;
+    } catch { /* Home preloading also works without browser storage. */ }
     if (!entry || !Number.isFinite(entry.time) || entry.time > Date.now() ||
         Date.now() - entry.time > maxPreviewAge || !Array.isArray(entry.rows) || !entry.rows.length) return;
     if (!entry.rows.every(row => row && typeof row.name === 'string' && typeof row.price === 'string' && row.id != null)) return;
@@ -30,14 +37,14 @@ function showRecentPrices() {
 let fetching = false;
 let refreshAgain = false;
 
-async function refresh() {
+async function refresh(pending) {
   if (fetching) {
     refreshAgain = true;
     return;
   }
   fetching = true;
   try {
-    const prices = await loadPublicPrices(projectUrl,publishableKey,source);
+    const prices = (pending && await pending) ?? await loadPublicPrices(projectUrl,publishableKey,source);
     if (preview) {
       groups.inert = false;
       orderButton.disabled = false;
@@ -76,7 +83,7 @@ function subscribe() {
 }
 
 showRecentPrices();
-refresh();
+refresh(fromHome && !fromHome.time ? fromHome.pending : null);
 // Polling and returning to the tab also pick up changes if Realtime is unavailable.
 if (window.supabase) subscribe();
 else window.addEventListener('load',subscribe,{once:true});
