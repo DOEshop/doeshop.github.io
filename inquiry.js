@@ -6,7 +6,7 @@ const el = id => document.getElementById(id);
 const game = new URLSearchParams(location.search).get('game') === 'poe' ? 'poe' : 'diablo';
 const admin = document.body.hasAttribute('data-admin');
 if (!admin) {
-  const action = new URLSearchParams(location.search).get('mode') === 'order' ? '주문' : '구매문의';
+  const action = new URLSearchParams(location.search).get('mode') === 'order' ? '주문' : '문의하기';
   const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
   el('heading').textContent = title;
   document.title = title + ' · DOEshop';
@@ -106,7 +106,7 @@ async function start() {
     const role = await db.from('inquiry_staff').select('user_id').eq('user_id',user).maybeSingle();
     if (role.error) throw role.error;
     if (!role.data) {
-      status('이 계정에는 구매문의 관리 권한이 없습니다.');
+      status('이 계정에는 문의 관리 권한이 없습니다.');
       el('logout').hidden = false;
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;

@@ -40,7 +40,7 @@ let draftKey;
 
 function openChat(url) {
   const game = url.searchParams.get('game');
-  const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
+  const action = url.searchParams.get('mode') === 'order' ? '주문' : '문의하기';
   const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
   document.getElementById('purchase-title').textContent = title;
   if (frame && (draftKey === url.href || desktop.matches)) {
@@ -72,7 +72,7 @@ function openChat(url) {
   url.searchParams.set('chat','customer-session-3');
   frame.src = url.href;
   panel.append(frame);
-  panel.classList.toggle('cart-aligned',action === '구매문의');
+  panel.classList.toggle('cart-aligned',action === '문의하기');
   panel.show();
   selectTab(true);
 }
