@@ -7,7 +7,15 @@ function unitPriceInWon(label) {
   return match ? BigInt(match[1].replaceAll(',', '')) : null;
 }
 
+function purchasedAmount(name, bundles) {
+  // Read the quantity at the end. Earlier numbers can be levels or difficulty.
+  const match = /(?:^|[^\d.,])((?:\d{1,3}(?:,\d{3})+|\d+))\s*(개|딥|억|만|셋|회|시간)\s*$/.exec(name);
+  if (!match) return wonFormat.format(bundles) + '건';
+  return wonFormat.format(BigInt(match[1].replaceAll(',', '')) * BigInt(bundles)) + match[2];
+}
+
 export function createCatalog(list, gameName = '디아블로4') {
+  const categoryLinks = document.querySelector('.category-links');
   const quantities = new Map();
   const catalogControls = new Map();
   const selectedRows = new Map();
@@ -60,17 +68,19 @@ export function createCatalog(list, gameName = '디아블로4') {
         entry = selectionRow(item);
         selectedRows.set(item.id,entry);
       }
-      entry.label.textContent = line;
+      entry.label.textContent = (item.category ? item.category + ' · ' : '') + item.name;
+      entry.amount.textContent = quantity + '묶음 · 총 ' + purchasedAmount(item.name, quantity);
+      entry.cost.textContent = item.price + ' × ' + quantity + ' = ' + subtotalLabel;
       entry.control.display(quantity);
       if (entry.row !== nextEntry) summary.insertBefore(entry.row,nextEntry);
       nextEntry = entry.row.nextElementSibling;
     }
     const totalLabel = '총금액 ' + (needsQuote ? '상담 후 확정' : wonFormat.format(totalWon) + '원');
     document.getElementById('order-total').textContent = totalLabel;
-    document.getElementById('rail-count').textContent = totalQuantity + '개';
+    document.getElementById('rail-count').textContent = totalQuantity + '묶음';
     document.getElementById('cart-total').textContent = totalLabel;
     const message = lines.length ? [gameName + ' 주문', ...lines, totalLabel].join('\n') : '';
-    document.getElementById('order-count').textContent = totalQuantity + '개';
+    document.getElementById('order-count').textContent = totalQuantity + '묶음';
     document.getElementById('order-empty').hidden = lines.length > 0;
     reset.disabled = !lines.length;
     if (message.length > 2000) {
@@ -145,7 +155,9 @@ export function createCatalog(list, gameName = '디아블로4') {
 
   function selectionRow(item) {
     const row = document.createElement('li');
-    const label = document.createElement('span');
+    const label = document.createElement('strong');
+    const amount = document.createElement('div');
+    const cost = document.createElement('div');
     const actions = document.createElement('div');
     actions.className = 'selection-actions';
     const control = quantityControl(item);
@@ -156,8 +168,8 @@ export function createCatalog(list, gameName = '디아블로4') {
     remove.setAttribute('aria-label',item.name + ' 장바구니에서 삭제');
     remove.onclick = () => setQuantity(item.id,0);
     actions.append(control.element,remove);
-    row.append(label,actions);
-    return {row,label,control};
+    row.append(label,amount,cost,actions);
+    return {row,label,amount,cost,control};
   }
 
   function itemRow(item) {
@@ -181,6 +193,7 @@ export function createCatalog(list, gameName = '디아블로4') {
     selectedRows.clear();
     summary.replaceChildren();
     const sections = [];
+    const shortcuts = new Map();
     let previous;
     let section;
     for (const item of prices) {
@@ -189,6 +202,18 @@ export function createCatalog(list, gameName = '디아블로4') {
         section.className = 'catalog-section';
         const title = document.createElement('h2');
         title.textContent = item.category || '미분류';
+        if (!shortcuts.has(title.textContent)) {
+          const jump = document.createElement('button');
+          jump.type = 'button';
+          jump.textContent = title.textContent;
+          title.tabIndex = -1;
+          jump.onclick = () => {
+            const headerHeight = document.querySelector('body > header').getBoundingClientRect().height;
+            title.focus({preventScroll:true});
+            window.scrollTo({top:window.scrollY + title.getBoundingClientRect().top - headerHeight - 4, behavior:'instant'});
+          };
+          shortcuts.set(title.textContent,jump);
+        }
         section.append(title);
         sections.push(section);
         previous = item.category;
@@ -196,6 +221,7 @@ export function createCatalog(list, gameName = '디아블로4') {
       section.append(itemRow(item));
     }
     list.replaceChildren(...sections);
+    categoryLinks.replaceChildren(...shortcuts.values());
     updateOrder();
   }
   reset.onclick = () => {

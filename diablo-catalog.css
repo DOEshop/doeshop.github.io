@@ -61,7 +61,17 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) .season { grid-column:2; grid-row:1; align-self:center; border:1px solid #55555a; border-radius:2px; padding:5px 10px; font-size:.82rem; font-weight:650; color:#ededee; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 { grid-column:1; grid-row:1; margin:0; color:white; font-weight:800; }
 :is(.poe-page, .diablo-page) .catalog-hero h1 span { color:white; font-weight:400; }
-:is(.poe-page, .diablo-page) .hero-inner > p:last-child { grid-column:1/-1; color:#c6c6c8; }
+.hero-inner .category-links {
+  grid-column:1/-1; display:flex; gap:6px; min-width:0; max-width:100%;
+  overflow-x:auto; padding:2px 0; border:0; scrollbar-width:thin;
+}
+.category-links button {
+  flex:none; min-height:36px; padding:4px 10px; font:inherit; font-size:.875rem;
+  white-space:nowrap; border:1px solid #534b39; border-radius:7px;
+  background:#181714; color:#ffe3a4; cursor:pointer;
+}
+.category-links button:is(:hover,:focus-visible) { border-color:#ffd36b; }
+.category-links:empty { visibility:hidden; min-height:40px; }
 :is(.poe-page, .diablo-page) .catalog-section { margin:24px 0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#0b0b0c; }
 :is(.poe-page, .diablo-page) .catalog-section h2 { background:#181819; color:#ffd36b; border-bottom:1px solid var(--rule); padding:14px 18px; font-size:clamp(18px,2.4vw,24px); }
 :is(.poe-page, .diablo-page) .catalog-row { padding:12px 18px; }
@@ -77,7 +87,6 @@ body > header { position:sticky; top:0; z-index:10; }
 :is(.poe-page, .diablo-page) #order-inquiry { background:white; color:#111; }
 @media(max-width:600px) {
   :is(.poe-page, .diablo-page) .hero-inner { padding-block:2px 10px; gap:4px 8px; }
-  :is(.poe-page, .diablo-page) .hero-inner > p:last-child { font-size:14px; }
   :is(.poe-page, .diablo-page) .catalog-section { margin:8px 0; }
   :is(.poe-page, .diablo-page) .catalog-section h2 { padding:4px 9px; }
   :is(.poe-page, .diablo-page) .catalog-row { grid-template-columns:minmax(0,1fr) fit-content(48%) auto; gap:4px; padding:2px 6px; }
