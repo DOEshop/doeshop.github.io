@@ -1,7 +1,7 @@
 body { background:#f5f2eb; }
 body > header { position:sticky; top:0; z-index:10; }
 .embedded body > header { display:none; }
-.catalog { --catalog-title-size:clamp(1.625rem,1.25rem + 1.5vw,2.5rem); --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
+.catalog { --list-top:14px; --catalog-title-size:clamp(1.625rem,1.25rem + 1.5vw,2.5rem); --ink:#26231e; --muted:#686156; --rule:#d8d1c4; color:var(--ink); padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
 .catalog-hero { color:#fff6e5; background-color:#251b16; background-image:linear-gradient(90deg,rgba(27,20,17,.95) 4%,rgba(31,22,19,.8) 44%,rgba(32,22,20,.18)),url(realms.webp); background-size:cover,200% auto; background-position:center,left 43%; }
 .hero-inner,.catalog-inner,.dock-inner { width:min(960px,calc(100% - 40px)); margin-inline:auto; }
 .hero-inner { padding-block:38px 42px; }
@@ -9,7 +9,7 @@ body > header { position:sticky; top:0; z-index:10; }
 .catalog-hero p { margin:0; }
 .catalog-hero h1 { margin:7px 0 10px; font-size:var(--catalog-title-size); letter-spacing:-.065em; line-height:1.12; }
 .catalog-hero h1 span { color:#edbd77; }
-#price-list:not(:empty) { display:grid; gap:16px; padding-block:14px 24px; }
+#price-list:not(:empty) { display:grid; gap:16px; padding-block:var(--list-top) 24px; }
 .catalog-section h2 { margin:0; padding:0 0 10px; font-size:clamp(20px,3vw,28px); letter-spacing:-.045em; border-bottom:2px solid var(--ink); }
 .catalog-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(80px,24%) auto; align-items:center; gap:16px; padding:12px 8px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
 .catalog-row.selected { background:#fff1d7; }
@@ -126,7 +126,7 @@ body > header { position:sticky; top:0; z-index:10; }
   #order-details { display:none; }
   .order-dock {
     grid-column:2; grid-row:2; align-self:start; position:static;
-    inset:auto; margin-top:24px; padding:0; border:1px solid #484238;
+    inset:auto; margin-top:var(--list-top); padding:0; border:1px solid #484238;
     border-radius:14px; overflow:auto; max-height:calc(100% - 88px);
   }
   .dock-inner { display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; }
