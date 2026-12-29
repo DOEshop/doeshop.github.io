@@ -188,6 +188,29 @@ export function createCatalog(list, gameName = '디아블로4') {
     return row;
   }
 
+  let activeCategory = null;
+  function applyFilter() {
+    for (const section of list.children) {
+      section.hidden = activeCategory !== null && section.dataset.category !== activeCategory;
+    }
+    for (const button of categoryLinks.children) {
+      button.setAttribute('aria-pressed', (button.dataset.category ?? null) === activeCategory);
+    }
+  }
+  function filterButton(category) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = category ?? '전체';
+    if (category !== null) button.dataset.category = category;
+    button.setAttribute('aria-controls',list.id);
+    button.onclick = () => {
+      if (activeCategory === category) return;
+      activeCategory = category;
+      applyFilter();
+      list.parentElement.scrollTop = 0;
+    };
+    return button;
+  }
   function draw() {
     catalogControls.clear();
     selectedRows.clear();
@@ -202,18 +225,8 @@ export function createCatalog(list, gameName = '디아블로4') {
         section.className = 'catalog-section';
         const title = document.createElement('h2');
         title.textContent = item.category || '미분류';
-        if (!shortcuts.has(title.textContent)) {
-          const jump = document.createElement('button');
-          jump.type = 'button';
-          jump.textContent = title.textContent;
-          title.tabIndex = -1;
-          jump.onclick = () => {
-            const headerHeight = document.querySelector('body > header').getBoundingClientRect().height;
-            title.focus({preventScroll:true});
-            window.scrollTo({top:window.scrollY + title.getBoundingClientRect().top - headerHeight - 4, behavior:'instant'});
-          };
-          shortcuts.set(title.textContent,jump);
-        }
+        section.dataset.category = title.textContent;
+        if (!shortcuts.has(title.textContent)) shortcuts.set(title.textContent,filterButton(title.textContent));
         section.append(title);
         sections.push(section);
         previous = item.category;
@@ -221,7 +234,9 @@ export function createCatalog(list, gameName = '디아블로4') {
       section.append(itemRow(item));
     }
     list.replaceChildren(...sections);
-    categoryLinks.replaceChildren(...shortcuts.values());
+    if (!shortcuts.has(activeCategory)) activeCategory = null;
+    categoryLinks.replaceChildren(...(sections.length ? [filterButton(null), ...shortcuts.values()] : []));
+    applyFilter();
     updateOrder();
   }
   reset.onclick = () => {
