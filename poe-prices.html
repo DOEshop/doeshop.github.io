@@ -14,13 +14,13 @@
 
   <link rel="stylesheet" href="site.css?v=mobilemenu7">
   <link rel="stylesheet" href="diablo-catalog.css?v=49">
-  <link rel="stylesheet" href="purchase-panel.css?v=browse1">
+  <link rel="stylesheet" href="purchase-panel.css?v=fold1">
   <link rel="modulepreload" href="poe-price-list.js?v=23">
   <link rel="modulepreload" href="inquiry-config.js">
   <link rel="modulepreload" href="poe-price-data.js?v=6">
   <link rel="modulepreload" href="diablo-catalog.js?v=14">
   <script async src="vendor/supabase-2.49.4/supabase.js"></script>
-  <script defer src="purchase-panel.js?v=14"></script>
+  <script defer src="purchase-panel.js?v=15"></script>
   <script type="module" src="poe-price-list.js?v=23"></script>
 </head>
 
@@ -80,7 +80,8 @@
 </dialog>
 <dialog id="purchase-panel" aria-labelledby="purchase-title">
 <div class="purchase-bar"><strong id="purchase-title">주문</strong>
-<button type="button" aria-label="대화창 닫기">×</button></div>
+<button type="button" id="chat-fold" aria-expanded="true" aria-controls="chat-frame">대화 접기</button>
+<button type="button" id="chat-close" aria-label="대화창 닫기">×</button></div>
 </dialog>
 </body>
 </html>

@@ -5,6 +5,7 @@ function closeChat() {
   if (input?.value) drafts.set(draftKey,input.value);
   else drafts.delete(draftKey);
   panel.close();
+  setFolded(false);
   frame?.remove();
   frame = null;
 }
@@ -15,6 +16,7 @@ let draftKey;
 function openChat(url) {
   const game = url.searchParams.get('game');
   if (panel.open && draftKey === url.href) {
+    setFolded(false);
     frame.focus();
     return;
   }
@@ -24,6 +26,7 @@ function openChat(url) {
   const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
   document.getElementById('purchase-title').textContent = title;
   frame = document.createElement('iframe');
+  frame.id = 'chat-frame';
   frame.title = title + ' 대화';
   frame.addEventListener('load', () => {
     const doc = frame?.contentDocument;
@@ -111,7 +114,29 @@ form.onsubmit = async event => {
   info.close();
   openChat(url);
 };
-panel.querySelector('button').addEventListener('click', closeChat);
+const fold = document.getElementById('chat-fold');
+let readingPosition;
+function setFolded(folded) {
+  if (panel.classList.contains('folded') === folded) return;
+  const history = frame?.contentDocument?.getElementById('messages');
+  if (folded && history) {
+    readingPosition = history.scrollHeight - history.clientHeight - history.scrollTop < 2 ? Infinity : history.scrollTop;
+  }
+  panel.classList.toggle('folded',folded);
+  fold.setAttribute('aria-expanded',String(!folded));
+  fold.textContent = folded ? '대화 펼치기' : '대화 접기';
+  if (!folded) {
+    if (panel.open && history && readingPosition !== undefined) {
+      history.scrollTop = readingPosition === Infinity ? history.scrollHeight : readingPosition;
+    }
+    readingPosition = undefined;
+  }
+}
+fold.onclick = () => setFolded(!panel.classList.contains('folded'));
+window.matchMedia('(min-width:1024px)').addEventListener('change',event => {
+  if (event.matches) setFolded(false);
+});
+document.getElementById('chat-close').addEventListener('click', closeChat);
 panel.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); closeChat(); }
 });

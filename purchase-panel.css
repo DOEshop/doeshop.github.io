@@ -7,10 +7,15 @@
 .purchase-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 12px 8px 20px; background:#201f1b; color:#fff5df; }
 .purchase-bar strong { font-size:1.12rem; }
 .purchase-bar button { width:40px; height:40px; border:0; background:transparent; color:inherit; font:28px/1 system-ui; cursor:pointer; }
+#chat-fold { display:none; }
 #purchase-panel iframe { display:block; flex:1; min-height:0; width:100%; border:0; }
 @media(max-width:1023px) {
   #purchase-panel[open] { position:relative; inset:auto; flex:0 0 48%; width:100%; height:auto; min-height:0; border-radius:14px 14px 0 0; padding-bottom:env(safe-area-inset-bottom); }
-  body:has(#purchase-panel[open]) .order-dock { display:none; }
+  #chat-fold { display:block; width:auto; min-height:40px; margin-left:auto; padding:0 10px; color:#ffe0a2; font:600 .9rem/1 system-ui; }
+  #purchase-panel.folded { flex:0 0 auto; }
+  #purchase-panel.folded .purchase-bar { padding-block:0; }
+  #purchase-panel.folded iframe { display:none; }
+  body:has(#purchase-panel[open]:not(.folded)) .order-dock { display:none; }
 }
 .embedded-chat,.embedded-chat body { height:100%; }
 .embedded-chat body > header,.embedded-chat .back,.embedded-chat #heading,.embedded-chat #chat h2 { display:none; }
