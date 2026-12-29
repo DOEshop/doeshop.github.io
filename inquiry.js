@@ -152,6 +152,39 @@ async function start() {
     select.disabled = orders.length <= 1 || sending.has(select.value);
     el('send-account').disabled = !select.value || sending.has(select.value);
   }
+  const recentButton = el('recent-order');
+  let latestOrderId;
+  let latestPayment;
+  function isCustomerOrder(row, customer) {
+    return !row.payment_for && row.sender === customer &&
+      /^(POE2|디아블로4?) 주문\r?\n/.test(row.body) && parseOrder(row.body);
+  }
+  function showLinkedPayment(card) {
+    const slot = card.querySelector('.recent-payment') || document.createElement('div');
+    slot.className = 'recent-payment';
+    const signature = latestPayment ? String(latestPayment.id) : 'pending';
+    if (slot.dataset.notice === signature) return;
+    slot.dataset.notice = signature;
+    slot.replaceChildren();
+    if (latestPayment) {
+      const account = paymentDetails(latestPayment,user);
+      if (account) {
+        const notice = paymentBox(account,latestOrderId);
+        notice.querySelector('.payment-total').textContent = orderTotals.get(latestOrderId) || '금액 확인 필요';
+        slot.append(notice);
+      } else slot.textContent = '입금 안내를 불러올 수 없습니다.';
+    } else slot.textContent = '관리자 확인 후 입금 안내가 표시됩니다.';
+    card.querySelector('.order-receipt').append(slot);
+  }
+  if (recentButton) recentButton.onclick = () => {
+    const card = el('messages').querySelector('.sent-order[data-id="' + latestOrderId + '"]');
+    if (!card) return;
+    card.querySelector('.receipt-items').open = true;
+    showLinkedPayment(card);
+    card.tabIndex = -1;
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'start',behavior:'instant'});
+  };
   async function refresh() {
     const current = ++version;
     const key = selectedRoom();
@@ -171,6 +204,39 @@ async function start() {
       messages.push(...result.data.slice(0,size));
       hasOlder = result.data.length > size;
       if (!hasOlder) break;
+    }
+    if (recentButton) {
+      let latest = messages.find(row => isCustomerOrder(row,customer));
+      let notice = latest && messages.find(row => String(row.payment_for) === String(latest.id));
+      if (!latest && hasOlder) {
+        // A busy conversation can push the order and its payment outside the chat window.
+        let before = messages.at(-1).id;
+        while (!latest) {
+          const older = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for')
+            .eq('game',roomGame).eq('customer',customer).eq('sender',customer).lt('id',before)
+            .or('body.like.POE2 주문*,body.like.디아블로4 주문*,body.like.디아블로 주문*')
+            .order('id',{ascending:false}).limit(20);
+          if (current !== version) return;
+          if (older.error) throw older.error;
+          latest = older.data.find(row => isCustomerOrder(row,customer));
+          if (older.data.length < 20) break;
+          before = older.data.at(-1).id;
+        }
+        if (latest) {
+          const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for')
+            .eq('game',roomGame).eq('customer',customer).eq('payment_for',latest.id)
+            .order('id',{ascending:false}).limit(1);
+          if (current !== version) return;
+          if (result.error) throw result.error;
+          notice = result.data[0];
+          messages.push(latest);
+        }
+      }
+      if (latestOrderId !== String(latest?.id)) el('messages').querySelector('.recent-payment')?.remove();
+      latestOrderId = latest ? String(latest.id) : null;
+      latestPayment = notice;
+      if (latest) orderTotals.set(latestOrderId,parseOrder(latest.body).total);
+      recentButton.hidden = !latest;
     }
     const orderHistory = [...messages];
     if (admin && hasOlder) {
@@ -265,6 +331,10 @@ async function start() {
       }
       if (li !== next) history.insertBefore(li,next);
       next = li.nextElementSibling;
+    }
+    if (recentButton && latestOrderId) {
+      const expanded = history.querySelector('.sent-order[data-id="' + latestOrderId + '"] .recent-payment');
+      if (expanded) showLinkedPayment(expanded.closest('li'));
     }
     if (added && atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
     chatStatus(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');

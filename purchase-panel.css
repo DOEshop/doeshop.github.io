@@ -80,3 +80,6 @@ html:has(#purchase-panel[open]) { overflow:hidden; }
 
 #order-info-form > .order-steps { margin:12px 0; color:#ffe0a2; font-size:clamp(12px,3.6vw,14px); font-weight:600; line-height:1.5; white-space:nowrap; }
 @media (max-width:360px) { #order-info { width:calc(100% - 16px); max-width:calc(100% - 16px); padding-inline:10px; } }
+
+#recent-order { align-self:flex-end; flex:none; margin:0 0 6px; padding:7px 12px; border:1px solid #b89c63; border-radius:7px; background:#fff6df; color:#473215; font:inherit; font-weight:650; cursor:pointer; }
+#messages .sent-order:focus-visible { outline:2px solid #ac812e; outline-offset:-2px; }
