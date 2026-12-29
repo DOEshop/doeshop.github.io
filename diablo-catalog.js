@@ -78,7 +78,8 @@ export function createCatalog(list, gameName = '디아블로4') {
         entry = selectionRow(item);
         selectedRows.set(item.id,entry);
       }
-      entry.label.textContent = (item.category ? item.category + ' · ' : '') + item.name;
+      entry.bundles.textContent = '×' + quantity;
+      entry.subtotal.textContent = subtotalLabel;
       entry.amount.textContent = quantity + '묶음 · 총 ' + purchasedAmount(item.name, quantity);
       entry.cost.textContent = item.price + ' × ' + quantity + ' = ' + subtotalLabel;
       entry.control.display(quantity);
@@ -165,7 +166,29 @@ export function createCatalog(list, gameName = '디아블로4') {
 
   function selectionRow(item) {
     const row = document.createElement('li');
+    const title = [item.category, item.name].filter(Boolean).join(' · ');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'cart-product-line';
+    toggle.title = title;
+    const name = document.createElement('span');
+    name.className = 'cart-product-name';
+    name.textContent = title;
+    const bundles = document.createElement('span');
+    const subtotal = document.createElement('strong');
+    toggle.append(name,bundles,subtotal);
+    const detail = document.createElement('div');
+    detail.className = 'cart-product-detail';
+    detail.id = 'cart-detail-' + item.id;
+    detail.hidden = true;
+    toggle.setAttribute('aria-controls',detail.id);
+    toggle.setAttribute('aria-expanded','false');
+    toggle.onclick = () => {
+      detail.hidden = !detail.hidden;
+      toggle.setAttribute('aria-expanded',String(!detail.hidden));
+    };
     const label = document.createElement('strong');
+    label.textContent = title;
     const amount = document.createElement('div');
     const cost = document.createElement('div');
     const actions = document.createElement('div');
@@ -178,8 +201,9 @@ export function createCatalog(list, gameName = '디아블로4') {
     remove.setAttribute('aria-label',item.name + ' 장바구니에서 삭제');
     remove.onclick = () => setQuantity(item.id,0);
     actions.append(control.element,remove);
-    row.append(label,amount,cost,actions);
-    return {row,label,amount,cost,control};
+    detail.append(label,amount,cost,actions);
+    row.append(toggle,detail);
+    return {row,bundles,subtotal,amount,cost,control};
   }
 
   function itemRow(item) {
