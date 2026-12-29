@@ -73,8 +73,8 @@ body > header { position:sticky; top:0; z-index:10; }
 .category-links button:is(:hover,:focus-visible) { border-color:#ffd36b; }
 .category-links:empty { visibility:hidden; min-height:calc(var(--filter-height) + 14px); }
 :is(.poe-page, .diablo-page) .catalog-section { margin:24px 0; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#0b0b0c; }
-:is(.poe-page, .diablo-page) .catalog-section h2 { background:#181819; color:#ffd36b; border-bottom:1px solid var(--rule); padding:14px 18px; font-size:clamp(18px,2.4vw,24px); }
-:is(.poe-page, .diablo-page) .catalog-row { padding:12px 18px; }
+:is(.poe-page, .diablo-page) .catalog-section h2 { background:#181819; color:#ffd36b; border-bottom:1px solid var(--rule); padding:9px 18px; font-size:clamp(18px,2.4vw,24px); }
+:is(.poe-page, .diablo-page) .catalog-row { padding:4px 18px; }
 :is(.poe-page, .diablo-page) .catalog-row:last-child { border:0; }
 :is(.poe-page, .diablo-page) .catalog-row.selected { background:#212122; box-shadow:inset 3px 0 #ededed; }
 :is(.poe-page, .diablo-page) .item-name { color:var(--item-name-color,#eee); font-weight:550; }
@@ -89,7 +89,7 @@ body > header { position:sticky; top:0; z-index:10; }
   :is(.poe-page, .diablo-page) .hero-inner { padding-block:2px 6px; gap:4px 8px; }
   :is(.poe-page, .diablo-page) .catalog-section { margin:8px 0; }
   :is(.poe-page, .diablo-page) .catalog-section h2 { padding:4px 9px; }
-  :is(.poe-page, .diablo-page) .catalog-row { grid-template-columns:minmax(0,1fr) fit-content(48%) auto; gap:4px; padding:2px 6px; }
+  :is(.poe-page, .diablo-page) .catalog-row { grid-template-columns:minmax(0,1fr) fit-content(48%) auto; gap:4px; padding:0 6px; }
   :is(.poe-page, .diablo-page) .item-name { grid-column:auto; line-height:1.2; }
   :is(.poe-page, .diablo-page) .item-price { min-width:0; text-align:right; font-size:16px; white-space:nowrap; overflow-x:auto; }
 }
