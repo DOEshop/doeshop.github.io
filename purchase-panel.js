@@ -1,6 +1,29 @@
 const panel = document.getElementById('purchase-panel');
+const desktop = window.matchMedia('(min-width:1024px)');
+const cartTab = document.getElementById('cart-tab');
+const chatTab = document.getElementById('chat-tab');
+let savedScroll;
+function selectTab(chat) {
+  cartTab.setAttribute('aria-selected',String(!chat));
+  chatTab.setAttribute('aria-selected',String(chat));
+  cartTab.tabIndex = chat ? -1 : 0;
+  chatTab.tabIndex = chat ? 0 : -1;
+}
+function showCart() {
+  if (panel.open) {
+    const history = frame?.contentDocument?.getElementById('messages');
+    if (history) savedScroll = history.scrollHeight - history.clientHeight - history.scrollTop < 2 ? Infinity : history.scrollTop;
+    panel.close();
+  }
+  selectTab(false);
+  cartTab.focus({preventScroll:true});
+}
+function dismissChat() {
+  if (desktop.matches) showCart();
+  else closeChat();
+}
 function closeChat() {
-  if (!panel.open) return;
+  if (!frame) return;
   const input = frame?.contentDocument?.querySelector('#compose textarea');
   if (input?.value) drafts.set(draftKey,input.value);
   else drafts.delete(draftKey);
@@ -8,6 +31,8 @@ function closeChat() {
   setFolded(false);
   frame?.remove();
   frame = null;
+  savedScroll = undefined;
+  selectTab(false);
 }
 const drafts = new Map();
 let frame;
@@ -15,16 +40,22 @@ let draftKey;
 
 function openChat(url) {
   const game = url.searchParams.get('game');
-  if (panel.open && draftKey === url.href) {
+  const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
+  const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
+  document.getElementById('purchase-title').textContent = title;
+  if (frame && (draftKey === url.href || desktop.matches)) {
+    frame.title = title + ' 대화';
+    if (!panel.open) panel.show();
+    selectTab(true);
+    const history = frame.contentDocument?.getElementById('messages');
+    if (history && savedScroll !== undefined) history.scrollTop = savedScroll === Infinity ? history.scrollHeight : savedScroll;
+    savedScroll = undefined;
     setFolded(false);
-    frame.focus();
+    if (!desktop.matches) frame.focus();
     return;
   }
   closeChat();
   draftKey = url.href;
-  const action = url.searchParams.get('mode') === 'order' ? '주문' : '구매문의';
-  const title = (game === 'poe' ? 'POE2' : '디아블로4') + ' ' + action;
-  document.getElementById('purchase-title').textContent = title;
   frame = document.createElement('iframe');
   frame.id = 'chat-frame';
   frame.title = title + ' 대화';
@@ -34,7 +65,7 @@ function openChat(url) {
     const input = doc.querySelector('#compose textarea');
     if (input && drafts.has(draftKey)) input.value = drafts.get(draftKey);
     doc.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); closeChat(); }
+      if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); dismissChat(); }
     });
   });
   url.searchParams.set('panel','1');
@@ -43,9 +74,21 @@ function openChat(url) {
   panel.append(frame);
   panel.classList.toggle('cart-aligned',action === '구매문의');
   panel.show();
+  selectTab(true);
 }
 
 const chatLink = document.querySelector('.chat-launcher');
+cartTab.onclick = showCart;
+chatTab.onclick = () => {
+  openChat(new URL(chatLink.href));
+  chatTab.focus({preventScroll:true});
+};
+document.querySelector('.commerce-tabs').onkeydown = event => {
+  if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  event.preventDefault();
+  const toChat = event.key === 'End' || (event.key !== 'Home' && event.target === cartTab);
+  (toChat ? chatTab : cartTab).click();
+};
 chatLink.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -136,7 +179,7 @@ fold.onclick = () => setFolded(!panel.classList.contains('folded'));
 window.matchMedia('(min-width:1024px)').addEventListener('change',event => {
   if (event.matches) setFolded(false);
 });
-document.getElementById('chat-close').addEventListener('click', closeChat);
+document.getElementById('chat-close').addEventListener('click', dismissChat);
 panel.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); closeChat(); }
 });
