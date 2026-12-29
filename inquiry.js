@@ -337,7 +337,7 @@ async function start() {
       if (expanded) showLinkedPayment(expanded.closest('li'));
     }
     if (added && atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
-    chatStatus(messages.length ? '최근 메시지를 표시합니다.' : '첫 문의를 작성해 주세요.');
+    chatStatus(messages.length ? '' : '첫 문의를 작성해 주세요.');
   }
   const update = () => refresh().catch(() => {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
