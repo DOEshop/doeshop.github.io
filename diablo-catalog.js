@@ -14,6 +14,16 @@ function purchasedAmount(name, bundles) {
   return wonFormat.format(BigInt(match[1].replaceAll(',', '')) * BigInt(bundles)) + match[2];
 }
 
+const categoryAliases = [
+  ['디바인', '신성한 오브 딥 divine div'],
+  ['엑잘티드', '엑잘 엑잘오브 exalted ex'],
+  ['금화', '골드 gold'], ['골드', '금화 gold'],
+  ['룬워드', '룬 세트 runeword'], ['소굴열쇠', '소굴키 열쇠 key'],
+  ['잊힌영혼', '잊영'], ['선지자십자가', '메피 비축고'],
+  ['메피스토', '메피'], ['바알런', '바알 버스']
+];
+const normalizeSearch = text => text.normalize('NFKC').toLowerCase().replace(/[\s,()]/g,'');
+
 export function createCatalog(list, gameName = '디아블로4') {
   const categoryLinks = document.querySelector('.category-links');
   const quantities = new Map();
@@ -175,6 +185,9 @@ export function createCatalog(list, gameName = '디아블로4') {
   function itemRow(item) {
     const row = document.createElement('div');
     row.className = 'catalog-row';
+    const category = normalizeSearch(item.category || '');
+    const aliases = categoryAliases.filter(([key]) => category.includes(key)).map(([,words]) => words);
+    row.dataset.search = normalizeSearch([category,item.name,...aliases].join('|'));
     const name = document.createElement('span');
     name.className = 'item-name';
     name.textContent = item.name;
@@ -189,10 +202,47 @@ export function createCatalog(list, gameName = '디아블로4') {
   }
 
   let activeCategory = null;
-  function applyFilter() {
-    for (const section of list.children) {
-      section.hidden = activeCategory !== null && section.dataset.category !== activeCategory;
+  const search = document.getElementById('catalog-search');
+  const searchToggle = document.getElementById('search-toggle');
+  const empty = document.getElementById('search-empty');
+  function updateSearch() {
+    applyFilter();
+    list.parentElement.scrollTop = 0;
+  }
+  function toggleSearch(open) {
+    searchToggle.setAttribute('aria-expanded',String(open));
+    if (open) search.focus();
+    else {
+      search.value = '';
+      updateSearch();
+      searchToggle.focus();
     }
+  }
+  searchToggle.onclick = () => toggleSearch(searchToggle.getAttribute('aria-expanded') !== 'true');
+  window.matchMedia('(max-width:767px)').addEventListener('change', event => {
+    if (event.matches && search.value) searchToggle.setAttribute('aria-expanded','true');
+  });
+  search.oninput = updateSearch;
+  search.onkeydown = event => {
+    if (event.key === 'Escape' && !event.isComposing && searchToggle.offsetWidth) {
+      event.preventDefault();
+      toggleSearch(false);
+    }
+  };
+  function applyFilter() {
+    const tokens = search.value.trim().split(/\s+/).map(normalizeSearch).filter(Boolean);
+    let matches = 0;
+    for (const section of list.children) {
+      const included = activeCategory === null || section.dataset.category === activeCategory;
+      let shown = 0;
+      for (const row of section.querySelectorAll('.catalog-row')) {
+        row.hidden = !included || !tokens.every(token => row.dataset.search.includes(token));
+        if (!row.hidden) shown++;
+      }
+      section.hidden = !shown;
+      matches += shown;
+    }
+    empty.hidden = !prices.length || !tokens.length || matches > 0;
     for (const button of categoryLinks.children) {
       button.setAttribute('aria-pressed', (button.dataset.category ?? null) === activeCategory);
     }
