@@ -17,6 +17,11 @@
   #purchase-panel.folded iframe { display:none; }
   body:has(#purchase-panel[open]:not(.folded)) .order-dock { display:none; }
 }
+@media (max-width:767px) {
+  #purchase-panel[open]:not(.folded) { flex-basis:78%; }
+  #purchase-panel .purchase-bar { padding-block:2px; }
+  body:has(#purchase-panel[open]:not(.folded)) .catalog-tools { display:none; }
+}
 .embedded-chat,.embedded-chat body { height:100%; }
 .embedded-chat body > header,.embedded-chat .back,.embedded-chat #heading,.embedded-chat #chat h2 { display:none; }
 .embedded-chat .thread { margin:0; padding:14px; height:100%; display:flex; flex-direction:column; }
