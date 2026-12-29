@@ -78,6 +78,16 @@ function openChat(url) {
 }
 
 const chatLink = document.querySelector('.chat-launcher');
+const contactActions = chatLink.parentElement;
+const mobileActions = contactActions.parentElement;
+const rail = document.querySelector('.commerce-rail');
+function placeInquiryButton() {
+  if (desktop.matches) rail.after(contactActions);
+  else mobileActions.append(contactActions);
+}
+placeInquiryButton();
+desktop.addEventListener('change', placeInquiryButton);
+
 cartTab.onclick = showCart;
 chatTab.onclick = () => {
   openChat(new URL(chatLink.href));

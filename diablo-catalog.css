@@ -165,7 +165,15 @@ body > header { position:sticky; top:0; z-index:10; }
 .contact-actions a:hover { filter:brightness(1.05); }
 .contact-actions a:focus-visible { outline:2px solid white; outline-offset:2px; }
 @media (min-width:1024px) {
-  .catalog .contact-actions { display:none; }
+  .catalog { --inquiry-height:44px; --inquiry-gap:10px; --rail-bottom:14px; }
+  .catalog .commerce-rail { margin-bottom:calc(var(--rail-bottom) + var(--inquiry-height) + var(--inquiry-gap)); }
+  .commerce-rail .order-dock { flex:1; min-height:0; }
+  .catalog > .contact-actions {
+    grid-column:2; grid-row:2; justify-self:end; align-self:end;
+    margin-bottom:var(--rail-bottom);
+  }
+  .catalog > .contact-actions a { height:var(--inquiry-height); }
+  .order-actions .contact-actions { display:none; }
 }
 @media (max-width:1023px) {
   .dock-inner { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
