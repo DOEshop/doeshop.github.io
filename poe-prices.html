@@ -13,15 +13,15 @@
   <title>POE2 시세표 · DOEshop</title>
 
   <link rel="stylesheet" href="site.css?v=mobilemenu7">
-  <link rel="stylesheet" href="diablo-catalog.css?v=37">
+  <link rel="stylesheet" href="diablo-catalog.css?v=38">
   <link rel="stylesheet" href="purchase-panel.css?v=taller3">
-  <link rel="modulepreload" href="poe-price-list.js?v=19">
+  <link rel="modulepreload" href="poe-price-list.js?v=20">
   <link rel="modulepreload" href="inquiry-config.js">
   <link rel="modulepreload" href="poe-price-data.js?v=6">
   <link rel="modulepreload" href="diablo-catalog.js?v=11">
   <script async src="vendor/supabase-2.49.4/supabase.js"></script>
   <script defer src="purchase-panel.js?v=12"></script>
-  <script type="module" src="poe-price-list.js?v=19"></script>
+  <script type="module" src="poe-price-list.js?v=20"></script>
 </head>
 
 <body class="poe-page">
@@ -37,10 +37,10 @@
 <main class="catalog">
   <div class="catalog-hero"><div class="hero-inner">
     <h1>POE2 <span>시세표</span></h1>
+    <div class="price-state"><span id="price-status" role="status">가격 확인 중</span><button type="button" id="price-retry" hidden>다시 확인</button></div>
     <p>원하는 품목의 수량을 선택한 뒤 주문하기를 누르세요.</p>
   </div></div>
   <div class="catalog-inner">
-    <p id="price-status" role="status">가격을 불러오는 중입니다.</p>
     <div id="price-list" data-game="poe"></div>
   </div>
   <aside class="order-dock" aria-label="주문 장바구니"><div class="dock-inner">

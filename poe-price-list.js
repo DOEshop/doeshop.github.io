@@ -6,7 +6,15 @@ import {createCatalog} from './diablo-catalog.js?v=11';
 const groups = document.getElementById('price-list');
 const isPoe = groups.dataset.game === 'poe';
 const source = isPoe ? 'poe_prices' : 'diablo_prices';
-const failure = () => { status.textContent = '가격을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; };
+const retry = document.getElementById('price-retry');
+function setStatus(text, failed = false) {
+  if (status.textContent !== text) status.textContent = text;
+  retry.hidden = !failed;
+}
+retry.onclick = () => {
+  setStatus('가격 확인 중');
+  refresh();
+};
 const catalog = createCatalog(groups, isPoe ? 'POE2' : '디아블로4');
 const cacheKey = 'doeshop-public-prices-v1:' + source;
 const maxPreviewAge = 5 * 60 * 1000;
@@ -30,7 +38,6 @@ function showRecentPrices() {
     groups.inert = true;
     orderButton.disabled = true;
     preview = true;
-    status.textContent = '최근 시세입니다. 최신 가격을 확인하고 있습니다.';
   } catch { /* Storage can be unavailable in private browsing. */ }
 }
 
@@ -54,10 +61,9 @@ async function refresh(pending) {
     try {
       sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:prices}));
     } catch { /* Prices remain usable when storage is full or unavailable. */ }
-    status.textContent = prices.length ? '' : '아직 등록된 가격이 없습니다.';
+    setStatus(prices.length ? '✓ 최신 시세' : '등록 품목 없음');
   } catch {
-    if (preview) status.textContent = '최근 시세입니다. 최신 가격을 확인한 후 주문할 수 있습니다.';
-    else failure();
+    setStatus(preview ? '최근 시세 표시 중. 최신 가격 확인 실패' : '가격 조회 실패', true);
   } finally {
     fetching = false;
     if (refreshAgain) {

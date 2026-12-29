@@ -39,7 +39,7 @@ body > header { position:sticky; top:0; z-index:10; }
 .order-popover ul { list-style:none; margin:0; padding:0; }
 .order-popover li { padding:8px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
 #order-warning:not(:empty) { text-align:center; margin:4px 10px; font-size:.85rem; }
-#order-warning:empty,#price-status:empty { display:none; }
+#order-warning:empty { display:none; }
 @media(max-width:600px) {
   .hero-inner,.catalog-inner,.dock-inner { width:calc(100% - 24px); }
   .hero-inner { padding-block:24px; }
@@ -187,3 +187,11 @@ body > header { position:sticky; top:0; z-index:10; }
   .catalog .contact-actions .chat-launcher { background:#f3ddb4; color:#282013; border-color:#d3ad70; }
   .catalog { padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
 }
+
+.price-state {
+  grid-column:2; grid-row:1; align-self:center; position:relative;
+  display:grid; place-items:center end; inline-size:5rem; min-block-size:28px;
+  color:#c6c6c8; font-size:.75rem; white-space:nowrap;
+}
+#price-retry { font:inherit; color:#ffd36b; background:#151515; border:1px solid #65563b; border-radius:5px; padding:4px 8px; cursor:pointer; }
+.price-state:has(#price-retry:not([hidden])) #price-status { position:absolute; clip-path:inset(50%); }
