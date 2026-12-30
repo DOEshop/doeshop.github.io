@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="preconnect" href="https://jgvsqmxigkkeuhtuajpq.supabase.co" crossorigin>
+<link rel="modulepreload" href="./inquiry-config.js">
+<link rel="modulepreload" href="./poe-price-data.js?v=6">
+<script>
+  if (['#diablo-prices','#poe-prices'].includes(location.hash)) {
+    import('./catalog-prefetch.js?v=1').then(({prefetchCatalog}) => prefetchCatalog(location.hash));
+  }
+</script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -11,7 +19,7 @@
 <meta name="theme-color" content="#161613">
 <title>DOEshop · 디아블로4와 POE2 커뮤니티</title>
 <link rel="stylesheet" href="site.css?v=mobilemenu7">
-<link rel="stylesheet" href="board.css"><script type="module" src="board.js?v=5"></script>
+<link rel="stylesheet" href="board.css">
 <style>
 #home-view:has(#board:target) .games { display:none; }
 #board:target { margin-block:18px; }
@@ -20,7 +28,7 @@ body.viewing-prices > header { flex:none; }
 #price-view:not([hidden]) { flex:1; min-height:0; display:flex; background:#111; }
 #price-view iframe { width:100%; border:0; }
 </style>
-<script type="module" src="price-view.js?v=55"></script><script type="module" src="/visit-count.js?v=2"></script></head>
+<script type="module" src="price-view.js?v=56"></script><script type="module" src="/visit-count.js?v=2"></script></head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></a>

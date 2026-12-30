@@ -89,7 +89,7 @@ function subscribe() {
 }
 
 showRecentPrices();
-refresh(fromHome && !fromHome.time ? fromHome.pending : null);
+refresh(fromHome && (!fromHome.time || Date.now()-fromHome.time < 1000) ? fromHome.pending : null);
 // Polling and returning to the tab also pick up changes if Realtime is unavailable.
 if (window.supabase) subscribe();
 else window.addEventListener('load',subscribe,{once:true});

@@ -1,7 +1,11 @@
 import {boardPosts} from './board-data.js';
 
-let fullList = location.hash === '#board';
-document.querySelector('.more').hidden = fullList;
+function boardMode() {
+  if (location.hash === '#board') return 'board';
+  if (location.hash === '#diablo-prices' || location.hash === '#poe-prices') return null;
+  return 'home';
+}
+let mode;
 const rows = document.getElementById('rows');
 const message = document.getElementById('message');
 const filters = [...document.querySelectorAll('.filters button')];
@@ -15,8 +19,9 @@ function cell(row,value,cls) {
 }
 async function refresh() {
   const current = ++version;
+  if (!mode) return;
   try {
-    const posts = await boardPosts(filter,fullList ? Infinity : 12);
+    const posts = await boardPosts(filter,mode === 'board' ? Infinity : 12);
     if (current !== version) return;
     rows.replaceChildren();
     for (const post of posts) {
@@ -48,12 +53,13 @@ for (const button of filters) button.onclick = () => {
   if (filter === '자유' && location.hash !== '#board') location.hash = 'board';
   else refresh();
 };
-window.addEventListener('hashchange', () => {
-  const boardOnly = location.hash === '#board';
-  if (fullList === boardOnly) return;
-  fullList = boardOnly;
-  document.querySelector('.more').hidden = fullList;
+function syncBoard() {
+  const next = boardMode();
+  if (mode === next) return;
+  mode = next;
+  document.querySelector('.more').hidden = mode === 'board';
   refresh();
-});
-refresh();
+}
+window.addEventListener('hashchange',syncBoard);
+syncBoard();
 window.addEventListener('pageshow',event => { if (event.persisted) refresh(); });
