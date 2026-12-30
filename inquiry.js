@@ -111,7 +111,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=5');
+    const {setupAdminConsole} = await import('./admin-console.js?v=6');
     consoleView = setupAdminConsole(db);
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;
