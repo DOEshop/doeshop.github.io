@@ -86,7 +86,14 @@ export function setupOrderHistory(db) {
     const priced = visible.filter(item => item.amount !== null);
     byId('history-count').textContent = won.format(visible.length)+'건';
     byId('history-amount').textContent = won.format(priced.reduce((sum,item)=>sum+item.amount,0))+'원';
-    const sentAmount = priced.reduce((sum,item) => item.sent && !item.duplicate ? sum + item.amount : sum, 0);
+    let sentAmount = 0;
+    let excludedAmount = 0;
+    for (const item of priced) {
+      if (!item.sent) continue;
+      if (item.duplicate) excludedAmount += item.amount;
+      else sentAmount += item.amount;
+    }
+    byId('history-excluded-amount').textContent = won.format(excludedAmount)+'원';
     byId('history-sent-amount').textContent = won.format(sentAmount)+'원';
     byId('history-quote').textContent = won.format(visible.filter(item=>item.amount === null).length)+'건';
     byId('history-pending').textContent = won.format(visible.filter(item=>!item.sent).length)+'건';
