@@ -3,7 +3,16 @@ export function setupInquirySound(userId) {
   const status = document.getElementById('soundStatus');
   let context;
   const preference = 'doeshop.staff.sound.' + userId;
+  const slider = document.getElementById('soundVolume');
+  const volumeValue = document.getElementById('soundVolumeValue');
+  const volumePreference = preference + '.volume';
   let enabled = false;
+
+  function showVolume(value) {
+    slider.value = value !== null && value.trim() !== '' && Number.isFinite(Number(value)) ? value : '50';
+    volumeValue.textContent = slider.value + '%';
+    slider.setAttribute('aria-valuetext',volumeValue.textContent);
+  }
 
   function resumeAudio() {
     if (enabled && context && context.state !== 'running') {
@@ -20,13 +29,15 @@ export function setupInquirySound(userId) {
   }
 
   function beep() {
+    const level = slider.valueAsNumber / 50;
+    if (!level) return;
     const at = context.currentTime;
     const tone = context.createOscillator();
     const volume = context.createGain();
     tone.frequency.value = 780;
-    volume.gain.setValueAtTime(0.001, at);
-    volume.gain.exponentialRampToValueAtTime(0.17, at + 0.015);
-    volume.gain.exponentialRampToValueAtTime(0.001, at + 0.32);
+    volume.gain.setValueAtTime(0.001 * level, at);
+    volume.gain.exponentialRampToValueAtTime(0.17 * level, at + 0.015);
+    volume.gain.exponentialRampToValueAtTime(0.001 * level, at + 0.32);
     tone.connect(volume).connect(context.destination);
     tone.onended = () => { tone.disconnect(); volume.disconnect(); };
     tone.start(at);
@@ -71,15 +82,27 @@ export function setupInquirySound(userId) {
     try { localStorage.setItem(preference, next ? 'on' : 'off'); } catch {}
     setEnabled(next, next);
   };
+  slider.oninput = () => showVolume(slider.value);
+  slider.onchange = () => {
+    showVolume(slider.value);
+    try { localStorage.setItem(volumePreference,slider.value); } catch {}
+    if (enabled && slider.valueAsNumber > 0) {
+      if (context.state === 'running') beep();
+      else context.resume().then(() => { if (enabled) beep(); }).catch(() => {});
+    }
+  };
+  slider.disabled = false;
   toggle.disabled = false;
   document.addEventListener('click', resumeAudio);
   document.addEventListener('keydown', resumeAudio);
   window.addEventListener('storage', event => {
+    if (event.key === volumePreference) showVolume(event.newValue);
     if (event.key === preference && enabled !== (event.newValue === 'on')) {
       setEnabled(event.newValue === 'on');
     }
   });
   try {
+    showVolume(localStorage.getItem(volumePreference));
     if (localStorage.getItem(preference) === 'on') setEnabled(true);
   } catch {}
   return notify;

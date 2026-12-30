@@ -71,6 +71,10 @@ dialog::backdrop { background:#1d211b77; }
   .mast .shell { gap:10px; }
 }
 .inbox-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.sound-volume { display:inline-flex; align-items:center; gap:8px; max-width:100%; font-size:.9rem; }
+.sound-volume label { margin:0; white-space:nowrap; }
+.sound-volume input[type=range] { width:clamp(80px,16vw,135px); min-height:32px; margin:0; padding:0; accent-color:#825c20; cursor:pointer; }
+#soundVolumeValue { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums; }
 .inbox-tools #pending { margin-right:auto; }
 .inbox-columns { display:grid; grid-template-columns:minmax(245px,.85fr) minmax(0,1.5fr); align-items:start; gap:14px; }
 .inbox-columns .surface { min-width:0; padding:16px; }
