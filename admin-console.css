@@ -171,3 +171,9 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .stats-scroll :is(th,td) { white-space:nowrap; padding:8px 10px; text-align:right; border-bottom:1px solid #eee; }
 .stats-scroll thead { background:#f0efe9; }
 .stats-scroll th:first-child { text-align:left; }
+
+.room-heading { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.room-heading h2 { margin:0; }
+#room-identity { min-width:0; max-width:100%; }
+#room-identity:empty { display:none; }
+#room-identity button { max-width:100%; overflow-wrap:anywhere; }

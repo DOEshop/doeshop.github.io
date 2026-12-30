@@ -1,5 +1,5 @@
 import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=6';
-import {parseOrder,renderOrder} from './order-review.js?v=5';
+import {parseOrder,renderOrder,gameIdentity,identityControls} from './order-review.js?v=6';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
@@ -162,6 +162,22 @@ async function start() {
   const recentButton = el('recent-order');
   let latestOrderId;
   let latestPayment;
+  function showRoomIdentity() {
+    const target = el('room-identity');
+    let latestId = 0;
+    let identity;
+    for (const [id,{order}] of roomOrders) {
+      if (Number(id) <= latestId) continue;
+      const candidate = gameIdentity(order.info);
+      if (candidate) {
+        latestId = Number(id);
+        identity = candidate;
+      }
+    }
+    if (target.dataset.order === String(latestId)) return;
+    target.dataset.order = String(latestId);
+    target.replaceChildren(...(identity ? identityControls(identity) : []));
+  }
   function isCustomerOrder(row, customer) {
     return !row.payment_for && row.sender === customer &&
       /^(POE2|디아블로4?) 주문\r?\n/.test(row.body) && parseOrder(row.body);
@@ -275,6 +291,7 @@ async function start() {
         roomOrders.set(id,{order,label});
         if (!sentOrders.has(id)) pending.push([id,label]);
       }
+      showRoomIdentity();
       el('inspect-items').disabled = !roomOrders.size;
       showPaymentOrders(pending);
     }
@@ -377,6 +394,7 @@ async function start() {
       orderTotals.set(id,order.total);
       if (admin) {
         roomOrders.set(id,{order,label:order.title + ' #' + id + ' · ' + order.total});
+        showRoomIdentity();
         el('inspect-items').disabled = false;
       } else if (!latestOrderId || Number(id) > Number(latestOrderId)) {
         history.querySelector('.recent-payment')?.remove();
@@ -498,6 +516,7 @@ async function start() {
       chosenOrder = '';
       feedback.textContent = '';
       roomOrders.clear();
+      showRoomIdentity();
       if (inspector.open) inspector.close();
       el('inspect-items').disabled = true;
       showPaymentOrders([]);

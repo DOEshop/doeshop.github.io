@@ -86,6 +86,35 @@ function staffTable(products) {
   return table;
 }
 
+export function gameIdentity(info) {
+  const match = /^(배틀태그|캐릭터명 또는 계정명|계정명|캐릭터명):[ \t]*([^\r\n]+)/.exec(info);
+  if (!match || !match[2].trim()) return null;
+  return {label:match[1],value:match[2].trim(),length:match[0].length};
+}
+
+export function identityControls({label,value}) {
+  const copy = textElement('button',value,'copy-game-id');
+  copy.type = 'button';
+  copy.title = label + ' 복사';
+  copy.setAttribute('aria-label',value + ' 복사');
+  const feedback = textElement('span','','identity-feedback');
+  feedback.setAttribute('role','status');
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      feedback.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(copy);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback.textContent = '선택한 값을 직접 복사해 주세요.';
+    }
+  };
+  return [copy,feedback];
+}
+
 export function renderOrder(container, {products,total,info}, staff = false) {
   const labels = document.createElement('div');
   labels.className = 'review-line review-labels';
@@ -101,30 +130,8 @@ export function renderOrder(container, {products,total,info}, staff = false) {
   if (info) {
     const details = textElement('p',info);
     details.style.whiteSpace = 'pre-wrap';
-    const identity = staff && /^(배틀태그|캐릭터명 또는 계정명|계정명|캐릭터명):[ \t]*([^\r\n]+)/.exec(info);
-    if (identity && identity[2].trim()) {
-      const [, label, value] = identity;
-      const copy = textElement('button',value,'copy-game-id');
-      copy.type = 'button';
-      copy.title = label + ' 복사';
-      copy.setAttribute('aria-label',value + ' 복사');
-      const feedback = textElement('span','','identity-feedback');
-      feedback.setAttribute('role','status');
-      copy.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          feedback.textContent = '복사됨';
-        } catch {
-          const range = document.createRange();
-          range.selectNodeContents(copy);
-          const selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-          feedback.textContent = '선택한 값을 직접 복사해 주세요.';
-        }
-      };
-      details.replaceChildren(label + ': ',copy,feedback,info.slice(identity[0].length));
-    }
+    const identity = staff && gameIdentity(info);
+    if (identity) details.replaceChildren(identity.label + ': ',...identityControls(identity),info.slice(identity.length));
     container.append(details);
   }
 }
