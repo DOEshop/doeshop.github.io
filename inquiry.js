@@ -133,6 +133,13 @@ async function start() {
   const selectedRoom = () => admin ? inbox.selected : game + '/' + user;
   const chatStatus = admin ? text => { el('chat-status').textContent = text; } : status;
   let version = 0;
+  const fields = 'id,game,customer,sender,body,created_at,payment_for';
+  let readyRoom = '';
+  let newest = 0;
+  let recoveryAnchor;
+  let buffered = new Map();
+  let sentOrders = new Set();
+  let notifyStaff = () => {};
   let messageLimit = 100;
   const orderTotals = new Map();
   let optionsKey;
@@ -187,6 +194,7 @@ async function start() {
   };
   async function refresh() {
     const current = ++version;
+    readyRoom = '';
     const key = selectedRoom();
     el('chat').hidden = !key;
     if (!key) { chatStatus('목록에서 답장할 상담을 선택하세요.'); return; }
@@ -253,7 +261,7 @@ async function start() {
         before = older.data.at(-1).id;
       }
     }
-    const sentOrders = new Set(orderHistory.map(row => row.payment_for).filter(Boolean).map(String));
+    sentOrders = new Set(orderHistory.map(row => row.payment_for).filter(Boolean).map(String));
     if (admin) {
       roomOrders.clear();
       const pending = [];
@@ -263,6 +271,7 @@ async function start() {
         if (!order) continue;
         const id = String(row.id);
         const label = order.title + ' #' + id + ' · ' + order.total;
+        orderTotals.set(id,order.total);
         roomOrders.set(id,{order,label});
         if (!sentOrders.has(id)) pending.push([id,label]);
       }
@@ -292,43 +301,9 @@ async function start() {
       let li = nodes.get(id);
       if (!li) {
         added = true;
-        li = document.createElement('li');
-        li.dataset.id = id;
-        const account = paymentDetails(row,customer);
-        const fromCustomer = !row.payment_for && row.sender === customer;
-        li.className = fromCustomer ? 'customer-message' : 'staff-message';
-        const by = fromCustomer ? '고객' : '관리자';
-        const meta = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR');
-        const orderData = fromCustomer && /^(디아블로4|디아블로|POE2) 주문\r?\n/.test(row.body) && parseOrder(row.body);
-        if (orderData) {
-          li.classList.add('sent-order');
-          const stamp = document.createElement('small');
-          stamp.textContent = meta;
-          const heading = document.createElement('strong');
-          heading.textContent = orderData.title + ' #' + id;
-          const content = document.createElement('div');
-          renderOrder(content,orderData,admin);
-          li.append(stamp,heading,admin ? content : orderReceipt(orderData,content));
-          if (admin) {
-            const state = document.createElement('small');
-            state.className = 'order-payment-state';
-            li.append(state);
-          }
-        } else if (account || row.payment_for) {
-          const stamp = document.createElement('small');
-          stamp.textContent = meta;
-          li.classList.add('payment-notice');
-          li.append(stamp,account ? paymentBox(account,row.payment_for) : '입금 안내를 불러올 수 없습니다.');
-        } else li.textContent = meta + '\n' + row.body;
+        li = messageNode(row,customer);
       }
-      if (row.payment_for) {
-        const value = li.querySelector('.payment-total');
-        if (value) value.textContent = orderTotals.get(String(row.payment_for)) || '금액 확인 필요';
-      }
-      if (admin) {
-        const state = li.querySelector('.order-payment-state');
-        if (state) state.textContent = sentOrders.has(id) ? '계좌 전송 완료' : '계좌 미전송';
-      }
+      decorate(li,row);
       if (li !== next) history.insertBefore(li,next);
       next = li.nextElementSibling;
     }
@@ -337,13 +312,120 @@ async function start() {
       if (expanded) showLinkedPayment(expanded.closest('li'));
     }
     if (added && atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
+    newest = messages.at(-1)?.id ?? 0;
+    if (!connected) recoveryAnchor = newest;
+    readyRoom = key;
     chatStatus(messages.length ? '' : '첫 문의를 작성해 주세요.');
+    for (const row of buffered.values()) appendMessage(row);
+    buffered.clear();
+  }
+  function messageNode(row,customer) {
+    const id = String(row.id);
+    const li = document.createElement('li');
+    li.dataset.id = id;
+    const account = paymentDetails(row,customer);
+    const fromCustomer = !row.payment_for && row.sender === customer;
+    li.className = fromCustomer ? 'customer-message' : 'staff-message';
+    const by = fromCustomer ? '고객' : '관리자';
+    const meta = by + ' · ' + new Date(row.created_at).toLocaleString('ko-KR');
+    const orderData = fromCustomer && /^(디아블로4|디아블로|POE2) 주문\r?\n/.test(row.body) && parseOrder(row.body);
+    if (orderData) {
+      li.classList.add('sent-order');
+      const stamp = document.createElement('small');
+      stamp.textContent = meta;
+      const heading = document.createElement('strong');
+      heading.textContent = orderData.title + ' #' + id;
+      const content = document.createElement('div');
+      renderOrder(content,orderData,admin);
+      li.append(stamp,heading,admin ? content : orderReceipt(orderData,content));
+      if (admin) {
+        const state = document.createElement('small');
+        state.className = 'order-payment-state';
+        li.append(state);
+      }
+    } else if (account || row.payment_for) {
+      const stamp = document.createElement('small');
+      stamp.textContent = meta;
+      li.classList.add('payment-notice');
+      li.append(stamp,account ? paymentBox(account,row.payment_for) : '입금 안내를 불러올 수 없습니다.');
+    } else li.textContent = meta + '\n' + row.body;
+
+    return li;
+  }
+  function decorate(li,row) {
+    const id = String(row.id);
+    if (row.payment_for) {
+      const value = li.querySelector('.payment-total');
+      if (value) value.textContent = orderTotals.get(String(row.payment_for)) || '금액 확인 필요';
+    }
+    if (admin) {
+      const state = li.querySelector('.order-payment-state');
+      if (state) state.textContent = sentOrders.has(id) ? '계좌 전송 완료' : '계좌 미전송';
+    }
+  }
+
+  function appendMessage(row) {
+    const key = row.game + '/' + row.customer;
+    if (key !== selectedRoom()) return;
+    if (key !== readyRoom) { buffered.set(row.id,row); return; }
+    const history = el('messages');
+    if (history.querySelector('[data-id="' + row.id + '"]')) return;
+    newest = Math.max(newest,Number(row.id));
+    const id = String(row.id);
+    const order = isCustomerOrder(row,row.customer);
+    if (order) {
+      orderTotals.set(id,order.total);
+      if (admin) {
+        roomOrders.set(id,{order,label:order.title + ' #' + id + ' · ' + order.total});
+        el('inspect-items').disabled = false;
+      } else if (!latestOrderId || Number(id) > Number(latestOrderId)) {
+        history.querySelector('.recent-payment')?.remove();
+        latestOrderId = id;
+        latestPayment = null;
+        recentButton.hidden = false;
+      }
+    }
+    if (row.payment_for) {
+      const ref = String(row.payment_for);
+      sentOrders.add(ref);
+      if (ref === latestOrderId) latestPayment = row;
+      const prior = history.querySelector('[data-id="' + ref + '"] .order-payment-state');
+      if (prior) prior.textContent = '계좌 전송 완료';
+    }
+    if (admin && (order || row.payment_for)) {
+      const pending = [...roomOrders].filter(([key]) => !sentOrders.has(key))
+        .sort(([a],[b]) => Number(b)-Number(a)).map(([key,entry]) => [key,entry.label]);
+      showPaymentOrders(pending);
+    }
+    const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
+    const li = messageNode(row,row.customer);
+    decorate(li,row);
+    let after = history.lastElementChild;
+    while (after && Number(after.dataset.id) > Number(row.id)) after = after.previousElementSibling;
+    if (after) after.after(li); else history.prepend(li);
+    if (atBottom) history.scrollTop = history.scrollHeight;
+    if (row.payment_for && !orderTotals.has(String(row.payment_for))) {
+      db.from('inquiry_messages').select('body').eq('id',row.payment_for).eq('game',row.game)
+        .eq('customer',row.customer).maybeSingle().then(({data}) => {
+          const total = data && parseOrder(data.body)?.total;
+          if (total && key === selectedRoom()) {
+            orderTotals.set(String(row.payment_for),total);
+            decorate(li,row);
+          }
+        }).catch(() => {});
+    }
+    if (row.payment_for && String(row.payment_for) === latestOrderId) {
+      const card = history.querySelector('.sent-order[data-id="' + latestOrderId + '"]');
+      if (card?.querySelector('.recent-payment')) showLinkedPayment(card);
+    }
+    chatStatus('');
   }
   const update = () => refresh().catch(() => {
+    retryRecovery();
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=4');
+    const {setupInbox} = await import('./staff-inbox.js?v=5');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
@@ -375,10 +457,10 @@ async function start() {
         if (error || !data?.guidance?.trim()) throw new Error('Guidance unavailable');
         if (room !== selectedRoom()) return;
         const [game,customer] = room.split('/');
-        const sent = await db.from('inquiry_messages').insert({game,customer,body:data.guidance});
+        const sent = await db.from('inquiry_messages').insert({game,customer,body:data.guidance}).select(fields).single();
         if (sent.error) throw sent.error;
         if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송했습니다.';
-        await sync();
+        receive(sent.data);
       } catch {
         if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송하지 못했습니다. 다시 시도해 주세요.';
       } finally { guide.disabled = false; }
@@ -408,7 +490,7 @@ async function start() {
         if (room === selectedRoom()) feedback.textContent = '전송하지 못했습니다. 다시 시도해 주세요.';
       } finally {
         sending.delete(id);
-        await sync();
+        await recover();
       }
     };
     inbox = setupInbox(db, consoleView, () => {
@@ -419,11 +501,14 @@ async function start() {
       if (inspector.open) inspector.close();
       el('inspect-items').disabled = true;
       showPaymentOrders([]);
+      buffered.clear();
+      recoveryAnchor = undefined;
+      newest = 0;
       messageLimit = 100;
       el('messages').replaceChildren();
       el('older').hidden = true;
       update();
-    });
+    },() => notifyStaff());
     el('older').onclick = () => { messageLimit += 100; update(); };
   }
   async function sync() {
@@ -450,28 +535,104 @@ async function start() {
     sendingReply = true;
     if (button) button.disabled = true;
     try {
-      const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body});
+      const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body}).select(fields).single();
       if (sent.error) throw sent.error;
       if (selectedRoom() === key && form.elements.body.value.trim() === body) form.elements.body.value = '';
       if (admin) inbox.clearSentDraft(key,body);
-      await sync();
+      receive(sent.data);
     } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
     finally {
       sendingReply = false;
       if (button) button.disabled = false;
     }
   };
+  let retryTimer;
+  let recovering = false;
+  let queued = false;
+  let connected = false;
+  function receive(row) {
+    if (!admin && (row.customer !== user || row.game !== game)) return;
+    if (admin && inbox.receive(row) && row.sender === row.customer) notifyStaff();
+    appendMessage(row);
+  }
+  function retryRecovery() {
+    if (retryTimer) return;
+    retryTimer = setTimeout(() => { retryTimer = null; recover(); },10000);
+  }
+  async function recover() {
+    if (recovering) { queued = true; return; }
+    recovering = true;
+    if (readyRoom) recoveryAnchor ??= newest;
+    try {
+      if (admin && await inbox.refresh() === false) retryRecovery();
+      const key = selectedRoom();
+      if (!key || key !== readyRoom) { await update(); return; }
+      const [roomGame,customer] = key.split('/');
+      const baseline = recoveryAnchor ?? newest;
+      const query = () => db.from('inquiry_messages').select(fields).eq('game',roomGame).eq('customer',customer);
+      if (baseline) {
+        const check = await db.from('inquiry_messages').select('id').eq('game',roomGame)
+          .eq('customer',customer).eq('id',baseline).limit(1);
+        if (key !== selectedRoom()) return;
+        if (check.error) throw check.error;
+        if (!check.data.length) { await update(); recoveryAnchor = undefined; return; }
+      }
+      let cursor = baseline;
+      for (;;) {
+        const page = await query().gt('id',cursor).order('id').limit(100);
+        if (key !== selectedRoom()) return;
+        if (page.error) throw page.error;
+        for (const row of page.data) appendMessage(row);
+        if (page.data.length) cursor = page.data.at(-1).id;
+        if (page.data.length < 100) break;
+      }
+      recoveryAnchor = connected ? undefined : cursor;
+    } catch { retryRecovery(); }
+    finally {
+      recovering = false;
+      if (!connected) retryRecovery();
+      if (queued) { queued = false; void recover(); }
+    }
+  }
   if (admin && el('soundToggle')) {
-    const {setupInquirySound} = await import('./inquiry-sound.js?v=3');
-    setupInquirySound(db, user, () => { if (!document.hidden) sync(); });
+    const {setupInquirySound} = await import('./inquiry-sound.js?v=4');
+    notifyStaff = setupInquirySound(user);
   }
-  if (!admin) {
-    db.channel('customer-payment-notices').on('postgres_changes',
-      {event:'INSERT',schema:'public',table:'inquiry_messages',filter:'customer=eq.' + user},
-      event => { if (event.new.game === game && event.new.payment_for) update(); }
-    ).subscribe();
+  const changes = {event:'INSERT',schema:'public',table:'inquiry_messages'};
+  if (!admin) changes.filter = 'customer=eq.' + user;
+  let deleteTimer;
+  let liveChannel;
+  function subscribe() {
+    const channel = db.channel(admin ? 'staff-inquiry-live' : 'customer-inquiry-live');
+    liveChannel = channel;
+    channel.on('postgres_changes',changes,event => receive(event.new))
+      .on('postgres_changes',{event:'DELETE',schema:'public',table:'inquiry_messages'},event => {
+        const id = String(event.old.id);
+        if (!el('messages').querySelector('[data-id="' + id + '"]') && !inbox?.hasLatest(id)) return;
+        clearTimeout(deleteTimer);
+        deleteTimer = setTimeout(sync,120);
+      }).subscribe(state => {
+        if (channel !== liveChannel) return;
+        connected = state === 'SUBSCRIBED';
+        if (connected) { clearTimeout(retryTimer); retryTimer = null; recover(); }
+        else {
+          recoveryAnchor ??= newest;
+          retryRecovery();
+          if (state === 'CLOSED') {
+            liveChannel = null;
+            setTimeout(() => { if (!liveChannel) subscribe(); },3000);
+          }
+        }
+      });
   }
-  await sync();
-  setInterval(() => { if (!document.hidden) sync(); }, 5000);
+  subscribe();
+  window.addEventListener('offline',() => { recoveryAnchor ??= newest; });
+  window.addEventListener('online',recover);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) recoveryAnchor ??= newest;
+    else recover();
+  });
+  // Load even when a network blocks WebSockets. Reconcile again after joining.
+  await recover();
 }
 start().catch(() => status('상담 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));

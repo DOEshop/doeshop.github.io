@@ -1,10 +1,11 @@
 import {paymentDetails} from './order-receipt.js?v=5';
-export function setupInbox(db, consoleView, onSelect) {
+export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   const el = id => document.getElementById(id);
   const rooms = el('rooms');
   const input = el('compose').elements.body;
   const drafts = new Map();
   let records = [];
+  let initialized = false;
   let previews = new Map();
   let selected = '';
   let loading = false;
@@ -117,6 +118,28 @@ export function setupInbox(db, consoleView, onSelect) {
       else await refresh();
     }
   };
+  function publish() {
+    const pending = records.filter(row => row.unanswered).length;
+    consoleView.setCounts(records.length,pending);
+    el('pending').textContent = '미답변 ' + pending + '건';
+    render();
+  }
+  function receive(message) {
+    const key = keyOf(message);
+    const previous = records.find(row => keyOf(row) === key);
+    if (previous && previous.latest >= message.id) return false;
+    if (loading) { generation++; refreshQueued = true; }
+    if (previous) previews.delete(previous.latest);
+    previews.set(message.id,message);
+    const payment = message.payment_for || paymentDetails(message,message.customer);
+    records = records.filter(row => keyOf(row) !== key);
+    records.push({game:message.game,customer:message.customer,latest:message.id,
+      unanswered:message.sender === message.customer,time:message.created_at,
+      preview:payment ? '입금 계좌를 전송했습니다.' : message.body});
+    records.sort((a,b) => Number(b.unanswered)-Number(a.unanswered) || b.latest-a.latest);
+    publish();
+    return true;
+  }
   async function refresh() {
     if (loading) return;
     const started = generation;
@@ -142,17 +165,20 @@ export function setupInbox(db, consoleView, onSelect) {
       }
       if (started !== generation) return;
       previews = new Map(rows.filter(row => previews.has(row.latest)).map(row => [row.latest,previews.get(row.latest)]));
+      const known = new Map(records.map(row => [keyOf(row),row.latest]));
+      const missed = initialized && rows.some(row => row.unanswered && row.latest > (known.get(keyOf(row)) ?? 0));
+      initialized = true;
       records = rows.map(row => {
         const message = previews.get(row.latest);
         const payment = message && (message.payment_for || paymentDetails(message,row.customer));
         return {...row,preview:payment ? '입금 계좌를 전송했습니다.' : message?.body || '',time:message?.created_at};
       }).sort((a,b) => Number(b.unanswered) - Number(a.unanswered));
-      const pending = records.filter(row => row.unanswered).length;
-      consoleView.setCounts(records.length,pending);
-      el('pending').textContent = '미답변 ' + pending + '건';
-      render();
+      publish();
+      if (missed) onMissedMessage?.();
+      return true;
     } catch {
       el('room-count').textContent = '상담 목록을 갱신하지 못했습니다. 잠시 후 다시 시도합니다.';
+      return false;
     } finally {
       loading = false;
       if (refreshQueued) { refreshQueued = false; await refresh(); }
@@ -161,7 +187,8 @@ export function setupInbox(db, consoleView, onSelect) {
   el('room-search').oninput = () => render(true);
   el('room-game').onchange = el('room-state').onchange = () => render(true);
   return {
-    refresh,
+    refresh,receive,
+    hasLatest(id) { return records.some(row => String(row.latest) === id); },
     get selected() { return selected; },
     clearSentDraft(key,body) {
       if (drafts.get(key)?.trim() === body) drafts.delete(key);
