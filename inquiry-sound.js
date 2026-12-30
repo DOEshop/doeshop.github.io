@@ -25,7 +25,7 @@ export function setupInquirySound(userId) {
     if (!enabled) return;
     status.textContent = context.state === 'running'
       ? '알림음 켜짐'
-      : '알림음 켜짐 · 소리를 재생하려면 페이지를 한 번 클릭해 주세요.';
+      : '알림음 대기 중';
   }
 
   function beep() {
