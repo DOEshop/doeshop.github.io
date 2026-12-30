@@ -9,4 +9,8 @@
   html.inven-catalog.order-keyboard-open body:is(.viewing-prices,.diablo-page,.poe-page) {
     --inven-toolbar-space: 0px;
   }
+  html.order-keyboard-open dialog#order-info[open] {
+    position:fixed; inset:auto 0 0; margin:0 auto; translate:none;
+    max-height:100%; box-sizing:border-box; overflow-y:auto;
+  }
 }
