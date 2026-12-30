@@ -49,6 +49,8 @@ export function setupOrderHistory(db) {
     const priced = visible.filter(item => item.amount !== null);
     byId('history-count').textContent = won.format(visible.length)+'건';
     byId('history-amount').textContent = won.format(priced.reduce((sum,item)=>sum+item.amount,0))+'원';
+    const sentAmount = priced.reduce((sum,item) => item.sent ? sum + item.amount : sum, 0);
+    byId('history-sent-amount').textContent = won.format(sentAmount)+'원';
     byId('history-quote').textContent = won.format(visible.length-priced.length)+'건';
     byId('history-pending').textContent = won.format(visible.filter(item=>!item.sent).length)+'건';
     list.replaceChildren();
