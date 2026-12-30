@@ -617,7 +617,7 @@ async function start() {
     }
   }
   if (admin && el('soundToggle')) {
-    const {setupInquirySound} = await import('./inquiry-sound.js?v=8');
+    const {setupInquirySound} = await import('./inquiry-sound.js?v=9');
     notifyStaff = setupInquirySound(user);
   }
   const changes = {event:'INSERT',schema:'public',table:'inquiry_messages'};

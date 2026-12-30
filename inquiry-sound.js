@@ -1,24 +1,24 @@
 ﻿const sounds = [
   // Each pulse specifies its start time, duration, and starting/ending frequency.
   {id:'basic', name:'기본 알림음', wave:'sine', pulses:[[0,.32,780,780]]},
-  {id:'bell', name:'레이더 스캔', wave:'sine',
-    pulses:[[0,.16,460,1660,.86],[.23,.09,1470,1470,.76],[.40,.17,1470,1470,.42]]},
-  {id:'double', name:'무전기 호출', wave:'square',
-    pulses:[[0,.065,690,670,.54],[.095,.065,690,670,.54],[.26,.23,1060,960,.54]]},
-  {id:'tap', name:'카메라 셔터', wave:'triangle',
-    pulses:[[0,.045,1900,390,.95],[.045,.065,670,175,.92],[.20,.045,1250,280,.85],[.245,.055,420,160,.66]]},
-  {id:'drop', name:'공간 워프', wave:'sawtooth',
-    pulses:[[0,.24,300,1480,.65],[.235,.28,1480,340,.56]]},
-  {id:'wood', name:'핀볼 범퍼', wave:'triangle',
-    pulses:[[0,.19,1090,430,.92],[.15,.15,720,300,.86],[.30,.11,1170,560,.82],[.40,.18,630,250,.74]]},
-  {id:'glass', name:'금속 공명', wave:'sine',
-    pulses:[[0,.65,1060,1054,.79],[0,.30,1727,1719,.44],[0,.12,2430,2400,.24]]},
-  {id:'soft', name:'엔진 점화', wave:'sawtooth',
-    pulses:[[0,.10,290,415,.68],[.14,.11,330,490,.69],[.30,.40,410,1050,.72]]},
-  {id:'pulse', name:'디지털 전신', wave:'square',
-    pulses:[[0,.19,910,910,.50],[.25,.07,910,910,.60],[.36,.07,910,910,.60],[.52,.16,1320,1320,.50]]},
-  {id:'echo', name:'잠수함 소나', wave:'sine',
-    pulses:[[0,.48,730,700,1],[0,.12,1510,1370,.32],[.50,.31,730,700,.50]]}
+  {id:'bell', name:'철탑 타종', wave:'sine', hold:.12,
+    pulses:[0,1.15,2.3].flatMap(at => [[at,1.65,520,514,.78],[at,1.05,1133,1124,.42],[at,.47,1870,1840,.22]])},
+  {id:'double', name:'항구 안개나팔', wave:'sawtooth', hold:.76,
+    pulses:[[0,1.30,239,229,.9],[0,1.25,354,346,.38],[1.68,2.15,224,213,.9],[1.68,2.1,335,325,.38]]},
+  {id:'tap', name:'격납고 철문', wave:'triangle', hold:.19,
+    pulses:[0,.32,1.32,1.64,2.68].flatMap(at => [[at,.68,780,195,.94],[at,.46,1430,680,.45]])},
+  {id:'drop', name:'회전 사이렌', wave:'sawtooth', hold:.86,
+    pulses:[0,1.45,2.90].flatMap(at => [[at,.74,470,1210,.83],[at+.72,.70,1210,470,.79]])},
+  {id:'wood', name:'터빈 시동', wave:'triangle', hold:.72,
+    pulses:[[0,.40,310,470,1.08],[.52,.56,375,690,1.08],[1.19,.80,440,1030,1.08],[2.12,1.46,490,1400,1.08],[3.56,.54,1380,740,.75]]},
+  {id:'glass', name:'수정 공명', wave:'sine', hold:.34,
+    pulses:[0,1.72].flatMap(at => [[at,2.18,894,892,.70],[at,2.08,901,899,.52],[at,.92,2025,2019,.22]])},
+  {id:'soft', name:'심해 탐지음', wave:'sine', hold:.45,
+    pulses:[0,1.55,3.1].flatMap(at => [[at,.40,1490,1010,1.04],[at+.40,.75,510,475,.76],[at+.85,.50,1000,960,.32]])},
+  {id:'pulse', name:'관제탑 호출', wave:'square', hold:.69,
+    pulses:[0,1.74].flatMap(at => [[at,.17,730,730,.82],[at+.26,.17,730,730,.82],[at+.54,.26,1110,1110,.78],[at+.94,.65,820,765,.83]])},
+  {id:'echo', name:'궤도 진입 경보', wave:'square', hold:.62,
+    pulses:[[0,1.15,1340,370,.80],[1.33,.96,960,340,.81],[2.65,1.25,520,1090,.85]]}
 ];
 
 export function setupInquirySound(userId) {
@@ -73,7 +73,11 @@ export function setupInquirySound(userId) {
       tone.frequency.setValueAtTime(start,at);
       tone.frequency.exponentialRampToValueAtTime(end,at+duration);
       volume.gain.setValueAtTime(.001*level,at);
-      volume.gain.exponentialRampToValueAtTime(.17*level*weight,at+.012);
+      const peak = (selected.hold ? .32 : .17)*level*weight;
+      volume.gain.exponentialRampToValueAtTime(peak,at+.012);
+      if (selected.hold) {
+        volume.gain.exponentialRampToValueAtTime(peak*.85,at+duration*selected.hold);
+      }
       volume.gain.exponentialRampToValueAtTime(.001*level,at+duration);
       tone.connect(volume).connect(context.destination);
       playing.add(tone);
