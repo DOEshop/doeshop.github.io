@@ -1,5 +1,5 @@
 import {projectUrl, publishableKey} from './inquiry-config.js';
-import {loadPublicPrices} from './poe-price-data.js?v=6';
+import {loadPublicSnapshot} from './poe-price-data.js?v=8';
 
 const status = document.getElementById('price-status');
 import {createCatalog} from './diablo-catalog.js?v=15';
@@ -41,6 +41,7 @@ function showRecentPrices() {
   } catch { /* Storage can be unavailable in private browsing. */ }
 }
 
+let revision = null;
 let fetching = false;
 let refreshAgain = false;
 
@@ -51,17 +52,26 @@ async function refresh(pending) {
   }
   fetching = true;
   try {
-    const prices = (pending && await pending) ?? await loadPublicPrices(projectUrl,publishableKey,source);
+    let snapshot = pending && await pending;
+    if (!snapshot) snapshot = await loadPublicSnapshot(projectUrl,publishableKey,source,revision);
+    if (snapshot.rows !== null) {
+      catalog.render(snapshot.rows);
+      revision = snapshot.revision;
+      try {
+        sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:snapshot.rows}));
+      } catch { /* Prices remain usable when storage is full or unavailable. */ }
+      if (fromHome) {
+        Object.assign(fromHome,{time:Date.now(),rows:snapshot.rows,revision,pending:Promise.resolve(snapshot)});
+      }
+      setStatus(snapshot.rows.length ? '✓ 최신 시세' : '등록 품목 없음');
+    } else {
+      setStatus(groups.querySelector('.item-price') ? '✓ 최신 시세' : '등록 품목 없음');
+    }
     if (preview) {
       groups.inert = false;
       orderButton.disabled = false;
       preview = false;
     }
-    catalog.render(prices);
-    try {
-      sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:prices}));
-    } catch { /* Prices remain usable when storage is full or unavailable. */ }
-    setStatus(prices.length ? '✓ 최신 시세' : '등록 품목 없음');
   } catch {
     setStatus(preview ? '최근 시세 표시 중. 최신 가격 확인 실패' : '가격 조회 실패', true);
   } finally {
@@ -84,12 +94,23 @@ function subscribe() {
   const {createClient} = window.supabase;
   const db = createClient(projectUrl, publishableKey, {auth:{storageKey:'doeshop-public-prices', persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
   db.channel('public-' + source).on('postgres_changes',
-    {event:'*',schema:'public',table:source},scheduleRefresh)
+    {event:'UPDATE',schema:'public',table:'catalog_versions',filter:'catalog=eq.'+source},event => {
+      if (event.new.revision !== revision) scheduleRefresh();
+    })
     .subscribe(state => { if (state === 'SUBSCRIBED') scheduleRefresh(); });
 }
 
 showRecentPrices();
-refresh(fromHome && (!fromHome.time || Date.now()-fromHome.time < 1000) ? fromHome.pending : null);
+const oldPrefetch = fromHome?.time && Date.now()-fromHome.time >= 1000;
+if (oldPrefetch) {
+  // Keep the existing preview read-only until its version is confirmed.
+  catalog.render(fromHome.rows);
+  revision = fromHome.revision;
+  preview = true;
+  groups.inert = true;
+  orderButton.disabled = true;
+}
+refresh(oldPrefetch ? null : fromHome?.pending);
 // Polling and returning to the tab also pick up changes if Realtime is unavailable.
 if (window.supabase) subscribe();
 else window.addEventListener('load',subscribe,{once:true});

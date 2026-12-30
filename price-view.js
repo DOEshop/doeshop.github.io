@@ -1,4 +1,4 @@
-import {prefetchCatalog} from './catalog-prefetch.js?v=1';
+import {prefetchCatalog} from './catalog-prefetch.js?v=2';
 
 (() => {
   const home = document.getElementById('home-view');
@@ -30,7 +30,7 @@ import {prefetchCatalog} from './catalog-prefetch.js?v=1';
       const frame = document.createElement('iframe');
       frame.title = title;
       frame.catalogPrefetch = prefetchCatalog(location.hash);
-      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-39';
+      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-40';
       prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();

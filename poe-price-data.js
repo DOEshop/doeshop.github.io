@@ -19,16 +19,12 @@ export function loadPrices(db, table = 'poe_prices') {
   });
 }
 
-export function loadPublicPrices(projectUrl, publishableKey, table) {
-  const url = new URL('/rest/v1/' + table, projectUrl);
-  url.searchParams.set('select', columns);
-  url.searchParams.set('is_hidden', 'eq.false');
-  url.searchParams.set('order','sort_rank.asc.nullslast,created_at.asc,id.asc');
-  url.searchParams.set('limit',pageSize);
-  return readPages(async offset => {
-    url.searchParams.set('offset',offset);
-    const response = await fetch(url,{headers:{apikey:publishableKey},cache:'no-store'});
-    if (!response.ok) throw new Error('Price request failed: ' + response.status);
-    return response.json();
+export async function loadPublicSnapshot(projectUrl,publishableKey,table,revision = null) {
+  const response = await fetch(new URL('/rest/v1/rpc/public_catalog_snapshot',projectUrl),{
+    method:'POST', cache:'no-store',
+    headers:{apikey:publishableKey,'Content-Type':'application/json'},
+    body:JSON.stringify({catalog_name:table,known_revision:revision})
   });
+  if (!response.ok) throw new Error('Price request failed: '+response.status);
+  return response.json();
 }
