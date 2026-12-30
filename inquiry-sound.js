@@ -1,15 +1,24 @@
-const sounds = [
+﻿const sounds = [
   // Each pulse specifies its start time, duration, and starting/ending frequency.
   {id:'basic', name:'기본 알림음', wave:'sine', pulses:[[0,.32,780,780]]},
-  {id:'bell', name:'부드러운 종소리', wave:'sine', pulses:[[0,.62,990,980],[0,.14,1970,1960,.22]]},
-  {id:'double', name:'또렷한 두 번 울림', wave:'sine', pulses:[[0,.12,850,850],[.19,.15,850,850]]},
-  {id:'tap', name:'가벼운 톡', wave:'triangle', pulses:[[0,.10,680,270]]},
-  {id:'drop', name:'물방울', wave:'sine', pulses:[[0,.19,390,1200]]},
-  {id:'wood', name:'나무 두드림', wave:'triangle', pulses:[[0,.09,410,160],[.14,.08,330,140]]},
-  {id:'glass', name:'유리 울림', wave:'sine', pulses:[[0,.45,1430,1420],[0,.21,2210,2190,.18]]},
-  {id:'soft', name:'낮은 울림', wave:'sine', pulses:[[0,.45,380,300]]},
-  {id:'pulse', name:'짧은 세 번 울림', wave:'triangle', pulses:[[0,.08,670,670],[.13,.08,670,670],[.26,.10,670,670]]},
-  {id:'echo', name:'잔잔한 메아리', wave:'sine', pulses:[[0,.19,930,810],[.23,.21,930,810,.45],[.47,.23,930,810,.2]]}
+  {id:'bell', name:'레이더 스캔', wave:'sine',
+    pulses:[[0,.16,460,1660,.86],[.23,.09,1470,1470,.76],[.40,.17,1470,1470,.42]]},
+  {id:'double', name:'무전기 호출', wave:'square',
+    pulses:[[0,.065,690,670,.54],[.095,.065,690,670,.54],[.26,.23,1060,960,.54]]},
+  {id:'tap', name:'카메라 셔터', wave:'triangle',
+    pulses:[[0,.045,1900,390,.95],[.045,.065,670,175,.92],[.20,.045,1250,280,.85],[.245,.055,420,160,.66]]},
+  {id:'drop', name:'공간 워프', wave:'sawtooth',
+    pulses:[[0,.24,300,1480,.65],[.235,.28,1480,340,.56]]},
+  {id:'wood', name:'핀볼 범퍼', wave:'triangle',
+    pulses:[[0,.19,1090,430,.92],[.15,.15,720,300,.86],[.30,.11,1170,560,.82],[.40,.18,630,250,.74]]},
+  {id:'glass', name:'금속 공명', wave:'sine',
+    pulses:[[0,.65,1060,1054,.79],[0,.30,1727,1719,.44],[0,.12,2430,2400,.24]]},
+  {id:'soft', name:'엔진 점화', wave:'sawtooth',
+    pulses:[[0,.10,290,415,.68],[.14,.11,330,490,.69],[.30,.40,410,1050,.72]]},
+  {id:'pulse', name:'디지털 전신', wave:'square',
+    pulses:[[0,.19,910,910,.50],[.25,.07,910,910,.60],[.36,.07,910,910,.60],[.52,.16,1320,1320,.50]]},
+  {id:'echo', name:'잠수함 소나', wave:'sine',
+    pulses:[[0,.48,730,700,1],[0,.12,1510,1370,.32],[.50,.31,730,700,.50]]}
 ];
 
 export function setupInquirySound(userId) {
