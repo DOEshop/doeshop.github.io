@@ -21,6 +21,44 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   const keyOf = row => row.game + '/' + row.customer;
   const gameName = game => game === 'poe' ? 'POE2' : '디아블로4';
 
+  let presence = new Map();
+  let readingPresence = false;
+  let lastPresenceRead = 0;
+  function paintDot(dot,key) {
+    const [game,customer] = key.split('/');
+    const entry = presence.get(customer);
+    const color = entry ? (entry[game] ? 'green' : 'blue') : 'red';
+    dot.dataset.color = color;
+    dot.setAttribute('aria-label', {green:'이 상담창 보는 중',blue:'사이트 이용 중',red:'접속 신호 없음'}[color]);
+  }
+  function dotFor(key) {
+    const dot = document.createElement('span');
+    dot.className = 'presence-dot';
+    dot.setAttribute('role','img');
+    paintDot(dot,key);
+    return dot;
+  }
+  async function refreshPresence() {
+    if (readingPresence || document.hidden || location.hash !== '#inbox') return;
+    readingPresence = true;
+    try {
+      const {data,error} = await db.rpc('read_inquiry_presence');
+      if (error) throw error;
+      presence = new Map(data.map(row => [row.customer,row]));
+      lastPresenceRead = Date.now();
+    } catch {
+      if (Date.now()-lastPresenceRead < 65000) return;
+      presence.clear();
+    } finally { readingPresence = false; }
+    for (const button of rooms.children) paintDot(button.querySelector('.presence-dot'),button.dataset.key);
+    const headerDot = el('room-title').querySelector('.presence-dot');
+    if (headerDot) paintDot(headerDot,selected);
+  }
+  window.setInterval(refreshPresence,5000);
+  window.addEventListener('hashchange',refreshPresence);
+  document.addEventListener('visibilitychange',refreshPresence);
+  refreshPresence();
+
   function choose(row) {
     const key = row ? keyOf(row) : '';
     if (key === selected) return;
@@ -29,6 +67,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     selected = key;
     input.value = drafts.get(key) || '';
     el('room-title').textContent = row ? gameName(row.game) + ' · 고객 ' + row.customer.slice(0,8) : '';
+    if (row) el('room-title').prepend(dotFor(key));
     el('room-title').title = row?.customer || '';
     onSelect();
   }
@@ -58,6 +97,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
       btn.setAttribute('aria-pressed',String(btn.dataset.key === selected));
       const title = document.createElement('strong');
       title.textContent = gameName(row.game) + ' · ' + row.customer.slice(0,8);
+      title.prepend(dotFor(btn.dataset.key));
       btn.title = '고객 ' + row.customer;
       const badge = document.createElement('span');
       badge.className = row.unanswered ? 'waiting' : 'answered';

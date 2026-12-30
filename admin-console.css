@@ -196,3 +196,7 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 #history-list .history-order-row details { margin:0; }
 .history-order-row > button { margin-top:5px; }
 .duplicate-order summary b { color:#705a37; }
+
+.presence-dot { display:inline-block; width:9px; height:9px; margin-inline-end:7px; border-radius:50%; vertical-align:.07em; background:#d64942; }
+.presence-dot[data-color="green"] { background:#26934e; }
+.presence-dot[data-color="blue"] { background:#2673c8; }

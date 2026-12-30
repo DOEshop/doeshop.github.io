@@ -1,6 +1,7 @@
 import {projectUrl,publishableKey} from './inquiry-config.js';
 
 if (window === window.top) {
+  import('./customer-presence.js?v=1').then(({trackCustomerPresence}) => trackCustomerPresence());
   let lastScreen;
   let memory;
   function record() {

@@ -167,6 +167,12 @@ form.onsubmit = async event => {
   info.close();
   openChat(url);
 };
+function notifyView() {
+  try { window.top.dispatchEvent(new Event('doeshop-chat-view')); } catch { /* External embedding. */ }
+}
+const viewChanges = new MutationObserver(notifyView);
+viewChanges.observe(panel,{attributes:true,attributeFilter:['open','class']});
+viewChanges.observe(info,{attributes:true,attributeFilter:['open']});
 const fold = document.getElementById('chat-fold');
 let readingPosition;
 function setFolded(folded) {

@@ -124,6 +124,9 @@ async function start() {
     el('inbox').hidden = false;
   }
   el('workspace').hidden = false;
+  if (!admin) {
+    try { window.top.dispatchEvent(new Event('doeshop-chat-view')); } catch { /* External embedding. */ }
+  }
   el('logout').hidden = !admin;
   el('logout').onclick = async () => {
     const result = await db.auth.signOut({scope:'local'});
@@ -443,7 +446,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=5');
+    const {setupInbox} = await import('./staff-inbox.js?v=6');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
