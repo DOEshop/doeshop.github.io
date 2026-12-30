@@ -446,7 +446,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=6');
+    const {setupInbox} = await import('./staff-inbox.js?v=7');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
@@ -627,6 +627,7 @@ async function start() {
   function subscribe() {
     const channel = db.channel(admin ? 'staff-inquiry-live' : 'customer-inquiry-live');
     liveChannel = channel;
+    if (admin) channel.on('postgres_changes',{event:'*',schema:'public',table:'inquiry_answer_marks'},() => inbox.invalidate());
     channel.on('postgres_changes',changes,event => receive(event.new))
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'inquiry_messages'},event => {
         const id = String(event.old.id);

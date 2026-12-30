@@ -12,6 +12,14 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   let generation = 0;
   let refreshQueued = false;
   let deleting = false;
+  let savingMark = false;
+  const mark = el('answer-mark');
+  const markStatus = el('answer-feedback');
+  function invalidate() {
+    generation++;
+    if (loading) refreshQueued = true;
+    else void refresh();
+  }
   const remove = el('delete-room');
   let signature;
   let nextPending;
@@ -65,6 +73,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     if (selected && input.value) drafts.set(selected,input.value);
     else drafts.delete(selected);
     selected = key;
+    markStatus.textContent = '';
     input.value = drafts.get(key) || '';
     el('room-title').textContent = row ? gameName(row.game) + ' · 고객 ' + row.customer.slice(0,8) : '';
     if (row) el('room-title').prepend(dotFor(key));
@@ -84,6 +93,10 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     nextPending = [...visible.slice(currentIndex + 1),...visible.slice(0,Math.max(0,currentIndex))]
       .find(row => row.unanswered);
     remove.disabled = deleting || !selected;
+    const active = records.find(row => keyOf(row) === selected);
+    mark.disabled = savingMark || !(active?.unanswered || active?.manually_completed);
+    mark.textContent = active?.manually_completed ? '↶ 완료 되돌리기' :
+      active && !active.unanswered ? '✓ 답변 완료' : '✓ 답변 완료 처리';
     el('next-pending').disabled = !nextPending;
     const next = JSON.stringify([selected, visible.map(row => [keyOf(row),row.latest,row.unanswered,row.time])]);
     el('room-count').textContent = visible.length ? '상담 ' + visible.length + '건' : '조건에 맞는 상담이 없습니다.';
@@ -126,6 +139,36 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     el('room-search').value = '';
     render(true);
   });
+  mark.onclick = async () => {
+    const row = records.find(item => keyOf(item) === selected);
+    if (!row || savingMark || (!row.unanswered && !row.manually_completed)) return;
+    const key = selected;
+    const done = !row.manually_completed;
+    savingMark = true;
+    mark.disabled = true;
+    markStatus.textContent = '';
+    try {
+      const {error} = await db.rpc('mark_inquiry_answer', {
+        room_game:row.game,room_customer:row.customer,last_seen:row.latest,done
+      });
+      if (error) throw error;
+      const current = records.find(item => keyOf(item) === key);
+      if (current?.latest === row.latest) {
+        current.manually_completed = done;
+        current.unanswered = !done;
+        records.sort((a,b) => Number(b.unanswered)-Number(a.unanswered) || b.latest-a.latest);
+        publish();
+      }
+    } catch (error) {
+      if (key === selected) markStatus.textContent = error.message === 'room_changed'
+        ? '대화가 변경되었습니다. 최근 메시지를 확인해 주세요.'
+        : '상태를 저장하지 못했습니다. 다시 시도해 주세요.';
+    } finally {
+      savingMark = false;
+      render();
+      invalidate();
+    }
+  };
   remove.onclick = async () => {
     const row = records.find(item => keyOf(item) === selected);
     if (!row || deleting) return;
@@ -188,7 +231,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
       const rows = [];
       let before;
       for (;;) {
-        let query = db.from('inquiry_inbox').select('game,customer,latest,unanswered')
+        let query = db.from('staff_inquiry_queue').select('game,customer,latest,unanswered,manually_completed')
           .order('latest',{ascending:false}).limit(200);
         if (before !== undefined) query = query.lt('latest',before);
         const result = await query;
@@ -227,7 +270,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   el('room-search').oninput = () => render(true);
   el('room-game').onchange = el('room-state').onchange = () => render(true);
   return {
-    refresh,receive,
+    refresh,receive,invalidate,
     hasLatest(id) { return records.some(row => String(row.latest) === id); },
     get selected() { return selected; },
     clearSentDraft(key,body) {

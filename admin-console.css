@@ -223,3 +223,7 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .sound-pop .sound-volume input { flex:1; }
 #sound-preview { width:100%; }
 #soundStatus { display:block; margin-top:6px; }
+
+#compose .reply-actions #answer-mark { margin-right:auto; background:#f0f4ed; color:#36513b; border-color:#bccbb8; }
+#compose #answer-mark:disabled { opacity:.6; }
+#answer-feedback:empty { display:none; }
