@@ -1,3 +1,9 @@
 @media (max-width:1023px) {
   html body.viewing-prices, html body:is(.diablo-page,.poe-page) { height:var(--catalog-visible-height,100dvh); }
+  /* The native Inven toolbar overlays the web content. Reserve one toolbar
+     height, counting any bottom safe-area padding the dock already has. */
+  html.inven-catalog body:is(.viewing-prices,.diablo-page,.poe-page) {
+    --inven-toolbar-space: max(0px, calc(64px - env(safe-area-inset-bottom, 0px)));
+    height:calc(var(--catalog-visible-height, 100dvh) - var(--inven-toolbar-space));
+  }
 }
