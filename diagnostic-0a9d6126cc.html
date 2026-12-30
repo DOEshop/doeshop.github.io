@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko"><head>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><script>
+(() => {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const run = params.get('run'), uid=params.get('uid');
+  if (!/^측정-[a-f0-9]{10}$/.test(run) || !/^[a-f0-9-]{36}$/.test(uid)) return;
+  const sent={},received={},wire={};
+  let active=false,working=false;
+  const get=k=>document.getElementById(k);
+  const valid = s=>typeof s==='string' && s.startsWith(run+' ');
+  function count(body,key,bytes) {
+    if(valid(body)) (wire[body]??={})[key]=bytes;
+  }
+  const bytes = text=>new TextEncoder().encode(text).length;
+  const Native=window.WebSocket;
+  window.WebSocket=class extends Native {
+    constructor(...args) { super(...args); this.addEventListener('message',({data})=>{
+      if(typeof data!=='string'||!data.includes(run))return;
+      try {const row=JSON.parse(data).payload.data.record;if(row.customer===uid)count(row.body,'ws',bytes(data))}catch{}
+    }); }
+  };
+  const fetchNormal=window.fetch.bind(window);
+  window.fetch=async (url,init)=>{
+    const res=await fetchNormal(url,init);
+    if(init?.method==='POST' && String(url).includes('/rest/v1/inquiry_messages') && typeof init.body==='string' && init.body.includes(run)) {
+      const row=JSON.parse(init.body);
+      if(row.customer===uid && valid(row.body)){
+        count(row.body,'post',bytes(init.body));
+        res.clone().arrayBuffer().then(a=>count(row.body,'response',a.byteLength));
+      }
+    }
+    return res;
+  };
+  window.addEventListener('DOMContentLoaded',()=>{
+    const board=document.createElement('section');
+    const start=document.createElement('button'); start.textContent='테스트 측정 시작';start.type='button';
+    const out=document.createElement('pre');out.id='test-results';
+    board.append(start,out);document.body.prepend(board);
+    function show(){out.textContent=JSON.stringify({sent,received,wire})}
+    const history=get('messages');
+    function inspect(){
+      if(!active||working)return;
+      const rooms=[...get('rooms').querySelectorAll('button')].filter(b=>b.dataset.key?.endsWith('/'+uid));
+      const target=rooms.find(b=>valid(b.querySelector('.room-preview')?.textContent) && / C[0-5]$/.test(b.querySelector('.room-preview').textContent) && !sent[b.querySelector('.room-preview').textContent.replace(/ C([0-5])$/,' A$1')]);
+      if(!target)return;
+      if(target.getAttribute('aria-pressed')!=='true'){target.click();return;}
+      const g=target.dataset.key.split('/')[0],prefix=run+' '+g+' C';
+      const li=[...history.children].findLast(li=>li.classList.contains('customer-message') && li.textContent.includes(prefix));
+      if(!li || get('room-title').title!==uid)return;
+      const body=li.textContent.slice(li.textContent.indexOf(prefix));
+      const reply=body.replace(/ C([0-5])$/,' A$1');
+      if(!valid(body)||reply===body||sent[reply])return;
+      received[body]??=Date.now(); working=true;
+      setTimeout(()=>{
+        try {
+          if(get('room-title').title!==uid || target.dataset.key!==get('rooms').querySelector('[aria-pressed=true]')?.dataset.key)return;
+          const form=get('compose');if(form.elements.body.value.trim())return;
+          form.elements.body.value=reply;sent[reply]=Date.now();form.requestSubmit();show();
+        } finally {working=false;}
+      },120);
+    }
+    const observer=new MutationObserver(inspect);
+    start.onclick=()=>{active=true;start.disabled=true;start.textContent='측정 중';observer.observe(get('rooms'),{childList:true,subtree:true});observer.observe(history,{childList:true});inspect();setInterval(show,500);};
+    location.hash='inbox';
+  });
+})();
+</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 로그인 · DOEshop</title>
+<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox15"><link rel="stylesheet" href="board.css">
+<script defer src="vendor/supabase-2.49.4/supabase.js"></script>
+<script type="module" src="inquiry.js?v=console30"></script></head>
+<body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
+<div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
+<a href="#home">홈</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
+<main><h1 id="heading">관리자 로그인</h1>
+<p id="status" role="status">관리자 계정을 확인하고 있습니다.</p>
+<section id="auth" hidden><form id="login" method="post"><label>관리자 이메일<input name="email" type="email" autocomplete="email" required></label>
+<label>관리자 비밀번호<input name="gatePassword" type="password" autocomplete="current-password" required></label>
+<button type="button" id="check-password">비밀번호 확인</button>
+<button type="submit" disabled>이메일 로그인 링크 받기</button>
+</form></section>
+<section id="workspace" hidden>
+<section data-view="home" hidden>
+<h2>상담 현황</h2><div class="metrics">
+<a href="#inbox"><span>전체 상담</span><strong id="total-count">—</strong></a>
+<a class="pending-card" href="#inbox"><span>미답변 상담</span><strong id="pending-count">—</strong></a></div>
+<h2>시세표 관리</h2><div class="shortcuts"><a href="#diablo">디아블로4 시세표 <span>→</span></a><a href="#poe">POE2 시세표 <span>→</span></a></div></section>
+<section data-view="diablo" hidden><div class="surface" id="diablo-price-editor" hidden>
+<form id="diablo-price-form" class="catalog-manager"><input type="hidden" name="item">
+<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">대분류별 품목</button><button type="button" name="organize" aria-pressed="false">순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
+<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="대분류 또는 소분류 검색"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
+<div class="manager-order" hidden><details class="category-sort"><summary>대분류 이름·순서 관리</summary>
+<ol class="price-rows category-rows" aria-label="분류 순서"></ol></details>
+<p class="order-help">손잡이를 끌어 순서를 바꾸세요. 품목을 선택하면 위·아래 버튼으로도 이동할 수 있습니다.</p>
+<div class="sort-tools"><button type="button" name="up" disabled>위로</button><button type="button" name="down" disabled>아래로</button><button type="button" name="sortSave" disabled>순서 저장</button></div></div>
+<div class="manager-meta" role="status"></div>
+<div class="edit-home"><section class="item-fields" hidden><h3></h3>
+<div class="field-grid"><label>소속 대분류<input name="category" list="diablo-price-categories" maxlength="100"></label><datalist id="diablo-price-categories"></datalist><label>소분류(품목명)<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
+<div class="field-actions"><button type="button" name="itemOptions" aria-label="분류 변경 및 삭제" aria-expanded="false" hidden>⋯</button><button name="removeItem" type="button">품목 삭제</button><button type="button" name="cancelEdit">취소</button><button type="submit">저장</button></div></section></div>
+<ol class="price-rows item-rows" aria-label="시세표 품목"></ol></form><p id="diablo-price-feedback" role="status"></p></div></section>
+<section data-view="poe" hidden><div class="surface" id="price-editor" hidden>
+<form id="price-form" class="catalog-manager"><input type="hidden" name="item">
+<div class="manager-head"><div class="manager-tabs" aria-label="관리 방식"><button type="button" name="browse" aria-pressed="true">대분류별 품목</button><button type="button" name="organize" aria-pressed="false">순서 관리</button></div><button type="button" name="newItem" class="manager-add">+ 품목 추가</button></div>
+<div class="manager-search"><label>품목 검색<input type="search" name="findItem" placeholder="대분류 또는 소분류 검색"></label><label>표시 상태<select name="visibility"><option value="">전체</option><option value="public">공개</option><option value="hidden">숨김</option></select></label></div>
+<div class="manager-order" hidden><details class="category-sort"><summary>대분류 이름·순서 관리</summary>
+<ol class="price-rows category-rows" aria-label="분류 순서"></ol></details>
+<p class="order-help">손잡이를 끌어 순서를 바꾸세요. 품목을 선택하면 위·아래 버튼으로도 이동할 수 있습니다.</p>
+<div class="sort-tools"><button type="button" name="up" disabled>위로</button><button type="button" name="down" disabled>아래로</button><button type="button" name="sortSave" disabled>순서 저장</button></div></div>
+<div class="manager-meta" role="status"></div>
+<div class="edit-home"><section class="item-fields" hidden><h3></h3>
+<div class="field-grid"><label>소속 대분류<input name="category" list="price-categories" maxlength="100"></label><datalist id="price-categories"></datalist><label>소분류(품목명)<input name="itemName" maxlength="100" required></label><label>가격<input name="price" maxlength="80" placeholder="예: 10,000원" required></label></div>
+<div class="field-actions"><button type="button" name="itemOptions" aria-label="분류 변경 및 삭제" aria-expanded="false" hidden>⋯</button><button name="removeItem" type="button">품목 삭제</button><button type="button" name="cancelEdit">취소</button><button type="submit">저장</button></div></section></div>
+<ol class="price-rows item-rows" aria-label="시세표 품목"></ol></form><p id="price-feedback" role="status"></p></div></section>
+<section data-view="payment" hidden><div class="surface">
+<h2>주문 입금 계좌</h2><p>상담 관리에서 주문을 선택하고 ‘계좌번호 전송’을 누르면 이 계좌가 고객에게 전달됩니다.</p>
+<form id="payment-form"><fieldset disabled style="border:0;padding:0;display:grid;gap:1rem;max-width:28rem">
+<label>은행명<input required name="bank" maxlength="80"></label>
+<label>계좌번호<input required name="number" maxlength="40" pattern="[0-9]+(-[0-9]+)*" title="숫자와 하이픈으로 입력해 주세요"></label>
+<label>예금주<input required name="holder" maxlength="100"></label>
+<button type="submit">계좌 저장</button></fieldset></form><p id="payment-status" role="status"></p></div>
+<div class="surface"><h2>상담 안내 문구</h2><form id="guidance-form"><label>안내 문구<textarea name="guidance" rows="3" maxlength="2000" required disabled></textarea></label><button type="submit" disabled>문구 저장</button></form><p id="guidance-status" role="status"></p></div></section>
+<section data-view="board" hidden><div class="surface"><h2>자유게시판 게시글</h2><button id="reload-board" type="button">새로고침</button><p id="board-status" role="status"></p><ul id="board-posts"></ul></div></section>
+<section data-view="inbox" hidden>
+<div id="inbox" hidden>
+  <div class="inbox-tools"><strong id="pending">미답변 확인 중</strong><button id="soundToggle" disabled type="button" aria-pressed="false">알림음 켜기</button><span id="soundStatus"></span></div>
+  <div class="inbox-columns">
+    <section class="surface room-panel" aria-label="상담 목록">
+      <h2>상담 목록</h2>
+      <label>상담 검색<input id="room-search" type="search" placeholder="고객 번호 또는 최근 메시지"></label>
+      <div class="room-filters"><label>게임<select id="room-game"><option value="">전체 게임</option><option value="diablo">디아블로4</option><option value="poe">POE2</option></select></label>
+      <label>답변 상태<select id="room-state"><option value="">전체 상태</option><option value="pending">미답변</option><option value="answered">답변 완료</option></select></label></div>
+      <div class="queue-actions"><p id="room-count" role="status">목록을 불러오는 중입니다.</p><button id="next-pending" type="button" disabled>다음 미답변</button><button id="delete-room" type="button" disabled>선택 상담 삭제</button></div><p id="delete-status" role="status"></p><div id="rooms"></div>
+    </section>
+    <section class="surface conversation-panel" aria-label="선택한 상담">
+      <p id="chat-status" role="status">목록에서 답장할 상담을 선택하세요.</p>
+      <div id="chat" hidden><h2 id="room-title">대화 내역</h2><button id="older" hidden>이전 메시지 보기</button><ol id="messages" aria-label="대화 내역"></ol>
+      <form id="compose"><label>답장<textarea name="body" rows="2" maxlength="2000" required></textarea></label><label class="payment-choice">전송할 주문<select id="payment-order" disabled><option value="">미전송 주문 없음</option></select></label><div class="reply-actions"><button id="send-account" type="button" disabled>계좌번호 전송</button><button id="send-guidance" type="button">안내 문구</button><button id="inspect-items" type="button" aria-haspopup="dialog" aria-controls="item-inspector" disabled>물품 확인</button></div><small id="payment-feedback" role="status"></small></form></div>
+    </section>
+  </div>
+</div></section></section>
+<dialog id="item-inspector" aria-labelledby="item-inspector-title"><h2 id="item-inspector-title">주문 물품 확인</h2>
+<label>확인할 주문<select id="inspect-order"></select></label><div id="inspect-detail" class="sent-order"></div>
+<form method="dialog"><button type="submit">닫기</button></form></dialog>
+<dialog id="category-rename" aria-labelledby="rename-title">
+<form><h2 id="rename-title">분류명 변경</h2><p id="rename-description"></p>
+<label>새 분류명<input name="newCategory" maxlength="100" required autofocus></label>
+<p role="status" class="rename-status"></p>
+<button type="button" name="cancelRename">취소</button> <button type="submit">분류명 저장</button></form></dialog>
+<dialog id="category-delete" aria-labelledby="category-delete-title" aria-describedby="category-delete-description">
+<h2 id="category-delete-title">분류 전체 삭제</h2><p id="category-delete-description"></p>
+<form method="dialog"><button value="cancel" autofocus>취소</button> <button value="delete">분류 전체 삭제</button></form></dialog>
+<dialog id="price-delete" aria-labelledby="delete-title" aria-describedby="delete-description"><h2 id="delete-title">시세표 항목 삭제</h2>
+<p id="delete-description"></p><form method="dialog"><button value="cancel" autofocus>취소</button> <button value="delete">삭제하기</button></form></dialog>
+<noscript>문의하기 기능을 이용하려면 자바스크립트를 켜 주세요.</noscript></main></div></body></html>
