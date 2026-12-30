@@ -188,3 +188,8 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 #history-list summary small { color:#544d3e; }
 .history-detail { padding:0 12px 10px; overflow:auto; }
 @media(max-width:760px) { #history-list summary { grid-template-columns:1fr 1fr; gap:4px 8px; } }
+
+.history-order-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:6px; margin-bottom:7px; }
+#history-list .history-order-row details { margin:0; }
+.history-order-row > button { margin-top:5px; }
+.duplicate-order summary b { color:#705a37; }

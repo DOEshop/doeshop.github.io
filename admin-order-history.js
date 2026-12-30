@@ -35,7 +35,36 @@ export function setupOrderHistory(db) {
         renderOrder(content,item.order,true);
         details.append(content);
       });
-      list.append(details);
+      const row = element('div','');
+      row.className = 'history-order-row';
+      const action = element('button','');
+      action.type = 'button';
+      function display() {
+        action.textContent = item.duplicate ? '중복 해제' : '중복 처리';
+        action.setAttribute('aria-label', '주문 #'+item.id+' '+action.textContent);
+        row.classList.toggle('duplicate-order',item.duplicate);
+        summary.querySelector('b').textContent = item.order.total + (item.duplicate ? ' · 합계 제외' : '');
+      }
+      display();
+      action.onclick = async () => {
+        action.disabled = true;
+        const next = !item.duplicate;
+        try {
+          const table = db.from('order_duplicates');
+          const {error} = next ? await table.upsert({order_id:item.id},{ignoreDuplicates:true})
+            : await table.delete().eq('order_id',item.id);
+          if (error) throw error;
+          item.duplicate = next;
+          display();
+          if (!row.isConnected) { await load(); return; }
+          totals();
+          status.textContent = '주문 #'+item.id+(next ? ' 금액을 합계에서 제외했습니다.' : ' 금액을 다시 합산했습니다.');
+        } catch {
+          status.textContent = '저장 여부를 확인하지 못했습니다. 새로고침 후 다시 시도해 주세요.';
+        } finally { action.disabled = false; }
+      };
+      row.append(details,action);
+      list.append(row);
     }
     shown += batch.length;
     more.hidden = shown >= visible.length;
@@ -46,17 +75,21 @@ export function setupOrderHistory(db) {
     const notice = byId('history-notice').value;
     visible = orders.filter(item => (!game || item.game === game) &&
       (!notice || item.sent === (notice === 'sent')));
-    const priced = visible.filter(item => item.amount !== null);
-    byId('history-count').textContent = won.format(visible.length)+'건';
-    byId('history-amount').textContent = won.format(priced.reduce((sum,item)=>sum+item.amount,0))+'원';
-    const sentAmount = priced.reduce((sum,item) => item.sent ? sum + item.amount : sum, 0);
-    byId('history-sent-amount').textContent = won.format(sentAmount)+'원';
-    byId('history-quote').textContent = won.format(visible.length-priced.length)+'건';
-    byId('history-pending').textContent = won.format(visible.filter(item=>!item.sent).length)+'건';
+    totals();
     list.replaceChildren();
     shown = 0;
     showMore();
     status.textContent = visible.length ? '' : '이 조건에 해당하는 주문이 없습니다.';
+  }
+
+  function totals() {
+    const priced = visible.filter(item => item.amount !== null && !item.duplicate);
+    byId('history-count').textContent = won.format(visible.length)+'건';
+    byId('history-amount').textContent = won.format(priced.reduce((sum,item)=>sum+item.amount,0))+'원';
+    const sentAmount = priced.reduce((sum,item) => item.sent ? sum + item.amount : sum, 0);
+    byId('history-sent-amount').textContent = won.format(sentAmount)+'원';
+    byId('history-quote').textContent = won.format(visible.filter(item=>item.amount === null).length)+'건';
+    byId('history-pending').textContent = won.format(visible.filter(item=>!item.sent).length)+'건';
   }
 
   async function load() {
@@ -70,7 +103,7 @@ export function setupOrderHistory(db) {
     let before;
     try {
       for (;;) {
-        let query = db.from('inquiry_messages').select('id,game,customer,sender,created_at,body')
+        let query = db.from('inquiry_messages').select('id,game,customer,sender,created_at,body,order_duplicates(order_id)')
           .or('body.like.POE2 주문*,body.like.디아블로4 주문*,body.like.디아블로 주문*')
           .order('id',{ascending:false}).limit(100);
         if (days) query = query.gte('created_at',start.toISOString());
@@ -84,7 +117,7 @@ export function setupOrderHistory(db) {
           const order = parseOrder(body);
           if (!order || !/^(디아블로4?|POE2) 주문$/.test(order.title)) continue;
           const amount = /^[\d,]+원$/.test(order.total) ? Number(order.total.slice(0,-1).replaceAll(',','')) : null;
-          batch.push({...row,order,amount});
+          batch.push({...row,order,amount,duplicate:Boolean(row.order_duplicates?.order_id || row.order_duplicates?.length)});
         }
         if (batch.length) {
           const notices = await db.from('inquiry_messages').select('payment_for').in('payment_for',batch.map(item=>item.id));
