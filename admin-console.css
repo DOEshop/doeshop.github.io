@@ -166,6 +166,9 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .stats-cards div { padding:16px; }
 .stats-cards dt { font-size:.88rem; color:#575b50; }
 .stats-cards dd { margin:4px 0 0; font-size:1.8rem; font-weight:700; }
+#history-content .stats-cards { display:flex; flex-wrap:wrap; }
+#history-content .stats-cards > div { flex:1 1 8rem; min-width:max-content; padding:12px; }
+#history-content .stats-cards dd { white-space:nowrap; font-size:clamp(1.25rem,2.4vw,1.65rem); font-variant-numeric:tabular-nums; }
 .stats-scroll { overflow:auto; }
 .stats-scroll table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 .stats-scroll :is(th,td) { white-space:nowrap; padding:8px 10px; text-align:right; border-bottom:1px solid #eee; }
