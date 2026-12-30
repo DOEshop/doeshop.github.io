@@ -199,3 +199,42 @@ document.getElementById('chat-close').addEventListener('click', dismissChat);
 panel.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); closeChat(); }
 });
+
+const catalogLayout = document.querySelector('.catalog');
+const headerCart = document.getElementById('title-cart');
+const cartDetails = document.getElementById('order-details');
+const count = document.getElementById('order-count');
+function syncCount() {
+  const bundles = count.textContent;
+  document.getElementById('title-count').textContent = parseInt(bundles,10) || 0;
+  headerCart.setAttribute('aria-label','장바구니 ' + bundles);
+}
+new MutationObserver(syncCount).observe(count,{childList:true,subtree:true,characterData:true});
+syncCount();
+function resetHeaderCart() {
+  catalogLayout.classList.remove('header-cart');
+  headerCart.setAttribute('aria-expanded','false');
+}
+headerCart.onclick = () => {
+  if (panel.open) showCart();
+  const open = !catalogLayout.classList.contains('header-cart');
+  catalogLayout.classList.toggle('header-cart',open);
+  cartDetails.open = open;
+  headerCart.setAttribute('aria-expanded',String(open));
+  headerCart.focus({preventScroll:true});
+};
+cartDetails.addEventListener('toggle',() => {
+  if (!cartDetails.open) resetHeaderCart();
+});
+document.getElementById('title-chat').onclick = () => {
+  cartDetails.open = false;
+  resetHeaderCart();
+  catalogLayout.classList.add('header-chat');
+  if (panel.open && frame) setFolded(false);
+  else openChat(new URL(chatLink.href));
+};
+chatLink.addEventListener('click',() => catalogLayout.classList.remove('header-chat'));
+desktop.addEventListener('change',() => {
+  resetHeaderCart();
+  catalogLayout.classList.remove('header-chat');
+});

@@ -30,7 +30,7 @@ import {prefetchCatalog} from './catalog-prefetch.js?v=2';
       const frame = document.createElement('iframe');
       frame.title = title;
       frame.catalogPrefetch = prefetchCatalog(location.hash);
-      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-41';
+      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-42';
       prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();

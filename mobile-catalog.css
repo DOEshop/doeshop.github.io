@@ -1,0 +1,15 @@
+.catalog-shortcuts { display:none; }
+@media (max-width:1023px) {
+  html body.viewing-prices, html body:is(.diablo-page,.poe-page) { height:var(--catalog-visible-height,100dvh); }
+  .hero-inner .catalog-shortcuts { display:flex; align-items:center; justify-self:end; grid-area:1 / 2; gap:4px; }
+  .catalog-shortcuts button { display:inline-flex; align-items:center; justify-content:center; gap:3px; min-width:44px; height:44px; background:#191715; color:#ffda83; border:1px solid #63543a; border-radius:9px; font:600 13px system-ui; cursor:pointer; }
+  .catalog-shortcuts svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .hero-inner .price-state { grid-column:1/-1; grid-row:auto; justify-self:end; }
+  .hero-inner .price-state:has(#price-status:empty):has(#price-retry[hidden]) { display:none; }
+  .catalog .catalog-inner { grid-area:2 / 1; }
+  body .catalog.header-cart #cart-panel { grid-area:2 / 1; align-self:start; max-height:100%; overflow:auto; }
+  .catalog.header-cart .order-popover { position:static; width:100%; max-height:35dvh; box-sizing:border-box; }
+  body:has(#purchase-panel[open]:not(.folded)) .catalog.header-chat { grid-template-rows:auto minmax(0,1fr); }
+  .catalog.header-chat #purchase-panel[open]:not(.folded) { grid-area:2 / 1; align-self:start; height:85%; box-sizing:border-box; }
+}
+@media (max-width:1023px) { .catalog.header-cart .order-actions { grid-row:1; } }
