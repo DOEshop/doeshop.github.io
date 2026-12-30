@@ -8,7 +8,7 @@
 <title>관리자 로그인 · DOEshop</title>
 <link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox17"><link rel="stylesheet" href="board.css">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console33"></script></head>
+<script type="module" src="inquiry.js?v=console34"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#stats">통계</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
@@ -26,6 +26,9 @@
 <a class="pending-card" href="#inbox"><span>미답변 상담</span><strong id="pending-count">—</strong></a></div>
 <h2>시세표 관리</h2><div class="shortcuts"><a href="#diablo">디아블로4 시세표 <span>→</span></a><a href="#poe">POE2 시세표 <span>→</span></a></div></section>
 <section data-view="stats" hidden>
+<h2>현재 접속자</h2>
+<dl class="stats-cards"><div><dt>사이트 전체</dt><dd id="live-visitors">—</dd></div><div><dt>디아블로4 시세표</dt><dd id="live-diablo">—</dd></div><div><dt>POE2 시세표</dt><dd id="live-poe">—</dd></div></dl>
+<p class="order-help">최근 65초 동안 화면을 보고 있던 브라우저를 집계합니다. 여러 탭은 마지막으로 접속 신호를 보낸 화면에서 한 번만 셉니다. <span id="live-updated"></span></p>
 <div class="stats-tools"><label>조회 기간 <select id="stats-period"><option value="7">최근 7일</option><option value="30">최근 30일</option></select></label><button id="stats-refresh" type="button">새로고침</button><small id="stats-message" role="status"></small></div>
 <div id="stats-content" hidden><h2>오늘 현황</h2><dl class="stats-cards">
 <div><dt>방문자</dt><dd id="today-visitors"></dd></div><div><dt>페이지 조회</dt><dd id="today-views"></dd></div><div><dt>활성 상담</dt><dd id="today-rooms"></dd></div><div><dt>접수 주문</dt><dd id="today-orders"></dd></div></dl>

@@ -4,7 +4,26 @@ export function setupStatistics(db) {
   const message = byId('stats-message');
   const format = new Intl.NumberFormat('ko-KR');
   let generation = 0;
+  let loadingLive = false;
+  async function refreshLive() {
+    if (loadingLive || location.hash !== '#stats' || document.hidden) return;
+    loadingLive = true;
+    try {
+      const {data,error} = await db.rpc('shop_live_counts').single();
+      if (error || !data) throw new Error();
+      for (const key of ['visitors','diablo','poe']) byId('live-'+key).textContent = format.format(data[key])+'명';
+      byId('live-updated').textContent = '최근 갱신 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
+    } catch {
+      for (const key of ['visitors','diablo','poe']) byId('live-'+key).textContent = '—';
+      byId('live-updated').textContent = '연결을 확인하는 중입니다. 잠시 후 다시 조회합니다.';
+    } finally {
+      loadingLive = false;
+    }
+  }
+  window.setInterval(refreshLive,15000);
+  document.addEventListener('visibilitychange',refreshLive);
   async function load() {
+    refreshLive();
     const request = ++generation;
     const days = Number(period.value);
     message.textContent = '통계를 불러오는 중입니다.';

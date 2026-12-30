@@ -10,8 +10,6 @@ if (window === window.top) {
     const screen = {'diablo-prices':'diablo','poe-prices':'poe',thread:'board',board:'board',inquiry:'inquiry'}[section] || 'home';
     const day = new Date(Date.now()+9*3600000).toISOString().slice(0,10);
     const signature = day + '/' + screen;
-    if (signature === lastScreen) return;
-    lastScreen = signature;
     let visitor = memory;
     try { visitor = JSON.parse(localStorage.getItem('doeshop.visit.day')) || memory; } catch {}
     if (visitor?.day !== day || !visitor.id) {
@@ -19,10 +17,15 @@ if (window === window.top) {
       try { localStorage.setItem('doeshop.visit.day',JSON.stringify(visitor)); } catch {}
     }
     memory = visitor;
+    fetch(projectUrl+'/rest/v1/rpc/touch_shop_visit',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},
+      body:JSON.stringify({visitor_key:visitor.id,screen_name:screen}),referrerPolicy:'no-referrer'}).catch(()=>{});
+    if (signature === lastScreen) return;
+    lastScreen = signature;
     fetch(projectUrl+'/rest/v1/rpc/record_shop_view',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},
       body:JSON.stringify({visitor_key:visitor.id,screen}),keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{});
   }
   window.addEventListener('hashchange',record);
   document.addEventListener('visibilitychange',record);
+  window.setInterval(record,30000);
   record();
 }

@@ -1,4 +1,4 @@
-import {setupStatistics} from './admin-statistics.js?v=1';
+import {setupStatistics} from './admin-statistics.js?v=2';
 import {setupBoardAdmin} from './board-admin.js';
 
 import {setupAccountEditor} from './payment-account.js?v=3';
