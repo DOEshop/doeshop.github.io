@@ -6,4 +6,7 @@
     --inven-toolbar-space: max(0px, calc(48px - env(safe-area-inset-bottom, 0px)));
     height:calc(var(--catalog-visible-height, 100dvh) - var(--inven-toolbar-space));
   }
+  html.inven-catalog.order-keyboard-open body:is(.viewing-prices,.diablo-page,.poe-page) {
+    --inven-toolbar-space: 0px;
+  }
 }
