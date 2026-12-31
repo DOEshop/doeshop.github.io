@@ -515,6 +515,7 @@ async function start() {
       }
     };
     inbox = setupInbox(db, consoleView, () => {
+      closeMacros();
       optionsKey = undefined;
       chosenOrder = '';
       feedback.textContent = '';
@@ -545,29 +546,60 @@ async function start() {
     if (!event.repeat && compose.elements.body.value.trim()) compose.requestSubmit();
   });
   let sendingReply = false;
-  compose.onsubmit = async event => {
+  const macroToggle = el('macro-toggle');
+  const macroPanel = el('macro-panel');
+  const macroButtons = macroPanel ? [...macroPanel.querySelectorAll('button')] : [];
+  function closeMacros() {
+    macroToggle?.setAttribute('aria-expanded','false');
+  }
+  if (macroToggle) {
+    macroToggle.onclick = () => macroToggle.setAttribute('aria-expanded',String(macroToggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('pointerdown',event => {
+      if (!macroToggle.parentElement.contains(event.target)) closeMacros();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && macroToggle.getAttribute('aria-expanded') === 'true') {
+        closeMacros();
+        macroToggle.focus();
+      }
+    });
+    for (const button of macroButtons) {
+      button.onclick = event => {
+        if (event.detail > 1 || sendingReply) return;
+        if (macroToggle.getAttribute('aria-expanded') === 'true') macroToggle.focus();
+        closeMacros();
+        void sendReply(button.textContent,false);
+      };
+    }
+  }
+  compose.onsubmit = event => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const body = form.elements.body.value.trim();
+    void sendReply(compose.elements.body.value.trim(),true);
+  };
+  async function sendReply(body,fromDraft) {
     const key = selectedRoom();
-    if (!body || !key) return;
+    if (!body || !key || sendingReply) return;
     const [roomGame,customer] = key.split('/');
-    const button = form.querySelector('button[type=submit],button:not([type])');
-    if (sendingReply) return;
+    const submitButton = compose.querySelector('button[type=submit],button:not([type])');
     sendingReply = true;
-    if (button) button.disabled = true;
+    if (submitButton) submitButton.disabled = true;
+    for (const button of macroButtons) button.disabled = true;
     try {
       const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body}).select(fields).single();
       if (sent.error) throw sent.error;
-      if (selectedRoom() === key && form.elements.body.value.trim() === body) form.elements.body.value = '';
-      if (admin) inbox.clearSentDraft(key,body);
+      if (fromDraft) {
+        if (selectedRoom() === key && compose.elements.body.value.trim() === body) compose.elements.body.value = '';
+        if (admin) inbox.clearSentDraft(key,body);
+      }
       receive(sent.data);
-    } catch { chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.'); }
-    finally {
+    } catch {
+      if (selectedRoom() === key) chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
       sendingReply = false;
-      if (button) button.disabled = false;
+      if (submitButton) submitButton.disabled = false;
+      for (const button of macroButtons) button.disabled = false;
     }
-  };
+  }
   let retryTimer;
   let recovering = false;
   let queued = false;

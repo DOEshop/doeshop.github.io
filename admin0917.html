@@ -6,9 +6,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox36"><link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox37"><link rel="stylesheet" href="board.css">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console56"></script></head>
+<script type="module" src="inquiry.js?v=console57"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#stats">통계</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
@@ -102,7 +102,17 @@
     <section class="surface conversation-panel" aria-label="선택한 상담">
       <p id="chat-status" role="status">목록에서 답장할 상담을 선택하세요.</p>
       <div id="chat" hidden><div class="room-heading"><h2 id="room-title">대화 내역</h2><span id="room-identity"></span></div><button id="older" hidden>이전 메시지 보기</button><ol id="messages" aria-label="대화 내역"></ol>
-      <form id="compose"><label>답장<textarea name="body" rows="2" maxlength="2000" required></textarea></label><label class="payment-choice">전송할 주문<select id="payment-order" disabled><option value="">미전송 주문 없음</option></select></label><div class="reply-actions"><button id="answer-mark" type="button" disabled>✓ 답변 완료 처리</button><button id="send-account" type="button" disabled>계좌번호 전송</button><button id="send-guidance" type="button">안내 문구</button><button id="inspect-items" type="button" aria-haspopup="dialog" aria-controls="item-inspector" disabled>물품 확인</button></div><small id="answer-feedback" role="status"></small><small id="payment-feedback" role="status"></small></form></div>
+      <form id="compose">
+        <aside class="reply-macros" aria-label="답장 매크로">
+          <button type="button" id="macro-toggle" aria-expanded="false" aria-controls="macro-panel">매크로</button>
+          <div id="macro-panel"><strong>매크로</strong>
+            <button type="button">안녕하세요.</button>
+            <button type="button">받았습니다.</button>
+            <button type="button">감사합니다.</button>
+            <button type="button">친구추가 드렸습니다.</button>
+          </div>
+        </aside>
+        <label>답장<textarea name="body" rows="2" maxlength="2000" required></textarea></label><label class="payment-choice">전송할 주문<select id="payment-order" disabled><option value="">미전송 주문 없음</option></select></label><div class="reply-actions"><button id="answer-mark" type="button" disabled>✓ 답변 완료 처리</button><button id="send-account" type="button" disabled>계좌번호 전송</button><button id="send-guidance" type="button">안내 문구</button><button id="inspect-items" type="button" aria-haspopup="dialog" aria-controls="item-inspector" disabled>물품 확인</button></div><small id="answer-feedback" role="status"></small><small id="payment-feedback" role="status"></small></form></div>
     </section>
   </div>
 </div></section></section>
