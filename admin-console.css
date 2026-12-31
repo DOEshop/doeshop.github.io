@@ -241,3 +241,16 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   .history-game-column { display:none; }
   .history-mobile-counts { display:block; white-space:nowrap; font-size:.72rem; color:#53564d; }
 }
+
+#history-content dd.history-device-counts { font-size:.78rem; font-weight:500; color:#53564d; }
+#history-content th[scope="colgroup"] { text-align:center; }
+@media(max-width:760px) {
+  #history-content .stats-scroll { background:transparent; border:0; }
+  #history-content .stats-scroll table, #history-daily-rows { display:block; }
+  #history-content .stats-scroll thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  #history-daily-rows tr { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; background:white; border:1px solid #dadbd3; border-radius:8px; padding:8px; margin-bottom:6px; }
+  #history-daily-rows :is(td,th) { border:0; padding:2px; }
+  #history-daily-rows td:nth-last-child(-n+2) { grid-column:1/-1; display:flex; justify-content:space-between; }
+  #history-daily-rows td:nth-last-child(2)::before { content:'주문 금액'; }
+  #history-daily-rows td:last-child::before { content:'입금 안내 전송액'; }
+}

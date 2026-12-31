@@ -1,5 +1,5 @@
 import {orderReceipt,paymentBox,paymentDetails} from './order-receipt.js?v=6';
-import {parseOrder,renderOrder,gameIdentity,identityControls} from './order-review.js?v=6';
+import {parseOrder,renderOrder,gameIdentity,identityControls} from './order-review.js?v=7';
 import { projectUrl, publishableKey } from './inquiry-config.js?v=2';
 
 const el = id => document.getElementById(id);
@@ -111,7 +111,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=16');
+    const {setupAdminConsole} = await import('./admin-console.js?v=17');
     consoleView = setupAdminConsole(db);
     for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
       if (!el(prefix + '-editor')) continue;

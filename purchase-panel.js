@@ -1,3 +1,5 @@
+import {shopDevice} from './shop-device.js';
+
 const panel = document.getElementById('purchase-panel');
 const desktop = window.matchMedia('(min-width:1024px)');
 const cartTab = document.getElementById('cart-tab');
@@ -139,8 +141,9 @@ form.onsubmit = async event => {
   const url = new URL(orderButton.dataset.url,location.href);
   const poe = url.searchParams.get('game') === 'poe';
   const summary = orderButton.dataset.order || (poe ? 'POE2 주문' : '디아블로4 주문');
+  const deviceLabel = {mobile:'모바일',pc:'PC',unknown:'미분류'}[shopDevice()];
   const lines = [summary,'','주문 정보',(poe ? '캐릭터명 또는 계정명' : '배틀태그') + ': ' + identity.value.trim(),
-    '입금자 성명: ' + payer.value.trim()];
+    '주문 기기: ' + deviceLabel, '입금자 성명: ' + payer.value.trim()];
   if (note.value.trim()) lines.push('추가 요청사항: ' + note.value.trim());
   const order = lines.join('\n');
   if (order.length > 2000) {

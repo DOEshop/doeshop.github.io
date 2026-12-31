@@ -1,11 +1,10 @@
 import {projectUrl,publishableKey} from './inquiry-config.js';
 
+import {shopDevice} from './shop-device.js';
+
 if (window === window.top) {
   import('./customer-presence.js?v=1').then(({trackCustomerPresence}) => trackCustomerPresence());
-  const ua = navigator.userAgent;
-  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const device = mobile ? 'mobile' : /Windows NT|Macintosh|CrOS|X11|Linux x86_64/i.test(ua) ? 'pc' : 'unknown';
+  const device = shopDevice();
   const headers = {apikey:publishableKey,'Content-Type':'application/json','x-shop-device':device};
   let lastScreen;
   let memory;

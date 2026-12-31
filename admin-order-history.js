@@ -1,4 +1,4 @@
-import {parseOrder, renderOrder, gameIdentity} from './order-review.js?v=6';
+import {parseOrder, renderOrder, gameIdentity} from './order-review.js?v=7';
 
 const won = new Intl.NumberFormat('ko-KR');
 const clock = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -23,7 +23,7 @@ export function setupOrderHistory(db) {
   const dayMs = 86400000;
   const koreaOffset = 9 * 3600000;
   const dayKey = timestamp => new Date(timestamp + koreaOffset).toISOString().slice(0,10);
-  const emptyDay = () => ({count:0,diablo:0,poe:0,amount:0,sent:0});
+  const emptyDay = () => ({count:0,diablo:0,poe:0,mobile:0,pc:0,unknown:0,amount:0,sent:0});
 
   function showMore() {
     const batch = listOrders.slice(shown,shown+25);
@@ -107,6 +107,7 @@ export function setupOrderHistory(db) {
       if (!daily.has(day)) daily.set(day,emptyDay());
       const bucket = daily.get(day);
       bucket.count++;
+      bucket[item.order.device]++;
       if (item.game === 'diablo') bucket.diablo++;
       if (item.game === 'poe') bucket.poe++;
       if (!item.sent) pending++;
@@ -120,6 +121,9 @@ export function setupOrderHistory(db) {
     const rows = [...daily.keys()].sort().reverse().map(day => {
       const bucket = daily.get(day);
       total.count += bucket.count;
+      total.mobile += bucket.mobile;
+      total.pc += bucket.pc;
+      total.unknown += bucket.unknown;
       total.diablo += bucket.diablo;
       total.poe += bucket.poe;
       total.amount += bucket.amount;
@@ -140,19 +144,24 @@ export function setupOrderHistory(db) {
       const countCell = element('td',won.format(bucket.count)+'건');
       const breakdown = element('small','디아4 '+won.format(bucket.diablo)+' · POE2 '+won.format(bucket.poe));
       breakdown.className = 'history-mobile-counts';
-      countCell.append(breakdown);
-      const gameCells = [bucket.diablo,bucket.poe].map(count => {
+      const devices = element('small','모바일 '+won.format(bucket.mobile)+' · PC '+won.format(bucket.pc)+' · 미분류 '+won.format(bucket.unknown));
+      devices.className = 'history-mobile-counts';
+      countCell.append(breakdown,devices);
+      const detailCells = [bucket.diablo,bucket.poe,bucket.mobile,bucket.pc,bucket.unknown].map(count => {
         const cell = element('td',won.format(count)+'건');
         cell.className = 'history-game-column';
         return cell;
       });
-      tr.append(dateCell,countCell,...gameCells,
+      tr.append(dateCell,countCell,...detailCells,
         element('td',won.format(bucket.amount)+'원'),element('td',won.format(bucket.sent)+'원'));
       return tr;
     });
     byId('history-daily-rows').replaceChildren(...rows);
     byId('history-diablo-count').textContent = won.format(total.diablo)+'건';
     byId('history-poe-count').textContent = won.format(total.poe)+'건';
+    for (const device of ['mobile','pc','unknown']) {
+      byId('history-'+device+'-count').textContent = won.format(total[device])+'건';
+    }
     byId('history-count').textContent = won.format(total.count)+'건';
     byId('history-amount').textContent = won.format(total.amount)+'원';
     byId('history-sent-amount').textContent = won.format(total.sent)+'원';

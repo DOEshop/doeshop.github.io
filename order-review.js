@@ -57,15 +57,19 @@ function productRow(match) {
 export function parseOrder(order) {
   const separator = '\n\n주문 정보\n';
   const boundary = order.indexOf(separator);
-  const info = boundary < 0 ? '' : order.slice(boundary + separator.length);
+  const rawInfo = boundary < 0 ? '' : order.slice(boundary + separator.length);
+  const deviceLine = /^([^\n]+\n)주문 기기: (모바일|PC|미분류)\n(?=입금자 성명: )/;
+  const label = deviceLine.exec(rawInfo)?.[2];
+  const device = label === '모바일' ? 'mobile' : label === 'PC' ? 'pc' : 'unknown';
+  const info = rawInfo.replace(deviceLine,'$1');
   const lines = (boundary < 0 ? order : order.slice(0,boundary)).split(/\r?\n/);
   if (lines.length === 1 && info && /^(디아블로4|POE2) 주문$/.test(lines[0])) {
-    return {title:lines[0],products:[],total:'상담 후 확정',info};
+    return {title:lines[0],products:[],total:'상담 후 확정',info,device};
   }
   const total = lines.at(-1);
   const products = lines.slice(1,-1).map(line => line.match(/^(.+) · (.+) × (\d+)개 = (.+)$/));
   if (!total.startsWith('총금액 ') || !products.length || products.some(match => !match)) return null;
-  return {title:lines[0],products,total:total.slice(4),info};
+  return {title:lines[0],products,total:total.slice(4),info,device};
 }
 
 function staffTable(products) {
