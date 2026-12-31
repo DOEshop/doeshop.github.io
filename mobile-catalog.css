@@ -13,4 +13,12 @@
     position:fixed; inset:auto 0 0; margin:0 auto; translate:none;
     max-height:100%; box-sizing:border-box; overflow-y:auto;
   }
+  html.safari-order-open, html.safari-order-open body {
+    background-color:#111;
+  }
+  html.safari-order-open #order-info[open] {
+    position:fixed; inset:auto 0 0; margin:0 auto; translate:none;
+    box-sizing:border-box; max-height:min(100%,var(--order-visible-height)); overflow-y:auto;
+  }
+  html.safari-order-open #order-info :is(input,textarea) { font-size:max(16px,1em); }
 }

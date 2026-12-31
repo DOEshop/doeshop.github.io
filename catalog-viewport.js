@@ -1,10 +1,13 @@
 (() => {
   const agent = navigator.userAgent.toLowerCase();
   const inInven = !agent.includes('kakaotalk') && agent.includes('kr.co.invenapp');
+  const appleMobile = /iphone|ipad|ipod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = appleMobile && /version\/[\d.]+.*safari\//.test(agent) &&
+    !/kr\.co\.invenapp|kakaotalk|crios|fxios|edgios/.test(agent);
   const embeddedCatalog = window.frameElement?.closest('#price-view');
   const root = document.documentElement;
 
-  if (inInven && document.getElementById('order-info')) {
+  if ((inInven || safari) && document.getElementById('order-info')) {
     // Focus events inside the catalog do not bubble to the outer document.
     const host = embeddedCatalog ? window.parent : window;
     const notify = () => requestAnimationFrame(() => host.dispatchEvent(new Event('catalog-order-focus')));
@@ -26,6 +29,19 @@
   function fitViewport() {
     if (viewport && viewport.scale !== 1) return;
     const height = viewport?.height ?? window.innerHeight;
+    if (safari) {
+      const frame = document.querySelector('#price-view iframe');
+      const catalog = frame?.contentDocument ?? document;
+      const ordering = Boolean(catalog.querySelector('#order-info[open]'));
+      // Safari pans the visible viewport to the focused field. Size the page
+      // to its bottom in document coordinates, not just its visible height.
+      const top = ordering ? (viewport?.pageTop ?? window.scrollY) : 0;
+      root.style.setProperty('--catalog-visible-height',(height + Math.max(0,top)) + 'px');
+      catalog.documentElement.style.setProperty('--order-visible-height',height + 'px');
+      root.classList.toggle('safari-order-open',ordering);
+      catalog.documentElement.classList.toggle('safari-order-open',ordering);
+      return;
+    }
     if (!inInven) {
       root.style.setProperty('--catalog-visible-height',height + 'px');
       return;
@@ -59,7 +75,8 @@
   viewport?.addEventListener('resize',fitViewport);
   window.addEventListener('resize',fitViewport);
   window.addEventListener('pageshow',fitViewport);
-  if (inInven) {
+  if (safari) window.addEventListener('scroll',fitViewport,{passive:true});
+  if (inInven || safari) {
     viewport?.addEventListener('scroll',fitViewport);
     window.addEventListener('catalog-order-focus',fitViewport);
     window.addEventListener('hashchange',() => requestAnimationFrame(fitViewport));
