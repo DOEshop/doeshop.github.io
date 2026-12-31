@@ -149,6 +149,10 @@ async function start() {
   const roomOrders = new Map();
   let chosenOrder = '';
   const sending = new Set();
+  function disableAccountButtons(disabled) {
+    el('send-account').disabled = disabled;
+    el('macro-account').disabled = disabled;
+  }
   function showPaymentOrders(orders) {
     const select = el('payment-order');
     const signature = JSON.stringify(orders);
@@ -160,7 +164,7 @@ async function start() {
       else select.add(new Option('미전송 주문 없음',''));
     }
     select.disabled = orders.length <= 1 || sending.has(select.value);
-    el('send-account').disabled = !select.value || sending.has(select.value);
+    disableAccountButtons(!select.value || sending.has(select.value));
   }
   const recentButton = el('recent-order');
   let latestOrderId;
@@ -468,35 +472,22 @@ async function start() {
       orderPicker.onchange();
       inspector.showModal();
     };
-    const guide = el('send-guidance');
-    guide.onclick = async () => {
-      const room = selectedRoom();
-      if (!room || guide.disabled) return;
-      guide.disabled = true;
-      try {
-        const {data,error} = await db.from('order_payment_account').select('guidance').eq('id',1).single();
-        if (error || !data?.guidance?.trim()) throw new Error('Guidance unavailable');
-        if (room !== selectedRoom()) return;
-        const [game,customer] = room.split('/');
-        const sent = await db.from('inquiry_messages').insert({game,customer,body:data.guidance}).select(fields).single();
-        if (sent.error) throw sent.error;
-        if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송했습니다.';
-        receive(sent.data);
-      } catch {
-        if (room === selectedRoom()) feedback.textContent = '안내 문구를 전송하지 못했습니다. 다시 시도해 주세요.';
-      } finally { guide.disabled = false; }
-    };
     select.onchange = () => {
       chosenOrder = select.value;
-      send.disabled = !chosenOrder || sending.has(chosenOrder);
+      disableAccountButtons(!chosenOrder || sending.has(chosenOrder));
       feedback.textContent = '';
+    };
+    el('macro-account').onclick = () => {
+      closeMacros();
+      send.click();
     };
     send.onclick = async () => {
       const id = select.value;
       const room = selectedRoom();
       if (!id || !room || send.disabled) return;
       sending.add(id);
-      select.disabled = send.disabled = true;
+      select.disabled = true;
+      disableAccountButtons(true);
       feedback.textContent = '계좌번호 전송 중…';
       try {
         const {error} = await db.rpc('send_order_account',{order_id:id});
@@ -548,7 +539,7 @@ async function start() {
   let sendingReply = false;
   const macroToggle = el('macro-toggle');
   const macroPanel = el('macro-panel');
-  const macroButtons = macroPanel ? [...macroPanel.querySelectorAll('button')] : [];
+  const macroButtons = macroPanel ? [...macroPanel.querySelectorAll('button:not(#macro-account)')] : [];
   function closeMacros() {
     macroToggle?.setAttribute('aria-expanded','false');
   }
