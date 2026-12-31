@@ -1,5 +1,5 @@
 export function readAccount(db) {
-  return db.from('order_payment_account').select('bank,number,holder,guidance').eq('id',1).single();
+  return db.from('order_payment_account').select('bank,number,holder').eq('id',1).single();
 }
 
 export function setupAccountEditor(db) {
@@ -7,28 +7,85 @@ export function setupAccountEditor(db) {
   const fields = form.querySelector('fieldset');
   const status = document.getElementById('payment-status');
   const keys = ['bank','number','holder'];
-  const guidanceForm = document.getElementById('guidance-form');
-  const guidanceField = guidanceForm.elements.guidance;
-  const saveGuidance = guidanceForm.querySelector('button');
-  const guidanceStatus = document.getElementById('guidance-status');
-  guidanceForm.onsubmit = async event => {
+  const editor = document.getElementById('macro-editor');
+  const editorFields = editor.querySelector('fieldset');
+  const inputs = [...editor.querySelectorAll('input')];
+  const panel = document.getElementById('macro-phrases');
+  const buttons = [...panel.querySelectorAll('button')];
+  const defaults = buttons.map(button => button.textContent);
+  const feedback = document.getElementById('macro-editor-status');
+  let original;
+  let dirty = false;
+  let saving = false;
+  let request = 0;
+
+  // Plain text in this setting belongs to the retired single guidance button.
+  function phrasesFrom(raw) {
+    if (!raw?.startsWith('{"macroVersion":')) return defaults;
+    const config = JSON.parse(raw);
+    if (config.macroVersion !== 1 || !Array.isArray(config.phrases) ||
+        config.phrases.length !== inputs.length ||
+        !config.phrases.every(value => typeof value === 'string' && value.trim())) {
+      throw new Error('Invalid macro settings');
+    }
+    return config.phrases;
+  }
+  function displayMacros(raw) {
+    const phrases = phrasesFrom(raw);
+    phrases.forEach((text,index) => {
+      buttons[index].textContent = buttons[index].title = text;
+      if (!dirty) inputs[index].value = text;
+    });
+    if (!dirty) original = raw;
+    panel.disabled = false;
+    editorFields.disabled = false;
+  }
+  async function loadMacros() {
+    if (saving) return;
+    const current = ++request;
+    try {
+      const result = await db.from('order_payment_account').select('guidance').eq('id',1).single();
+      if (current !== request) return;
+      if (result.error) throw result.error;
+      displayMacros(result.data.guidance);
+    } catch {
+      if (current === request) feedback.textContent = '매크로를 불러오지 못했습니다. 메뉴를 다시 열어 주세요.';
+    }
+  }
+  editor.oninput = () => { dirty = true; feedback.textContent = ''; };
+  editor.onsubmit = async event => {
     event.preventDefault();
-    const guidance = guidanceField.value.trim();
-    if (saveGuidance.disabled) return;
-    if (!guidance) {
-      guidanceStatus.textContent = '안내 문구를 입력해 주세요.';
-      guidanceField.focus();
+    if (editorFields.disabled || saving) return;
+    const phrases = inputs.map(input => input.value.trim());
+    const empty = phrases.indexOf('');
+    if (empty >= 0) {
+      inputs[empty].focus();
+      feedback.textContent = '빈 문구를 입력해 주세요.';
       return;
     }
-    guidanceField.disabled = saveGuidance.disabled = true;
+    ++request;
+    saving = editorFields.disabled = true;
     try {
-      const {data,error} = await db.from('order_payment_account').update({guidance}).eq('id',1).select('guidance').single();
+      const guidance = JSON.stringify({macroVersion:1,phrases});
+      let update = db.from('order_payment_account').update({guidance}).eq('id',1);
+      update = original === null ? update.is('guidance',null) : update.eq('guidance',original);
+      const {data,error} = await update.select('guidance').maybeSingle();
       if (error) throw error;
-      guidanceField.value = data.guidance;
-      guidanceStatus.textContent = '안내 문구를 저장했습니다.';
+      if (!data) {
+        // Keep the edits, but require another explicit save against the latest version.
+        const latest = await db.from('order_payment_account').select('guidance').eq('id',1).single();
+        if (latest.error) throw latest.error;
+        displayMacros(latest.data.guidance);
+        original = latest.data.guidance;
+        feedback.textContent = '다른 관리자가 먼저 저장했습니다. 현재 입력한 문구로 적용하려면 다시 저장해 주세요.';
+        return;
+      }
+      dirty = false;
+      displayMacros(data.guidance);
+      feedback.textContent = '저장했습니다. 상담창에 적용되었습니다.';
     } catch {
-      guidanceStatus.textContent = '저장하지 못했습니다. 다시 시도해 주세요.';
-    } finally { guidanceField.disabled = saveGuidance.disabled = false; }
+      feedback.textContent = '매크로를 저장하지 못했습니다. 다시 시도해 주세요.';
+    } finally { saving = editorFields.disabled = false; }
   };
   let loaded = false;
   form.onsubmit = async event => {
@@ -49,7 +106,7 @@ export function setupAccountEditor(db) {
       status.textContent = '저장하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.';
     } finally { fields.disabled = false; }
   };
-  return async () => {
+  async function loadAccount() {
     if (loaded) return;
     fields.disabled = true;
     status.textContent = '계좌를 불러오는 중입니다.';
@@ -59,10 +116,9 @@ export function setupAccountEditor(db) {
       return;
     }
     for (const key of keys) form.elements[key].value = data[key];
-    guidanceField.value = data.guidance;
-    guidanceField.disabled = saveGuidance.disabled = false;
     loaded = true;
     fields.disabled = false;
     status.textContent = '';
-  };
+  }
+  return {loadAccount,loadMacros};
 }

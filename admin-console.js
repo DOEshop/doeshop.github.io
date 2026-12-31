@@ -1,7 +1,7 @@
 import {setupStatistics} from './admin-statistics.js?v=6';
 import {setupBoardAdmin} from './board-admin.js';
 
-import {setupAccountEditor} from './payment-account.js?v=3';
+import {setupAccountEditor} from './payment-account.js?v=4';
 
 import {setupOrderHistory} from './admin-order-history.js?v=11';
 
@@ -10,7 +10,7 @@ const titles = new Map([
 ]);
 
 export function setupAdminConsole(db) {
-  const loadAccount = setupAccountEditor(db);
+  const {loadAccount,loadMacros} = setupAccountEditor(db);
   const loadStatistics = setupStatistics(db);
   const loadOrders = setupOrderHistory(db);
   const loadBoard = setupBoardAdmin(db);
@@ -30,6 +30,7 @@ export function setupAdminConsole(db) {
     if (view === 'orders') loadOrders();
     if (view === 'stats') loadStatistics();
     if (view === 'payment') loadAccount();
+    if (view === 'payment' || view === 'inbox') void loadMacros();
     if (view === 'board') loadBoard();
     document.title = title + ' · DOEshop 관리자';
     for (const panel of panels) panel.hidden = panel.dataset.view !== view;
@@ -41,6 +42,9 @@ export function setupAdminConsole(db) {
   nav.hidden = false;
   document.getElementById('status').textContent = '';
   window.addEventListener('hashchange',render);
+  document.addEventListener('visibilitychange',() => {
+    if (!document.hidden && ['#inbox','#payment'].includes(location.hash)) void loadMacros();
+  });
   render();
   return {
     setCounts(total,pending) {
