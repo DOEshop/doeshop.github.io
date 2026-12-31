@@ -305,7 +305,7 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .reply-macros { position:absolute; z-index:3; }
 #macro-panel { width:224px; padding:12px; border:1px solid #d9d6c9; border-radius:12px; background:white; box-shadow:0 4px 14px #302a1610; }
 #macro-panel strong { display:block; margin-bottom:8px; }
-#compose #macro-panel button { width:100%; margin:5px 0 0; text-align:left; font-size:16px; padding-inline:8px; white-space:nowrap; }
+#compose #macro-panel button { width:100%; min-height:44px; margin:12px 0 0; text-align:left; font-size:16px; padding-inline:8px; white-space:nowrap; }
 #compose #macro-panel button:where(:not(#macro-account)) { color:#32352c; background:#fafbf7; }
 #compose #macro-panel button:where(:not(#macro-account)):is(:hover:enabled,:focus-visible) { background:#fff3d7; border-color:#bc954d; }
 @media(min-width:1620px) {
