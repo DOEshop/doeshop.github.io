@@ -232,3 +232,12 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 #history-daily-rows button[aria-pressed="true"] { background:#f6e6b9; color:#44310d; font-weight:700; }
 .history-list-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 #history-list-title { scroll-margin-top:6rem; }
+
+#history-content .stats-cards dd.history-game-counts { display:flex; gap:10px; font-size:.78rem; font-weight:500; color:#53564d; }
+.history-game-counts span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#ab523a; }
+.history-game-counts span + span::before { background:#477677; }
+.history-mobile-counts { display:none; }
+@media(max-width:760px) {
+  .history-game-column { display:none; }
+  .history-mobile-counts { display:block; white-space:nowrap; font-size:.72rem; color:#53564d; }
+}
