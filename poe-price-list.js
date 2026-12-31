@@ -2,7 +2,7 @@ import {projectUrl, publishableKey} from './inquiry-config.js';
 import {loadPublicSnapshot} from './poe-price-data.js?v=8';
 
 const status = document.getElementById('price-status');
-import {createCatalog} from './diablo-catalog.js?v=15';
+import {createCatalog} from './diablo-catalog.js?v=16';
 const groups = document.getElementById('price-list');
 const isPoe = groups.dataset.game === 'poe';
 const source = isPoe ? 'poe_prices' : 'diablo_prices';
