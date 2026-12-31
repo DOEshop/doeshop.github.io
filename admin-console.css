@@ -70,12 +70,16 @@ dialog::backdrop { background:#1d211b77; }
   .category-rows button { padding:5px; }
   .mast .shell { gap:10px; }
 }
-.inbox-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.admin-view-heading { display:contents; }
+.admin-view-heading:has(#sound-settings:not([hidden])) { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.admin-view-heading:has(#sound-settings:not([hidden])) h1,.admin-view-heading #sound-settings { margin:0; }
+.room-list-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.room-list-heading h2 { margin:0; }
+.room-list-heading #pending { white-space:nowrap; font-size:.88rem; }
 .sound-volume { display:inline-flex; align-items:center; gap:8px; max-width:100%; font-size:.9rem; }
 .sound-volume label { margin:0; white-space:nowrap; }
 .sound-volume input[type=range] { width:clamp(80px,16vw,135px); min-height:32px; margin:0; padding:0; accent-color:#825c20; cursor:pointer; }
 #soundVolumeValue { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums; }
-.inbox-tools #pending { margin-right:auto; }
 .inbox-columns { display:grid; grid-template-columns:minmax(245px,.85fr) minmax(0,1.5fr); align-items:start; gap:14px; }
 .inbox-columns .surface { min-width:0; padding:16px; }
 .room-filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -151,7 +155,7 @@ dialog::backdrop { background:#1d211b77; }
 @media (min-width:901px) and (max-height:680px) {
   .layout main:has([data-view="inbox"]:not([hidden])) { padding-top:10px; }
   main:has([data-view="inbox"]:not([hidden])) h1 { font-size:28px; margin-bottom:8px; }
-  .inbox-tools { margin-bottom:6px; }
+  .admin-view-heading:has(#sound-settings:not([hidden])) { margin-bottom:8px; }
 }
 
 button.copy-game-id { max-width:100%; min-height:0; padding:2px 5px; border:1px solid transparent; background:transparent; color:inherit; font:inherit; font-weight:650; text-decoration:underline dotted; text-underline-offset:3px; cursor:pointer; overflow-wrap:anywhere; }

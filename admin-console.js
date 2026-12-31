@@ -21,6 +21,9 @@ export function setupAdminConsole(db) {
     const view = titles.has(fragment) ? fragment : 'home';
     const title = titles.get(view);
     document.getElementById('heading').textContent = title;
+    const soundSettings = document.getElementById('sound-settings');
+    soundSettings.hidden = view !== 'inbox';
+    if (soundSettings.hidden) soundSettings.open = false;
     const statsTabs = document.getElementById('stats-tabs');
     statsTabs.hidden = view !== 'orders' && view !== 'stats';
     for (const link of statsTabs.querySelectorAll('a')) {
