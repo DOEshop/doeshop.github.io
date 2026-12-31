@@ -17,6 +17,11 @@ export function setupOrderHistory(db) {
   let orders = [];
   let visible = [];
   let shown = 0;
+  let periodDates = [];
+  const dayMs = 86400000;
+  const koreaOffset = 9 * 3600000;
+  const dayKey = timestamp => new Date(timestamp + koreaOffset).toISOString().slice(0,10);
+  const emptyDay = () => ({count:0,amount:0,sent:0});
 
   function showMore() {
     const batch = visible.slice(shown,shown+25);
@@ -83,20 +88,42 @@ export function setupOrderHistory(db) {
   }
 
   function totals() {
-    const priced = visible.filter(item => item.amount !== null);
-    byId('history-count').textContent = won.format(visible.length)+'건';
-    byId('history-amount').textContent = won.format(priced.reduce((sum,item)=>sum+item.amount,0))+'원';
-    let sentAmount = 0;
+    const daily = new Map(periodDates.map(day => [day,emptyDay()]));
     let excludedAmount = 0;
-    for (const item of priced) {
-      if (!item.sent) continue;
-      if (item.duplicate) excludedAmount += item.amount;
-      else sentAmount += item.amount;
+    let unpriced = 0;
+    let pending = 0;
+    for (const item of visible) {
+      const day = dayKey(Date.parse(item.created_at));
+      if (!daily.has(day)) daily.set(day,emptyDay());
+      const bucket = daily.get(day);
+      bucket.count++;
+      if (!item.sent) pending++;
+      if (item.amount === null) { unpriced++; continue; }
+      bucket.amount += item.amount;
+      if (item.sent && item.duplicate) excludedAmount += item.amount;
+      if (item.sent && !item.duplicate) bucket.sent += item.amount;
     }
+
+    const total = emptyDay();
+    const rows = [...daily.keys()].sort().reverse().map(day => {
+      const bucket = daily.get(day);
+      total.count += bucket.count;
+      total.amount += bucket.amount;
+      total.sent += bucket.sent;
+      const tr = document.createElement('tr');
+      const dateCell = element('th',day.replaceAll('-','.'));
+      dateCell.scope = 'row';
+      tr.append(dateCell,element('td',won.format(bucket.count)+'건'),
+        element('td',won.format(bucket.amount)+'원'),element('td',won.format(bucket.sent)+'원'));
+      return tr;
+    });
+    byId('history-daily-rows').replaceChildren(...rows);
+    byId('history-count').textContent = won.format(total.count)+'건';
+    byId('history-amount').textContent = won.format(total.amount)+'원';
+    byId('history-sent-amount').textContent = won.format(total.sent)+'원';
     byId('history-excluded-amount').textContent = won.format(excludedAmount)+'원';
-    byId('history-sent-amount').textContent = won.format(sentAmount)+'원';
-    byId('history-quote').textContent = won.format(visible.filter(item=>item.amount === null).length)+'건';
-    byId('history-pending').textContent = won.format(visible.filter(item=>!item.sent).length)+'건';
+    byId('history-quote').textContent = won.format(unpriced)+'건';
+    byId('history-pending').textContent = won.format(pending)+'건';
   }
 
   async function load() {
@@ -104,8 +131,8 @@ export function setupOrderHistory(db) {
     const days = Number(byId('history-period').value);
     byId('history-content').hidden = true;
     status.textContent = '주문 이력을 불러오는 중입니다.';
-    const start = new Date();
-    start.setTime(Math.floor((start.getTime()+9*3600000)/86400000)*86400000-9*3600000-(days-1)*86400000);
+    const today = Math.floor((Date.now()+koreaOffset)/dayMs)*dayMs-koreaOffset;
+    const start = new Date(today-(days-1)*dayMs);
     const result = [];
     let before;
     try {
@@ -136,6 +163,7 @@ export function setupOrderHistory(db) {
         if (data.length < 100) break;
         before = data.at(-1).id;
       }
+      periodDates = Array.from({length:days},(_,i) => dayKey(today-i*dayMs));
       orders = result;
       filter();
       byId('history-content').hidden = false;
