@@ -236,10 +236,14 @@ body > header { flex:none; }
 .catalog-row[hidden] { display:none; }
 #search-empty { margin-block:1rem; color:#c6c6c8; }
 @media (max-width:767px) {
-  .catalog-tools { --filter-height:44px; grid-template-columns:minmax(0,1fr) 44px; column-gap:36px; }
-  #search-toggle { display:grid; place-items:center; width:44px; cursor:pointer; }
+  .catalog-tools { --filter-height:34px; grid-template-columns:minmax(0,1fr) 38px; gap:4px 16px; }
+  .catalog-tools .category-links { gap:5px; padding-bottom:7px; }
+  .catalog-tools .category-links:empty { min-height:calc(var(--filter-height) + 9px); }
+  .category-links button { padding:3px 9px; font-size:.8125rem; line-height:1.25; }
+  #search-toggle svg { width:17px; height:17px; }
+  #search-toggle { display:grid; place-items:center; width:100%; padding:0; cursor:pointer; }
   #search-toggle[aria-expanded="true"] { color:#ffda83; border-color:#ffda83; }
-  #catalog-search { grid-column:1/-1; font-size:16px; }
+  #catalog-search { grid-column:1/-1; margin-top:0; padding-block:4px; font-size:16px; }
   #search-toggle[aria-expanded="false"] + #catalog-search { display:none; }
 }
 
