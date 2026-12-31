@@ -23,10 +23,17 @@ export function setupAccountEditor(db) {
   function phrasesFrom(raw) {
     if (!raw?.startsWith('{"macroVersion":')) return defaults;
     const config = JSON.parse(raw);
-    if (config.macroVersion !== 1 || !Array.isArray(config.phrases) ||
+    if (![1,2].includes(config.macroVersion) || !Array.isArray(config.phrases) ||
         config.phrases.length !== inputs.length ||
         !config.phrases.every(value => typeof value === 'string' && value.trim())) {
       throw new Error('Invalid macro settings');
+    }
+    if (config.macroVersion === 1) {
+      const thanks = config.phrases.indexOf('감사합니다.');
+      const friend = config.phrases.indexOf('친구추가 드렸습니다.');
+      if (thanks >= 0 && friend > thanks) {
+        [config.phrases[thanks],config.phrases[friend]] = [config.phrases[friend],config.phrases[thanks]];
+      }
     }
     return config.phrases;
   }
@@ -66,7 +73,7 @@ export function setupAccountEditor(db) {
     ++request;
     saving = editorFields.disabled = true;
     try {
-      const guidance = JSON.stringify({macroVersion:1,phrases});
+      const guidance = JSON.stringify({macroVersion:2,phrases});
       let update = db.from('order_payment_account').update({guidance}).eq('id',1);
       update = original === null ? update.is('guidance',null) : update.eq('guidance',original);
       const {data,error} = await update.select('guidance').maybeSingle();
