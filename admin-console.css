@@ -303,19 +303,23 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 
 .conversation-panel { position:relative; }
 .reply-macros { position:absolute; z-index:3; }
-#macro-panel { width:174px; padding:12px; border:1px solid #d9d6c9; border-radius:12px; background:white; box-shadow:0 4px 14px #302a1610; }
+#macro-panel { width:224px; padding:12px; border:1px solid #d9d6c9; border-radius:12px; background:white; box-shadow:0 4px 14px #302a1610; }
 #macro-panel strong { display:block; margin-bottom:8px; }
-#compose #macro-panel button { width:100%; margin:5px 0 0; text-align:left; font-size:13px; padding-inline:7px; white-space:nowrap; }
+#compose #macro-panel button { width:100%; margin:5px 0 0; text-align:left; font-size:16px; padding-inline:8px; white-space:nowrap; }
 #compose #macro-panel button:where(:not(#macro-account)) { color:#32352c; background:#fafbf7; }
 #compose #macro-panel button:where(:not(#macro-account)):is(:hover:enabled,:focus-visible) { background:#fff3d7; border-color:#bc954d; }
 @media(min-width:1620px) {
   .reply-macros { top:0; left:calc(100% + 15px); }
+  #macro-panel { width:min(224px,calc(50vw - 634px)); padding-inline:8px; }
   #compose #macro-toggle { display:none; }
+}
+@media(min-width:1620px) and (max-width:1659.98px) {
+  #compose #macro-panel button { font-size:15px; padding-inline:4px; }
 }
 @media(max-width:1619.98px) {
   #compose { position:relative; }
   .reply-macros { top:0; right:0; }
   #compose #macro-toggle { padding:1px 9px; line-height:1.4; font-size:.82rem; color:#604d24; background:#fff4d8; border-color:#cbb678; }
-  #macro-panel { display:none; position:absolute; bottom:calc(100% + 5px); right:0; max-height:48dvh; overflow-y:auto; }
+  #macro-panel { max-width:calc(100vw - 48px); display:none; position:absolute; bottom:calc(100% + 5px); right:0; max-height:48dvh; overflow-y:auto; }
   #macro-toggle[aria-expanded="true"] + #macro-panel { display:block; }
 }
