@@ -254,3 +254,13 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   #history-daily-rows td:nth-last-child(2)::before { content:'주문 금액'; }
   #history-daily-rows td:last-child::before { content:'입금 안내 전송액'; }
 }
+
+.visit-daily { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+.visit-daily table { border-collapse:separate; border-spacing:0; }
+.visit-daily th[scope="colgroup"] { text-align:center; border-left:1px solid #d9d9ce; }
+.visit-daily .order-heading { background:#f4ebd5; color:#634c1e; }
+.visit-daily tbody td:nth-last-child(-n+3) { background:#fffdf7; }
+.visit-daily tbody td:nth-last-child(3) { font-weight:700; }
+@media(max-width:760px) {
+  .visit-daily .visit-date,.visit-daily tbody th { position:sticky; left:0; z-index:1; background:#faf9f5; box-shadow:1px 0 #d6d6cb; }
+}

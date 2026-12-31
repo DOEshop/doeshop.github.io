@@ -1,3 +1,33 @@
+import {parseOrder} from './order-review.js?v=7';
+
+const emptyCounts = () => ({diablo:0,poe:0,mobile:0,pc:0,unknown:0});
+const koreaDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+
+async function loadDailyOrders(db, days, isCurrent) {
+  const counts = new Map(days.map(row => [row.day,emptyCounts()]));
+  const start = days.at(-1).day+'T00:00:00+09:00';
+  const end = new Date(Date.parse(days[0].day+'T00:00:00+09:00')+86400000).toISOString();
+  let before;
+  while (isCurrent()) {
+    let query = db.from('inquiry_messages').select('id,game,sender,customer,body,created_at')
+      .or('body.like.POE2 주문*,body.like.디아블로4 주문*,body.like.디아블로 주문*')
+      .is('payment_for',null).gte('created_at',start).lt('created_at',end)
+      .order('id',{ascending:false}).limit(200);
+    if (before) query = query.lt('id',before);
+    const {data,error} = await query;
+    if (error) throw error;
+    for (const row of data) {
+      if (row.sender !== row.customer || !/^(디아블로4?|POE2) 주문\n/.test(row.body) || !row.body.includes('\n\n주문 정보\n')) continue;
+      const bucket = counts.get(koreaDay.format(new Date(row.created_at)));
+      bucket[row.game]++;
+      bucket[parseOrder(row.body)?.device || 'unknown']++;
+    }
+    if (data.length < 200) break;
+    before = data.at(-1).id;
+  }
+  return counts;
+}
+
 export function setupStatistics(db) {
   const byId = id => document.getElementById(id);
   const period = byId('stats-period');
@@ -41,7 +71,18 @@ export function setupStatistics(db) {
       const {data,error} = await db.rpc('shop_daily_device_stats',{days_back:days});
       if (request !== generation) return;
       if (error || !data?.length) throw new Error();
+      let dailyOrders;
+      try {
+        dailyOrders = await loadDailyOrders(db,data,() => request === generation);
+      } catch { /* Keep visit totals available if the breakdown cannot be loaded. */ }
+      if (request !== generation) return;
       const today = data[0];
+      if (dailyOrders) {
+        for (const row of data) {
+          const counts = dailyOrders.get(row.day);
+          row.orders = counts.diablo + counts.poe;
+        }
+      }
       for (const key of ['visitors','views','rooms','orders']) byId('today-'+key).textContent = format.format(today[key]);
       byId('stats-rows').replaceChildren(...data.map(row => {
         const tr = document.createElement('tr');
@@ -51,10 +92,15 @@ export function setupStatistics(db) {
           cell.textContent = key==='day' ? row.day.slice(5).replace('-','.') : format.format(row[key]);
           tr.append(cell);
         }
+        const counts = dailyOrders?.get(row.day);
+        for (const labels of [[['디아4','diablo'],['POE2','poe']],[['모바일','mobile'],['PC','pc'],['미분류','unknown']]]) {
+          const cell = tr.insertCell();
+          cell.textContent = counts ? labels.map(([label,key]) => label+' '+format.format(counts[key])).join(' · ') : '—';
+        }
         return tr;
       }));
       byId('stats-content').hidden = false;
-      message.textContent = '갱신 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
+      message.textContent = !dailyOrders ? '주문 세부 집계를 불러오지 못했습니다. 새로고침해 주세요.' : '갱신 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
     } catch {
       if (request !== generation) return;
       byId('stats-content').hidden = true;
