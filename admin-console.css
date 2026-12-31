@@ -264,8 +264,8 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .visit-daily tbody :is(th,td):is(:nth-child(1),:nth-child(5),:nth-child(8),:nth-child(9)) {
   border-right:1px solid #cfd1c5;
 }
-.visit-daily thead tr:nth-child(2) th:is(:nth-child(9),:nth-child(11)),
-.visit-daily tbody td:is(:nth-child(10),:nth-child(12)) { border-right:1px solid #e0dccf; }
+.visit-daily thead tr:nth-child(2) th:is(:nth-child(9),:nth-child(12)),
+.visit-daily tbody td:is(:nth-child(10),:nth-child(13)) { border-right:1px solid #e0dccf; }
 .visit-daily tbody tr:last-child > * { border-bottom:0; }
 .visit-daily .order-heading { background:#f4ebd5; color:#634c1e; }
 .visit-daily tbody td:nth-last-child(-n+6) { background:#fffdf7; }

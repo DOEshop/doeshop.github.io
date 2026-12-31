@@ -93,7 +93,7 @@ export function setupStatistics(db) {
           tr.append(cell);
         }
         const counts = dailyOrders?.get(row.day);
-        for (const key of ['diablo','poe','mobile','pc','unknown']) {
+        for (const key of ['mobile','pc','unknown','diablo','poe']) {
           const cell = tr.insertCell();
           cell.textContent = counts ? format.format(counts[key]) : '—';
         }
