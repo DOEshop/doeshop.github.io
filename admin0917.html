@@ -6,9 +6,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox35"><link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox36"><link rel="stylesheet" href="board.css">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console55"></script></head>
+<script type="module" src="inquiry.js?v=console56"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#stats">통계</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
@@ -97,6 +97,7 @@
       <div class="room-filters"><label>게임<select id="room-game"><option value="">전체 게임</option><option value="diablo">디아블로4</option><option value="poe">POE2</option></select></label>
       <label>답변 상태<select id="room-state"><option value="">전체 상태</option><option value="pending">미답변</option><option value="answered">답변 완료</option></select></label></div>
       <div class="queue-actions"><p id="room-count" role="status">목록을 불러오는 중입니다.</p><button id="next-pending" type="button" disabled>다음 미답변</button><button id="delete-room" type="button" disabled>선택 상담 삭제</button></div><p id="delete-status" role="status"></p><div id="rooms"></div>
+      <nav class="queue-pages" aria-label="상담 목록 페이지"><button type="button" id="room-prev" disabled>이전</button><span id="room-page" aria-live="polite">1페이지</span><button type="button" id="room-next" disabled>다음</button></nav>
     </section>
     <section class="surface conversation-panel" aria-label="선택한 상담">
       <p id="chat-status" role="status">목록에서 답장할 상담을 선택하세요.</p>

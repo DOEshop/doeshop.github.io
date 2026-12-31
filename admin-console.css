@@ -298,3 +298,5 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   #history-content .stats-scroll thead tr:nth-child(2) th:is(:first-child,:nth-child(4),:nth-child(6)),
   #history-daily-rows tr > :is(:first-child,:nth-child(2),:nth-child(5),:nth-child(7),:nth-child(8)) { border-right:1px solid #d6d7cc; }
 }
+
+.queue-pages { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:8px; font-size:.88rem; }

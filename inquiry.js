@@ -446,7 +446,7 @@ async function start() {
     chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
   });
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=7');
+    const {setupInbox} = await import('./staff-inbox.js?v=8');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
@@ -631,7 +631,10 @@ async function start() {
     channel.on('postgres_changes',changes,event => receive(event.new))
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'inquiry_messages'},event => {
         const id = String(event.old.id);
-        if (!el('messages').querySelector('[data-id="' + id + '"]') && !inbox?.hasLatest(id)) return;
+        if (!el('messages').querySelector('[data-id="' + id + '"]') && !inbox?.hasLatest(id)) {
+          if (admin) inbox.invalidate();
+          return;
+        }
         clearTimeout(deleteTimer);
         deleteTimer = setTimeout(sync,120);
       }).subscribe(state => {
@@ -655,7 +658,9 @@ async function start() {
     if (document.hidden) recoveryAnchor ??= newest;
     else recover();
   });
-  // Load even when a network blocks WebSockets. Reconcile again after joining.
-  await recover();
+  // A successful subscription loads the inbox once. Keep HTTP available on networks that block WebSockets.
+  if (admin) {
+    setTimeout(() => { if (!connected && !recovering) void recover(); },600);
+  } else await recover();
 }
 start().catch(() => status('상담 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'));

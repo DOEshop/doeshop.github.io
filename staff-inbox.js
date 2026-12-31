@@ -5,20 +5,39 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   const input = el('compose').elements.body;
   const drafts = new Map();
   let records = [];
-  let initialized = false;
-  let previews = new Map();
+  const size = 100;
+  let loaded = [];
+  let page = 0;
+  let cursor = null;
+  let pageStarts = [null];
+  let more = false;
   let selected = '';
-  let loading = false;
   let generation = 0;
-  let refreshQueued = false;
+  let busy = false;
+  let inFlight;
+  let searchTimer;
+  let refreshTimer;
+  let countTimer;
+  let countRequest = 0;
+  let latestPending;
+  const arrivals = new Map();
+  const duringRead = new Map();
+  const notified = new Set();
+  const filters = () => ({
+    game_filter:el('room-game').value, state_filter:el('room-state').value,
+    search_term:el('room-search').value.trim().toLowerCase()
+  });
+  let criteria = filters();
   let deleting = false;
   let savingMark = false;
   const mark = el('answer-mark');
   const markStatus = el('answer-feedback');
   function invalidate() {
-    generation++;
-    if (loading) refreshQueued = true;
-    else void refresh();
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(async () => {
+      if (inFlight) await inFlight;
+      void refresh();
+    },120);
   }
   const remove = el('delete-room');
   let signature;
@@ -82,12 +101,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
   }
 
   function render(filtersChanged = false) {
-    const game = el('room-game').value;
-    const state = el('room-state').value;
-    const search = el('room-search').value.trim().toLowerCase();
-    const visible = records.filter(row => (!game || row.game === game) &&
-      (!state || row.unanswered === (state === 'pending')) &&
-      (!search || row.customer.includes(search) || row.preview.toLowerCase().includes(search)));
+    const visible = records;
     if (selected && !(filtersChanged ? visible : records).some(row => keyOf(row) === selected)) choose(null);
     const currentIndex = visible.findIndex(row => keyOf(row) === selected);
     nextPending = [...visible.slice(currentIndex + 1),...visible.slice(0,Math.max(0,currentIndex))]
@@ -99,7 +113,11 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
       active && !active.unanswered ? '✓ 답변 완료' : '✓ 답변 완료 처리';
     el('next-pending').disabled = !nextPending;
     const next = JSON.stringify([selected, visible.map(row => [keyOf(row),row.latest,row.unanswered,row.time])]);
-    el('room-count').textContent = visible.length ? '상담 ' + visible.length + '건' : '조건에 맞는 상담이 없습니다.';
+    el('room-count').textContent = busy ? '상담 목록을 불러오는 중입니다.' :
+      visible.length ? '이 페이지 상담 '+visible.length+'건' : '조건에 맞는 상담이 없습니다.';
+    el('room-prev').disabled = busy || page === 0;
+    el('room-next').disabled = busy || (!more && (page+1)*size >= loaded.length);
+    el('room-page').textContent = (page+1)+'페이지';
     if (next === signature) return;
     signature = next;
     const focused = rooms.contains(document.activeElement) ? document.activeElement.dataset.key : null;
@@ -137,7 +155,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     el('room-state').value = 'pending';
     el('room-game').value = '';
     el('room-search').value = '';
-    render(true);
+    resetFilters();
   });
   mark.onclick = async () => {
     const row = records.find(item => keyOf(item) === selected);
@@ -156,8 +174,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
       if (current?.latest === row.latest) {
         current.manually_completed = done;
         current.unanswered = !done;
-        records.sort((a,b) => Number(b.unanswered)-Number(a.unanswered) || b.latest-a.latest);
-        publish();
+        showPage();
       }
     } catch (error) {
       if (key === selected) markStatus.textContent = error.message === 'room_changed'
@@ -184,11 +201,11 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
         room_game:row.game, room_customer:row.customer, last_seen:row.latest
       });
       if (error) throw error;
-      generation++;
-      records = records.filter(item => keyOf(item) !== key || item.latest > row.latest);
+      arrivals.delete(key);
+      loaded = loaded.filter(item => keyOf(item) !== key || item.latest > row.latest);
       if (selected === key) choose(null);
       drafts.delete(key);
-      render();
+      showPage();
       status.textContent = label + ' 상담을 삭제했습니다.';
     } catch (error) {
       status.textContent = error.message === 'room_changed'
@@ -197,81 +214,151 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     } finally {
       deleting = false;
       remove.disabled = !selected;
-      if (loading) refreshQueued = true;
-      else await refresh();
+      await refresh();
     }
   };
-  function publish() {
-    const pending = records.filter(row => row.unanswered).length;
-    consoleView.setCounts(records.length,pending);
-    el('pending').textContent = '미답변 ' + pending + '건';
+  function showPage() {
+    page = Math.min(page,Math.max(0,Math.ceil(loaded.length/size)-1));
+    records = loaded.slice(page*size,(page+1)*size).sort((a,b) =>
+      Number(b.unanswered)-Number(a.unanswered) || b.latest-a.latest);
     render();
   }
+  function matches(row) {
+    return (!criteria.game_filter || row.game === criteria.game_filter) &&
+      (!criteria.state_filter || row.unanswered === (criteria.state_filter === 'pending')) &&
+      (!criteria.search_term || row.customer.includes(criteria.search_term) ||
+       row.preview.toLowerCase().includes(criteria.search_term));
+  }
+  function mergeArrivals() {
+    if (!arrivals.size) return;
+    const result = new Map(loaded.map(row => [keyOf(row),row]));
+    for (const [key,row] of arrivals) {
+      if (result.get(key)?.latest > row.latest) continue;
+      if (matches(row)) result.set(key,row);
+      else result.delete(key);
+    }
+    loaded = [...result.values()].sort((a,b) => b.latest-a.latest);
+    arrivals.clear();
+  }
+  async function updateCounts() {
+    const request = ++countRequest;
+    const {data,error} = await db.rpc('staff_inbox_totals');
+    if (error) throw error;
+    if (request !== countRequest) return;
+    consoleView.setCounts(data.total,data.pending);
+    el('pending').textContent = '미답변 '+data.pending+'건';
+    if (latestPending !== undefined && data.latest_pending > latestPending &&
+        !notified.has(data.latest_pending)) {
+      notified.add(data.latest_pending);
+      onMissedMessage?.();
+    }
+    latestPending = Math.max(latestPending || 0,data.latest_pending);
+  }
   function receive(message) {
+    if (notified.has(message.id) || loaded.some(row => keyOf(row) === keyOf(message) && row.latest >= message.id)) return false;
+    notified.add(message.id);
+    if (notified.size > 512) notified.delete(notified.values().next().value);
     const key = keyOf(message);
-    const previous = records.find(row => keyOf(row) === key);
-    if (previous && previous.latest >= message.id) return false;
-    if (loading) { generation++; refreshQueued = true; }
-    if (previous) previews.delete(previous.latest);
-    previews.set(message.id,message);
-    const payment = message.payment_for || paymentDetails(message,message.customer);
-    records = records.filter(row => keyOf(row) !== key);
-    records.push({game:message.game,customer:message.customer,latest:message.id,
+    const row = {game:message.game,customer:message.customer,latest:message.id,
       unanswered:message.sender === message.customer,time:message.created_at,
-      preview:payment ? '입금 계좌를 전송했습니다.' : message.body});
-    records.sort((a,b) => Number(b.unanswered)-Number(a.unanswered) || b.latest-a.latest);
-    publish();
+      preview:message.payment_for || paymentDetails(message,message.customer) ? '입금 계좌를 전송했습니다.' : message.body};
+    if (!(arrivals.get(key)?.latest > row.latest)) arrivals.set(key,row);
+    if (busy) duringRead.set(key,row);
+    if (!page) {
+      mergeArrivals();
+      if (pageStarts.length === 1 && loaded.length > size) {
+        loaded.length = size;
+        cursor = loaded.at(-1).latest;
+        more = true;
+      }
+    } else {
+      const index = loaded.findIndex(item => keyOf(item) === key);
+      if (index >= 0 && loaded[index].latest < row.latest) {
+        if (matches(row)) loaded[index] = row;
+        else loaded.splice(index,1);
+      }
+    }
+    showPage();
+    clearTimeout(countTimer);
+    countTimer = setTimeout(() => updateCounts().catch(invalidate),250);
     return true;
   }
-  async function refresh() {
-    if (loading) return;
-    const started = generation;
-    loading = true;
+  async function readPage(before,index,append) {
+    const request = ++generation;
+    busy = true;
+    duringRead.clear();
+    render();
+    let failed = false;
     try {
-      const rows = [];
-      let before;
-      for (;;) {
-        let query = db.from('staff_inquiry_queue').select('game,customer,latest,unanswered,manually_completed')
-          .order('latest',{ascending:false}).limit(200);
-        if (before !== undefined) query = query.lt('latest',before);
-        const result = await query;
-        if (result.error) throw result.error;
-        rows.push(...result.data);
-        if (result.data.length < 200) break;
-        before = result.data.at(-1).latest;
-      }
-      const missing = rows.map(row => row.latest).filter(id => !previews.has(id));
-      for (let i = 0; i < missing.length; i += 100) {
-        const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for').in('id',missing.slice(i,i+100));
-        if (result.error) throw result.error;
-        for (const msg of result.data) previews.set(msg.id,msg);
-      }
-      if (started !== generation) return;
-      previews = new Map(rows.filter(row => previews.has(row.latest)).map(row => [row.latest,previews.get(row.latest)]));
-      const known = new Map(records.map(row => [keyOf(row),row.latest]));
-      const missed = initialized && rows.some(row => row.unanswered && row.latest > (known.get(keyOf(row)) ?? 0));
-      initialized = true;
-      records = rows.map(row => {
-        const message = previews.get(row.latest);
-        const payment = message && (message.payment_for || paymentDetails(message,row.customer));
-        return {...row,preview:payment ? '입금 계좌를 전송했습니다.' : message?.body || '',time:message?.created_at};
-      }).sort((a,b) => Number(b.unanswered) - Number(a.unanswered));
-      publish();
-      if (missed) onMissedMessage?.();
+      const {data,error} = await db.rpc('staff_inbox_page',{before_id:before,...criteria});
+      if (request !== generation) return;
+      if (error) throw error;
+      const prefix = append ? loaded : loaded.slice(0,index*size);
+      const keys = new Set(prefix.map(keyOf));
+      loaded = prefix.concat(data.rows.filter(row => !keys.has(keyOf(row))));
+      cursor = data.rows.at(-1)?.latest ?? before;
+      more = data.more;
+      page = index;
+      pageStarts.length = index+1;
+      pageStarts[index] = before;
+      for (const [key,row] of duringRead) arrivals.set(key,row);
+      mergeArrivals();
+      showPage();
       return true;
     } catch {
-      el('room-count').textContent = '상담 목록을 갱신하지 못했습니다. 잠시 후 다시 시도합니다.';
+      failed = true;
       return false;
     } finally {
-      loading = false;
-      if (refreshQueued) { refreshQueued = false; await refresh(); }
+      if (request === generation) {
+        busy = false;
+        render();
+        if (failed) el('room-count').textContent = '상담 목록을 불러오지 못했습니다. 다시 시도해 주세요.';
+      }
     }
   }
-  el('room-search').oninput = () => render(true);
-  el('room-game').onchange = el('room-state').onchange = () => render(true);
+  function refresh() {
+    if (inFlight) return inFlight;
+    const before = pageStarts[page] ?? (page ? loaded[page*size-1]?.latest : null);
+    inFlight = Promise.all([readPage(before,page,false),updateCounts()])
+      .then(([ok]) => ok).catch(() => false).finally(() => { inFlight = null; });
+    return inFlight;
+  }
+  function resetFilters() {
+    clearTimeout(searchTimer);
+    criteria = filters();
+    page = 0;
+    loaded = [];
+    records = [];
+    arrivals.clear();
+    more = false;
+    cursor = null;
+    pageStarts = [null];
+    void readPage(null,0,false);
+  }
+  el('room-search').oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(resetFilters,250);
+  };
+  el('room-game').onchange = el('room-state').onchange = resetFilters;
+  el('room-prev').onclick = () => {
+    if (busy || !page) return;
+    page--;
+    if (!page) mergeArrivals();
+    showPage();
+    rooms.scrollTop = 0;
+  };
+  el('room-next').onclick = async () => {
+    if (busy) return;
+    const next = page+1;
+    if (next*size < loaded.length && (!more || (next+1)*size <= loaded.length)) {
+      page = next;
+      showPage();
+    } else if (more) await readPage(cursor,next,true);
+    rooms.scrollTop = 0;
+  };
   return {
     refresh,receive,invalidate,
-    hasLatest(id) { return records.some(row => String(row.latest) === id); },
+    hasLatest(id) { return loaded.some(row => String(row.latest) === id); },
     get selected() { return selected; },
     clearSentDraft(key,body) {
       if (drafts.get(key)?.trim() === body) drafts.delete(key);
