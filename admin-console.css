@@ -267,9 +267,9 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 
 .visit-daily tbody td:is(:nth-last-child(5),:nth-last-child(3)) { border-left:1px solid #e7e3d7; }
 @media(min-width:761px) {
-  .visit-daily table { table-layout:fixed; font-size:clamp(.8rem,1.1vw,.94rem); }
+  .visit-daily table { font-size:clamp(.8rem,1.1vw,.94rem); }
   .visit-daily :is(th,td) { white-space:normal; overflow-wrap:anywhere; padding:8px 3px; }
-  .visit-daily th { word-break:keep-all; }
+  .visit-daily th { white-space:nowrap; }
 }
 @media(min-width:761px) and (max-width:1050px) {
   .layout:has(.visit-daily):has([data-view="stats"]:not([hidden])) { display:block; }
