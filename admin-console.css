@@ -280,7 +280,17 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   .visit-daily th { white-space:nowrap; }
 }
 @media(min-width:761px) and (max-width:1050px) {
-  .layout:has(.visit-daily):has([data-view="stats"]:not([hidden])) { display:block; }
-  .layout:has([data-view="stats"]:not([hidden])) #admin-nav { display:flex; position:static; flex-wrap:wrap; gap:4px; padding:12px 0; }
-  .layout:has([data-view="stats"]:not([hidden])) #admin-nav p { display:none; }
+  .layout:has(:is([data-view="stats"],[data-view="orders"]):not([hidden])) { display:block; }
+  .layout:has(:is([data-view="stats"],[data-view="orders"]):not([hidden])) #admin-nav { display:flex; position:static; flex-wrap:wrap; gap:4px; padding:12px 0; }
+  .layout:has(:is([data-view="stats"],[data-view="orders"]):not([hidden])) #admin-nav p { display:none; }
+}
+
+@media(min-width:761px) {
+  #history-content .stats-scroll table { border-collapse:separate; border-spacing:0; font-size:clamp(.8rem,1.08vw,.95rem); }
+  #history-content .stats-scroll :is(th,td) { text-align:center; padding:8px 4px; }
+  #history-content .stats-scroll thead th[rowspan]:nth-last-child(-n+2),
+  #history-daily-rows td:nth-last-child(-n+2) { text-align:right; }
+  #history-content .stats-scroll thead tr:first-child th:not(:last-child),
+  #history-content .stats-scroll thead tr:nth-child(2) th:is(:first-child,:nth-child(4),:last-child),
+  #history-daily-rows tr > :is(:first-child,:nth-child(2),:nth-child(5),:nth-child(7),:nth-child(8)) { border-right:1px solid #d6d7cc; }
 }

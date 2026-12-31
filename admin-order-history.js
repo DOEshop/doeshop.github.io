@@ -146,8 +146,8 @@ export function setupOrderHistory(db) {
       breakdown.className = 'history-mobile-counts';
       const devices = element('small','모바일 '+won.format(bucket.mobile)+' · PC '+won.format(bucket.pc)+' · 미분류 '+won.format(bucket.unknown));
       devices.className = 'history-mobile-counts';
-      countCell.append(breakdown,devices);
-      const detailCells = [bucket.diablo,bucket.poe,bucket.mobile,bucket.pc,bucket.unknown].map(count => {
+      countCell.append(devices,breakdown);
+      const detailCells = [bucket.mobile,bucket.pc,bucket.unknown,bucket.diablo,bucket.poe].map(count => {
         const cell = element('td',won.format(count)+'건');
         cell.className = 'history-game-column';
         return cell;
