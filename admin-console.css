@@ -250,9 +250,12 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   #history-content .stats-scroll thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
   #history-daily-rows tr { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; background:white; border:1px solid #dadbd3; border-radius:8px; padding:8px; margin-bottom:6px; }
   #history-daily-rows :is(td,th) { border:0; padding:2px; }
-  #history-daily-rows td:nth-last-child(-n+2) { grid-column:1/-1; display:flex; justify-content:space-between; }
-  #history-daily-rows td:nth-last-child(2)::before { content:'주문 금액'; }
-  #history-daily-rows td:last-child::before { content:'입금 안내 전송액'; }
+  #history-daily-rows td:nth-last-child(-n+4) { grid-column:1/-1; display:flex; justify-content:space-between; }
+  #history-daily-rows td:nth-last-child(4)::before { content:'주문 금액'; }
+  #history-daily-rows td:nth-last-child(3) { margin-top:4px; border-top:1px solid #dadbd3; font-weight:700; }
+  #history-daily-rows td:nth-last-child(3)::before { content:'입금 안내 전송액 · 총액'; }
+  #history-daily-rows td:nth-last-child(2)::before { content:'디아4'; }
+  #history-daily-rows td:last-child::before { content:'POE2'; }
 }
 
 .visit-daily { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
@@ -289,8 +292,9 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
   #history-content .stats-scroll table { border-collapse:separate; border-spacing:0; font-size:clamp(.8rem,1.08vw,.95rem); }
   #history-content .stats-scroll :is(th,td) { text-align:center; padding:8px 4px; }
   #history-content .stats-scroll thead th[rowspan]:nth-last-child(-n+2),
-  #history-daily-rows td:nth-last-child(-n+2) { text-align:right; }
+  #history-content .stats-scroll thead tr:nth-child(2) th:nth-last-child(-n+3),
+  #history-content #history-daily-rows td:nth-last-child(-n+4) { text-align:right; }
   #history-content .stats-scroll thead tr:first-child th:not(:last-child),
-  #history-content .stats-scroll thead tr:nth-child(2) th:is(:first-child,:nth-child(4),:last-child),
+  #history-content .stats-scroll thead tr:nth-child(2) th:is(:first-child,:nth-child(4),:nth-child(6)),
   #history-daily-rows tr > :is(:first-child,:nth-child(2),:nth-child(5),:nth-child(7),:nth-child(8)) { border-right:1px solid #d6d7cc; }
 }

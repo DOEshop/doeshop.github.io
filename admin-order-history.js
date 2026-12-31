@@ -23,7 +23,7 @@ export function setupOrderHistory(db) {
   const dayMs = 86400000;
   const koreaOffset = 9 * 3600000;
   const dayKey = timestamp => new Date(timestamp + koreaOffset).toISOString().slice(0,10);
-  const emptyDay = () => ({count:0,diablo:0,poe:0,mobile:0,pc:0,unknown:0,amount:0,sent:0});
+  const emptyDay = () => ({count:0,diablo:0,poe:0,mobile:0,pc:0,unknown:0,amount:0,sent:{diablo:0,poe:0}});
 
   function showMore() {
     const batch = listOrders.slice(shown,shown+25);
@@ -114,7 +114,7 @@ export function setupOrderHistory(db) {
       if (item.amount === null) { unpriced++; continue; }
       bucket.amount += item.amount;
       if (item.sent && item.duplicate) excludedAmount += item.amount;
-      if (item.sent && !item.duplicate) bucket.sent += item.amount;
+      if (item.sent && !item.duplicate) bucket.sent[item.game] += item.amount;
     }
 
     const total = emptyDay();
@@ -127,7 +127,8 @@ export function setupOrderHistory(db) {
       total.diablo += bucket.diablo;
       total.poe += bucket.poe;
       total.amount += bucket.amount;
-      total.sent += bucket.sent;
+      total.sent.diablo += bucket.sent.diablo;
+      total.sent.poe += bucket.sent.poe;
       const tr = document.createElement('tr');
       const dateCell = element('th','');
       const button = element('button',day.replaceAll('-','.'));
@@ -153,7 +154,8 @@ export function setupOrderHistory(db) {
         return cell;
       });
       tr.append(dateCell,countCell,...detailCells,
-        element('td',won.format(bucket.amount)+'원'),element('td',won.format(bucket.sent)+'원'));
+        element('td',won.format(bucket.amount)+'원'),element('td',won.format(bucket.sent.diablo + bucket.sent.poe)+'원'),
+        element('td',won.format(bucket.sent.diablo)+'원'),element('td',won.format(bucket.sent.poe)+'원'));
       return tr;
     });
     byId('history-daily-rows').replaceChildren(...rows);
@@ -164,7 +166,7 @@ export function setupOrderHistory(db) {
     }
     byId('history-count').textContent = won.format(total.count)+'건';
     byId('history-amount').textContent = won.format(total.amount)+'원';
-    byId('history-sent-amount').textContent = won.format(total.sent)+'원';
+    byId('history-sent-amount').textContent = won.format(total.sent.diablo + total.sent.poe)+'원';
     byId('history-excluded-amount').textContent = won.format(excludedAmount)+'원';
     byId('history-quote').textContent = won.format(unpriced)+'건';
     byId('history-pending').textContent = won.format(pending)+'건';
