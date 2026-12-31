@@ -6,9 +6,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox25"><link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox26"><link rel="stylesheet" href="board.css">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console47"></script></head>
+<script type="module" src="inquiry.js?v=console48"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#stats">통계</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
@@ -36,7 +36,7 @@
 <thead><tr><th scope="col">날짜</th><th scope="col">주문 건수</th><th scope="col">주문 금액</th><th scope="col">입금 안내 전송액</th></tr></thead>
 <tbody id="history-daily-rows"></tbody></table></div>
 <p class="order-help">한국 시간 주문 접수일 기준입니다. 금액 미확정 주문은 건수에만 포함됩니다.</p>
-<h2>주문 목록</h2><div id="history-list"></div><button id="history-more" type="button" hidden>주문 더 보기</button></div></section>
+<div class="history-list-heading"><h2 id="history-list-title" tabindex="-1">주문 목록</h2><button type="button" id="history-clear-day" hidden>날짜 선택 해제</button></div><div id="history-list"></div><button id="history-more" type="button" hidden>주문 더 보기</button></div></section>
 <section data-view="stats" hidden>
 <h2>현재 접속자</h2>
 <dl class="stats-cards"><div><dt>사이트 전체</dt><dd id="live-visitors">—</dd><dd class="device-counts" id="devices-visitors"></dd></div><div><dt>디아블로4 시세표</dt><dd id="live-diablo">—</dd><dd class="device-counts" id="devices-diablo"></dd></div><div><dt>POE2 시세표</dt><dd id="live-poe">—</dd><dd class="device-counts" id="devices-poe"></dd></div></dl>

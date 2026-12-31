@@ -227,3 +227,8 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 #compose .reply-actions #answer-mark { margin-right:auto; background:#f0f4ed; color:#36513b; border-color:#bccbb8; }
 #compose #answer-mark:disabled { opacity:.6; }
 #answer-feedback:empty { display:none; }
+
+#history-daily-rows button { padding:5px 8px; background:transparent; border:0; color:#684d16; text-decoration:underline; text-underline-offset:3px; }
+#history-daily-rows button[aria-pressed="true"] { background:#f6e6b9; color:#44310d; font-weight:700; }
+.history-list-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#history-list-title { scroll-margin-top:6rem; }

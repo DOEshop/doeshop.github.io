@@ -3,7 +3,7 @@ import {setupBoardAdmin} from './board-admin.js';
 
 import {setupAccountEditor} from './payment-account.js?v=3';
 
-import {setupOrderHistory} from './admin-order-history.js?v=6';
+import {setupOrderHistory} from './admin-order-history.js?v=7';
 
 const titles = new Map([
   ['stats','통계'], ['orders','주문 이력'], ['payment','입금 계좌 · 안내 문구'], ['home','운영 현황'], ['board','게시판 관리'], ['inbox','상담 관리'], ['diablo','디아블로4 시세표'], ['poe','POE2 시세표']

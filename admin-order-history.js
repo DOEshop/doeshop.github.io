@@ -16,6 +16,8 @@ export function setupOrderHistory(db) {
   let generation = 0;
   let orders = [];
   let visible = [];
+  let selectedDay = "";
+  let listOrders = [];
   let shown = 0;
   let periodDates = [];
   const dayMs = 86400000;
@@ -24,7 +26,7 @@ export function setupOrderHistory(db) {
   const emptyDay = () => ({count:0,amount:0,sent:0});
 
   function showMore() {
-    const batch = visible.slice(shown,shown+25);
+    const batch = listOrders.slice(shown,shown+25);
     for (const item of batch) {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
@@ -72,7 +74,7 @@ export function setupOrderHistory(db) {
       list.append(row);
     }
     shown += batch.length;
-    more.hidden = shown >= visible.length;
+    more.hidden = shown >= listOrders.length;
   }
 
   function filter() {
@@ -81,10 +83,18 @@ export function setupOrderHistory(db) {
     visible = orders.filter(item => (!game || item.game === game) &&
       (!notice || item.sent === (notice === 'sent')));
     totals();
+    renderList();
+  }
+
+  function renderList() {
+    listOrders = selectedDay ? visible.filter(item => dayKey(Date.parse(item.created_at)) === selectedDay) : visible;
+    byId('history-list-title').textContent = selectedDay ? selectedDay.replaceAll('-', '.')+' 주문 목록' : '주문 목록';
+    byId('history-clear-day').hidden = !selectedDay;
     list.replaceChildren();
     shown = 0;
     showMore();
-    status.textContent = visible.length ? '' : '이 조건에 해당하는 주문이 없습니다.';
+    status.textContent = '';
+    if (!listOrders.length) list.append(element('p','이 조건에 해당하는 주문이 없습니다.'));
   }
 
   function totals() {
@@ -111,7 +121,17 @@ export function setupOrderHistory(db) {
       total.amount += bucket.amount;
       total.sent += bucket.sent;
       const tr = document.createElement('tr');
-      const dateCell = element('th',day.replaceAll('-','.'));
+      const dateCell = element('th','');
+      const button = element('button',day.replaceAll('-','.'));
+      button.type = 'button';
+      button.dataset.day = day;
+      button.setAttribute('aria-pressed',String(day === selectedDay));
+      button.onclick = () => {
+        selectDay(day);
+        byId('history-list-title').focus();
+        byId('history-list-title').scrollIntoView({block:'start'});
+      };
+      dateCell.append(button);
       dateCell.scope = 'row';
       tr.append(dateCell,element('td',won.format(bucket.count)+'건'),
         element('td',won.format(bucket.amount)+'원'),element('td',won.format(bucket.sent)+'원'));
@@ -125,6 +145,19 @@ export function setupOrderHistory(db) {
     byId('history-quote').textContent = won.format(unpriced)+'건';
     byId('history-pending').textContent = won.format(pending)+'건';
   }
+
+  function selectDay(day) {
+    selectedDay = day;
+    for (const button of byId('history-daily-rows').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed',String(button.dataset.day === selectedDay));
+    }
+    renderList();
+  }
+
+  byId('history-clear-day').onclick = () => {
+    selectDay('');
+    byId('history-list-title').focus();
+  };
 
   async function load() {
     const request = ++generation;
@@ -171,7 +204,11 @@ export function setupOrderHistory(db) {
       if (request === generation) status.textContent = '주문 이력을 불러오지 못했습니다. 새로고침을 눌러 주세요.';
     }
   }
-  byId('history-period').onchange = byId('history-refresh').onclick = load;
+  byId('history-period').onchange = () => {
+    selectedDay = '';
+    load();
+  };
+  byId('history-refresh').onclick = load;
   byId('history-game').onchange = byId('history-notice').onchange = () => {
     if (!byId('history-content').hidden) filter();
   };
