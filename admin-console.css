@@ -259,8 +259,20 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 .visit-daily table { border-collapse:separate; border-spacing:0; }
 .visit-daily th[scope="colgroup"] { text-align:center; border-left:1px solid #d9d9ce; }
 .visit-daily .order-heading { background:#f4ebd5; color:#634c1e; }
-.visit-daily tbody td:nth-last-child(-n+3) { background:#fffdf7; }
-.visit-daily tbody td:nth-last-child(3) { font-weight:700; }
+.visit-daily tbody td:nth-last-child(-n+6) { background:#fffdf7; }
+.visit-daily tbody td:nth-last-child(6) { font-weight:700; }
 @media(max-width:760px) {
   .visit-daily .visit-date,.visit-daily tbody th { position:sticky; left:0; z-index:1; background:#faf9f5; box-shadow:1px 0 #d6d6cb; }
+}
+
+.visit-daily tbody td:is(:nth-last-child(5),:nth-last-child(3)) { border-left:1px solid #e7e3d7; }
+@media(min-width:761px) {
+  .visit-daily table { table-layout:fixed; font-size:clamp(.8rem,1.1vw,.94rem); }
+  .visit-daily :is(th,td) { white-space:normal; overflow-wrap:anywhere; padding:8px 3px; }
+  .visit-daily th { word-break:keep-all; }
+}
+@media(min-width:761px) and (max-width:1050px) {
+  .layout:has(.visit-daily):has([data-view="stats"]:not([hidden])) { display:block; }
+  .layout:has([data-view="stats"]:not([hidden])) #admin-nav { display:flex; position:static; flex-wrap:wrap; gap:4px; padding:12px 0; }
+  .layout:has([data-view="stats"]:not([hidden])) #admin-nav p { display:none; }
 }

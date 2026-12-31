@@ -93,9 +93,9 @@ export function setupStatistics(db) {
           tr.append(cell);
         }
         const counts = dailyOrders?.get(row.day);
-        for (const labels of [[['디아4','diablo'],['POE2','poe']],[['모바일','mobile'],['PC','pc'],['미분류','unknown']]]) {
+        for (const key of ['diablo','poe','mobile','pc','unknown']) {
           const cell = tr.insertCell();
-          cell.textContent = counts ? labels.map(([label,key]) => label+' '+format.format(counts[key])).join(' · ') : '—';
+          cell.textContent = counts ? format.format(counts[key]) : '—';
         }
         return tr;
       }));
