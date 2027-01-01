@@ -135,6 +135,14 @@ async function start() {
   let inbox;
   const selectedRoom = () => admin ? inbox.selected : game + '/' + user;
   const chatStatus = admin ? text => { el('chat-status').textContent = text; } : status;
+  let pendingMacro = null;
+  function renderPendingMacro() {
+    const indicator = el('macro-send-status');
+    if (!indicator) return;
+    const visible = pendingMacro && pendingMacro.room === selectedRoom();
+    indicator.hidden = !visible;
+    indicator.textContent = visible ? '전송 중… '+pendingMacro.body : '';
+  }
   let version = 0;
   const fields = 'id,game,customer,sender,body,created_at,payment_for';
   let readyRoom = '';
@@ -507,6 +515,7 @@ async function start() {
     };
     inbox = setupInbox(db, consoleView, () => {
       closeMacros();
+      renderPendingMacro();
       optionsKey = undefined;
       chosenOrder = '';
       feedback.textContent = '';
@@ -575,17 +584,27 @@ async function start() {
     sendingReply = true;
     if (submitButton) submitButton.disabled = true;
     for (const button of macroButtons) button.disabled = true;
+    const message = {game:roomGame,customer,body};
+    if (!fromDraft) {
+      pendingMacro = {room:key,body};
+      renderPendingMacro();
+    }
     try {
-      const sent = await db.from('inquiry_messages').insert({game:roomGame, customer, body}).select(fields).single();
+      const sent = await db.from('inquiry_messages').insert(message)
+        .select(fromDraft ? fields : 'id,sender,created_at').single();
       if (sent.error) throw sent.error;
       if (fromDraft) {
         if (selectedRoom() === key && compose.elements.body.value.trim() === body) compose.elements.body.value = '';
         if (admin) inbox.clearSentDraft(key,body);
       }
-      receive(sent.data);
+      receive(fromDraft ? sent.data : {...message,payment_for:null,...sent.data});
     } catch {
-      if (selectedRoom() === key) chatStatus('메시지를 전송하지 못했습니다. 다시 시도해 주세요.');
+      if (selectedRoom() === key) chatStatus('전송 여부를 확인하지 못했습니다. 대화 내역을 확인해 주세요.');
     } finally {
+      if (!fromDraft) {
+        pendingMacro = null;
+        renderPendingMacro();
+      }
       sendingReply = false;
       if (submitButton) submitButton.disabled = false;
       for (const button of macroButtons) button.disabled = false;

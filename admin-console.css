@@ -331,3 +331,6 @@ button.copy-game-id:is(:hover,:focus-visible) { color:#45330e; background:#fff0c
 #macro-editor fieldset,#macro-phrases { min-width:0; border:0; padding:0; margin:0; }
 #macro-editor { max-width:32rem; }
 #macro-phrases button { overflow:hidden; text-overflow:ellipsis; }
+
+#macro-panel button,#macro-toggle { touch-action:manipulation; }
+#macro-send-status { align-self:flex-end; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:2px 8px; color:#655123; background:#fff6df; border-radius:5px; font-size:.84rem; }
