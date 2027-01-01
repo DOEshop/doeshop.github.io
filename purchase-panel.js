@@ -112,7 +112,9 @@ const info = document.getElementById('order-info');
 const form = document.getElementById('order-info-form');
 const {identity,payer,note} = form.elements;
 const error = document.getElementById('order-info-error');
+let openedOrder;
 orderButton.onclick = () => {
+  openedOrder = orderButton.dataset.order || '';
   error.textContent = '';
   info.showModal();
 };
@@ -140,7 +142,7 @@ form.onsubmit = async event => {
   }
   const url = new URL(orderButton.dataset.url,location.href);
   const poe = url.searchParams.get('game') === 'poe';
-  const summary = orderButton.dataset.order || (poe ? 'POE2 주문' : '디아블로4 주문');
+  const summary = openedOrder || (poe ? 'POE2 주문' : '디아블로4 주문');
   const deviceLabel = {mobile:'모바일',pc:'PC',unknown:'미분류'}[shopDevice()];
   const lines = [summary,'','주문 정보',(poe ? '캐릭터명 또는 계정명' : '배틀태그') + ': ' + identity.value.trim(),
     '주문 기기: ' + deviceLabel, '입금자 성명: ' + payer.value.trim()];
@@ -157,6 +159,15 @@ form.onsubmit = async event => {
   try {
     const {connectCustomer} = await import('./customer-chat.js?v=2');
     const {db,user} = await connectCustomer();
+    const {verifyOrderPrices} = await import('./poe-price-list.js?v=28');
+    if (!await verifyOrderPrices()) {
+      error.textContent = '최신 가격을 확인하지 못했습니다. 잠시 후 다시 주문 확인을 눌러 주세요.';
+      return;
+    }
+    if (orderButton.disabled || openedOrder !== (orderButton.dataset.order || '')) {
+      error.textContent = '선택한 품목이나 가격이 변경되었습니다. 창을 닫고 장바구니에서 새 내역을 확인한 뒤 다시 주문해 주세요.';
+      return;
+    }
     const result = await db.from('inquiry_messages').insert({game:poe ? 'poe' : 'diablo',customer:user.id,body:order});
     if (result.error) throw result.error;
   } catch {

@@ -42,15 +42,31 @@ function showRecentPrices() {
 }
 
 let revision = null;
-let fetching = false;
+let currentRead;
 let refreshAgain = false;
 
-async function refresh(pending) {
-  if (fetching) {
+function refresh(pending) {
+  if (currentRead) {
     refreshAgain = true;
-    return;
+    return currentRead;
   }
-  fetching = true;
+  currentRead = readSnapshot(pending).finally(() => {
+    currentRead = null;
+    if (refreshAgain) {
+      refreshAgain = false;
+      refresh();
+    }
+  });
+  return currentRead;
+}
+
+export async function verifyOrderPrices() {
+  // A read started before confirmation may have used an older revision.
+  while (currentRead) await currentRead;
+  return refresh();
+}
+
+async function readSnapshot(pending) {
   try {
     let snapshot = pending && await pending;
     if (!snapshot) snapshot = await loadPublicSnapshot(projectUrl,publishableKey,source,revision);
@@ -72,14 +88,10 @@ async function refresh(pending) {
       orderButton.disabled = false;
       preview = false;
     }
+    return true;
   } catch {
     setStatus(preview ? '최근 시세 표시 중. 최신 가격 확인 실패' : '가격 조회 실패', true);
-  } finally {
-    fetching = false;
-    if (refreshAgain) {
-      refreshAgain = false;
-      refresh();
-    }
+    return false;
   }
 }
 
@@ -87,6 +99,16 @@ let refreshTimer;
 function scheduleRefresh() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(refresh,100);
+}
+
+let pollTimer;
+let pollDelay;
+function setPolling(connected) {
+  const delay = connected ? 120000 : 30000;
+  if (delay === pollDelay) return;
+  pollDelay = delay;
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if (!document.hidden) scheduleRefresh(); },delay);
 }
 
 function subscribe() {
@@ -97,7 +119,11 @@ function subscribe() {
     {event:'UPDATE',schema:'public',table:'catalog_versions',filter:'catalog=eq.'+source},event => {
       if (event.new.revision !== revision) scheduleRefresh();
     })
-    .subscribe(state => { if (state === 'SUBSCRIBED') scheduleRefresh(); });
+    .subscribe(state => {
+      const connected = state === 'SUBSCRIBED';
+      setPolling(connected);
+      if (connected) scheduleRefresh();
+    });
 }
 
 showRecentPrices();
@@ -112,7 +138,7 @@ if (oldPrefetch) {
 }
 refresh(oldPrefetch ? null : fromHome?.pending);
 // Polling and returning to the tab also pick up changes if Realtime is unavailable.
+setPolling(false);
 if (window.supabase) subscribe();
 else window.addEventListener('load',subscribe,{once:true});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleRefresh(); });
-setInterval(() => { if (!document.hidden) scheduleRefresh(); },30000);
