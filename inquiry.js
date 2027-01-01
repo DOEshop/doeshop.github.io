@@ -468,7 +468,7 @@ async function start() {
     return request.promise;
   }
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=9');
+    const {setupInbox} = await import('./staff-inbox.js?v=10');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
