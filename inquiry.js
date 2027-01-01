@@ -255,12 +255,15 @@ async function start() {
           before = older.data.at(-1).id;
         }
         if (latest) {
-          const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for')
-            .eq('game',roomGame).eq('customer',customer).eq('payment_for',latest.id)
-            .order('id',{ascending:false}).limit(1);
-          if (current !== version) return;
-          if (result.error) throw result.error;
-          notice = result.data[0];
+          notice = messages.find(row => String(row.payment_for) === String(latest.id));
+          if (!notice) {
+            const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for')
+              .eq('game',roomGame).eq('customer',customer).eq('payment_for',latest.id)
+              .order('id',{ascending:false}).limit(1);
+            if (current !== version) return;
+            if (result.error) throw result.error;
+            notice = result.data[0];
+          }
           messages.push(latest);
         }
       }
@@ -534,7 +537,37 @@ async function start() {
       el('older').hidden = true;
       update();
     },() => notifyStaff());
-    el('older').onclick = () => { messageLimit += 100; update(); };
+    const olderButton = el('older');
+    olderButton.onclick = async () => {
+      const room = selectedRoom();
+      const current = version;
+      const history = el('messages');
+      const first = history.firstElementChild;
+      if (olderButton.disabled || !room || readyRoom !== room || !first) return;
+      const [roomGame,customer] = room.split('/');
+      olderButton.disabled = true;
+      try {
+        const result = await db.from('inquiry_messages').select('id,sender,body,created_at,payment_for')
+          .eq('game',roomGame).eq('customer',customer).lt('id',first.dataset.id)
+          .order('id',{ascending:false}).limit(101);
+        if (version !== current || room !== selectedRoom()) return;
+        if (result.error) throw result.error;
+        const page = result.data.slice(0,100);
+        const nodes = page.reverse().map(row => {
+          const node = messageNode(row,customer);
+          decorate(node,row);
+          return node;
+        });
+        const top = first.getBoundingClientRect().top;
+        history.prepend(...nodes);
+        history.scrollTop += first.getBoundingClientRect().top - top;
+        messageLimit += page.length;
+        olderButton.hidden = result.data.length <= 100;
+        chatStatus('');
+      } catch {
+        if (version === current && room === selectedRoom()) chatStatus('이전 메시지를 불러오지 못했습니다. 다시 시도해 주세요.');
+      } finally { olderButton.disabled = false; }
+    };
   }
   async function sync() {
     if (admin) await inbox.refresh();
