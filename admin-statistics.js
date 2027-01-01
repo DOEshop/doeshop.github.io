@@ -59,9 +59,42 @@ export function setupStatistics(db) {
       byId('live-updated').textContent = '접속자 수를 불러오지 못했습니다. 새로고침을 눌러 주세요.';
     }
   }
-  async function loadDaily() {
+  let snapshot;
+  function renderDaily(data,dailyOrders,updated) {
+    const today = data[0];
+    if (dailyOrders) {
+      for (const row of data) {
+        const counts = dailyOrders.get(row.day);
+        row.orders = counts.diablo + counts.poe;
+      }
+    }
+    for (const key of ['visitors','views','rooms','orders']) byId('today-'+key).textContent = format.format(today[key]);
+    byId('stats-rows').replaceChildren(...data.map(row => {
+      const tr = document.createElement('tr');
+      for (const key of ['day','visitors','mobile','pc','unclassified','views','diablo','poe','rooms','orders']) {
+        const cell = document.createElement(key==='day'?'th':'td');
+        if (key==='day') cell.scope='row';
+        cell.textContent = key==='day' ? row.day.slice(5).replace('-','.') : format.format(row[key]);
+        tr.append(cell);
+      }
+      const counts = dailyOrders?.get(row.day);
+      for (const key of ['mobile','pc','unknown','diablo','poe']) {
+        const cell = tr.insertCell();
+        cell.textContent = counts ? format.format(counts[key]) : '—';
+      }
+      return tr;
+    }));
+    byId('stats-content').hidden = false;
+    message.textContent = !dailyOrders ? '주문 세부 집계를 불러오지 못했습니다. 새로고침해 주세요.' : '갱신 '+updated.toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
+  }
+  async function loadDaily(reuse = false) {
     const request = ++generation;
     const days = Number(period.value);
+    if (reuse && snapshot?.rows.length >= days && snapshot.rows[0].day === koreaDay.format(new Date())) {
+      renderDaily(snapshot.rows.slice(0,days),snapshot.dailyOrders,snapshot.updated);
+      return;
+    }
+    snapshot = null;
     message.textContent = '통계를 불러오는 중입니다.';
     try {
       const {data,error} = await db.rpc('shop_daily_device_stats',{days_back:days});
@@ -72,31 +105,9 @@ export function setupStatistics(db) {
         dailyOrders = await loadDailyOrders(db,data,() => request === generation);
       } catch { /* Keep visit totals available if the breakdown cannot be loaded. */ }
       if (request !== generation) return;
-      const today = data[0];
-      if (dailyOrders) {
-        for (const row of data) {
-          const counts = dailyOrders.get(row.day);
-          row.orders = counts.diablo + counts.poe;
-        }
-      }
-      for (const key of ['visitors','views','rooms','orders']) byId('today-'+key).textContent = format.format(today[key]);
-      byId('stats-rows').replaceChildren(...data.map(row => {
-        const tr = document.createElement('tr');
-        for (const key of ['day','visitors','mobile','pc','unclassified','views','diablo','poe','rooms','orders']) {
-          const cell = document.createElement(key==='day'?'th':'td');
-          if (key==='day') cell.scope='row';
-          cell.textContent = key==='day' ? row.day.slice(5).replace('-','.') : format.format(row[key]);
-          tr.append(cell);
-        }
-        const counts = dailyOrders?.get(row.day);
-        for (const key of ['mobile','pc','unknown','diablo','poe']) {
-          const cell = tr.insertCell();
-          cell.textContent = counts ? format.format(counts[key]) : '—';
-        }
-        return tr;
-      }));
-      byId('stats-content').hidden = false;
-      message.textContent = !dailyOrders ? '주문 세부 집계를 불러오지 못했습니다. 새로고침해 주세요.' : '갱신 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
+      const updated = new Date();
+      if (dailyOrders) snapshot = {rows:data, dailyOrders, updated};
+      renderDaily(data,dailyOrders,updated);
     } catch {
       if (request !== generation) return;
       byId('stats-content').hidden = true;
@@ -106,7 +117,7 @@ export function setupStatistics(db) {
   function load() {
     return Promise.all([refreshLive(),loadDaily()]);
   }
-  period.onchange = loadDaily;
+  period.onchange = () => loadDaily(true);
   byId('stats-refresh').onclick = load;
   return load;
 }

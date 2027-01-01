@@ -111,7 +111,7 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=29');
+    const {setupAdminConsole} = await import('./admin-console.js?v=30');
     consoleView = setupAdminConsole(db);
     el('inbox').hidden = false;
   }

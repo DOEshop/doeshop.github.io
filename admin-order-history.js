@@ -185,27 +185,37 @@ export function setupOrderHistory(db) {
     byId('history-list-title').focus();
   };
 
-  async function load() {
+  let snapshot;
+  async function load(reuse = false) {
     const request = ++generation;
     const days = Number(byId('history-period').value);
     byId('history-content').hidden = true;
     status.textContent = '주문 이력을 불러오는 중입니다.';
     const today = Math.floor((Date.now()+koreaOffset)/dayMs)*dayMs-koreaOffset;
     const start = new Date(today-(days-1)*dayMs);
+    periodDates = Array.from({length:days},(_,i) => dayKey(today-i*dayMs));
+    if (reuse && snapshot?.today === today && (!snapshot.days || (days && days <= snapshot.days))) {
+      orders = days ? snapshot.orders.filter(item => Date.parse(item.created_at) >= start.getTime()) : snapshot.orders;
+      filter();
+      byId('history-content').hidden = false;
+      return;
+    }
+    snapshot = null;
     const result = [];
     let before;
     try {
       for (;;) {
         let query = db.from('inquiry_messages').select('id,game,customer,sender,created_at,body,order_duplicates(order_id)')
           .or('body.like.POE2 주문*,body.like.디아블로4 주문*,body.like.디아블로 주문*')
-          .order('id',{ascending:false}).limit(100);
+          .order('id',{ascending:false}).limit(201);
         if (days) query = query.gte('created_at',start.toISOString());
         if (before) query = query.lt('id',before);
         const {data,error} = await query;
         if (request !== generation) return;
         if (error) throw error;
         const batch = [];
-        for (const {body,sender,...row} of data) {
+        const page = data.slice(0,200);
+        for (const {body,sender,...row} of page) {
           if (sender !== row.customer) continue;
           const order = parseOrder(body);
           if (!order || !/^(디아블로4?|POE2) 주문$/.test(order.title)) continue;
@@ -219,10 +229,10 @@ export function setupOrderHistory(db) {
           const sent = new Set(notices.data.map(row=>String(row.payment_for)));
           for (const item of batch) result.push({...item,sent:sent.has(String(item.id))});
         }
-        if (data.length < 100) break;
-        before = data.at(-1).id;
+        if (data.length <= 200) break;
+        before = page.at(-1).id;
       }
-      periodDates = Array.from({length:days},(_,i) => dayKey(today-i*dayMs));
+      snapshot = {today,days,orders:result};
       orders = result;
       filter();
       byId('history-content').hidden = false;
@@ -232,9 +242,9 @@ export function setupOrderHistory(db) {
   }
   byId('history-period').onchange = () => {
     selectedDay = '';
-    load();
+    load(true);
   };
-  byId('history-refresh').onclick = load;
+  byId('history-refresh').onclick = () => load();
   byId('history-game').onchange = byId('history-notice').onchange = () => {
     if (!byId('history-content').hidden) filter();
   };
