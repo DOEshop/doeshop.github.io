@@ -81,7 +81,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     const headerDot = el('room-title').querySelector('.presence-dot');
     if (headerDot) paintDot(headerDot,selected);
   }
-  window.setInterval(refreshPresence,5000);
+  window.setInterval(refreshPresence,15000);
   window.addEventListener('hashchange',refreshPresence);
   document.addEventListener('visibilitychange',refreshPresence);
   refreshPresence();
