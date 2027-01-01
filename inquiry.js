@@ -225,6 +225,7 @@ async function start() {
   };
   async function refresh() {
     const current = ++version;
+    const subscribedAtStart = connected;
     readyRoom = '';
     const key = selectedRoom();
     el('chat').hidden = !key;
@@ -345,7 +346,7 @@ async function start() {
     }
     if (added && atBottom && (admin || document.documentElement.classList.contains('embedded-chat'))) history.scrollTop = history.scrollHeight;
     newest = messages.at(-1)?.id ?? 0;
-    if (!connected) recoveryAnchor = newest;
+    if (!subscribedAtStart || !connected) recoveryAnchor ??= newest;
     readyRoom = key;
     chatStatus(messages.length ? '' : '첫 문의를 작성해 주세요.');
     for (const row of buffered.values()) appendMessage(row);
@@ -453,10 +454,19 @@ async function start() {
     }
     chatStatus('');
   }
-  const update = () => refresh().catch(() => {
-    retryRecovery();
-    chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
-  });
+  let historyRead;
+  function update(force = false) {
+    const room = selectedRoom();
+    if (!force && historyRead?.room === room && historyRead.limit === messageLimit) return historyRead.promise;
+    const request = {room,limit:messageLimit};
+    historyRead = request;
+    request.promise = refresh().catch(() => {
+      if (historyRead !== request) return;
+      retryRecovery();
+      chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
+    }).finally(() => { if (historyRead === request) historyRead = null; });
+    return request.promise;
+  }
   if (admin) {
     const {setupInbox} = await import('./staff-inbox.js?v=9');
     const select = el('payment-order');
@@ -536,7 +546,7 @@ async function start() {
   }
   async function sync() {
     if (admin) await inbox.refresh();
-    await update();
+    await update(true);
   }
   const compose = el('compose');
   compose.elements.body.addEventListener('keydown', event => {
@@ -634,23 +644,35 @@ async function start() {
       const [roomGame,customer] = key.split('/');
       const baseline = recoveryAnchor ?? newest;
       const query = () => db.from('inquiry_messages').select(fields).eq('game',roomGame).eq('customer',customer);
-      if (baseline) {
-        const check = await db.from('inquiry_messages').select('id').eq('game',roomGame)
-          .eq('customer',customer).eq('id',baseline).limit(1);
-        if (key !== selectedRoom()) return;
-        if (check.error) throw check.error;
-        if (!check.data.length) { await update(); recoveryAnchor = undefined; return; }
-      }
+      const roomVersion = version;
       let cursor = baseline;
+      let includeAnchor = Boolean(baseline);
+      let anchorDeleted = false;
+      let recoveredCount = 0;
       for (;;) {
-        const page = await query().gt('id',cursor).order('id').limit(100);
-        if (key !== selectedRoom()) return;
+        // Include the anchor once so detecting its deletion costs no separate request.
+        const size = includeAnchor ? 101 : 100;
+        const range = includeAnchor ? query().gte('id',cursor) : query().gt('id',cursor);
+        const page = await range.order('id').limit(size);
+        if (roomVersion !== version || key !== selectedRoom()) return;
         if (page.error) throw page.error;
-        for (const row of page.data) appendMessage(row);
+        if (includeAnchor) anchorDeleted = String(page.data[0]?.id) !== String(baseline);
+        for (const row of page.data) {
+          if (includeAnchor && String(row.id) === String(baseline)) continue;
+          appendMessage(row);
+          recoveredCount++;
+        }
         if (page.data.length) cursor = page.data.at(-1).id;
-        if (page.data.length < 100) break;
+        includeAnchor = false;
+        if (page.data.length < size) break;
       }
-      recoveryAnchor = connected ? undefined : cursor;
+      if (anchorDeleted) {
+        messageLimit = Math.max(messageLimit,recoveredCount + 100);
+        await update(true);
+        if (key !== selectedRoom()) return;
+      }
+      if (!queued && connected) recoveryAnchor = undefined;
+      else if (!queued) recoveryAnchor = cursor;
     } catch { retryRecovery(); }
     finally {
       recovering = false;
@@ -666,6 +688,15 @@ async function start() {
   if (!admin) changes.filter = 'customer=eq.' + user;
   let deleteTimer;
   let liveChannel;
+  let wakeTimer;
+  function scheduleRecovery() {
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(recover,100);
+  }
+  function markGap() {
+    recoveryAnchor ??= newest;
+    if (recovering) queued = true;
+  }
   function subscribe() {
     const channel = db.channel(admin ? 'staff-inquiry-live' : 'customer-inquiry-live');
     liveChannel = channel;
@@ -682,9 +713,9 @@ async function start() {
       }).subscribe(state => {
         if (channel !== liveChannel) return;
         connected = state === 'SUBSCRIBED';
-        if (connected) { clearTimeout(retryTimer); retryTimer = null; recover(); }
+        if (connected) { clearTimeout(retryTimer); retryTimer = null; scheduleRecovery(); }
         else {
-          recoveryAnchor ??= newest;
+          markGap();
           retryRecovery();
           if (state === 'CLOSED') {
             liveChannel = null;
@@ -694,11 +725,11 @@ async function start() {
       });
   }
   subscribe();
-  window.addEventListener('offline',() => { recoveryAnchor ??= newest; });
-  window.addEventListener('online',recover);
+  window.addEventListener('offline',markGap);
+  window.addEventListener('online',scheduleRecovery);
   document.addEventListener('visibilitychange',() => {
-    if (document.hidden) recoveryAnchor ??= newest;
-    else recover();
+    if (document.hidden) markGap();
+    else scheduleRecovery();
   });
   // A successful subscription loads the inbox once. Keep HTTP available on networks that block WebSockets.
   if (admin) {
