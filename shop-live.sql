@@ -14,7 +14,6 @@ begin
   if visitor_key is null or screen_name is null or screen_name not in ('home','board','diablo','poe','inquiry') then
     raise exception 'invalid visit';
   end if;
-  delete from public.shop_live_visits where seen_at < now()-interval '3 minutes';
   insert into public.shop_live_visits(visitor,screen,seen_at) values(visitor_key,screen_name,clock_timestamp())
   on conflict(visitor) do update set screen=excluded.screen,seen_at=excluded.seen_at;
 end;
