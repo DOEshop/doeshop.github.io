@@ -24,7 +24,7 @@ import {projectUrl,publishableKey} from './inquiry-config.js';
     home.querySelector('.games').style.display = boardOnly ? 'none' : '';
     document.title = open ? title + ' · DOEshop' : boardOnly ? '자유게시판 · DOEshop' : homeTitle;
     if (!open) {
-      import('./board.js?v=6');
+      import('./board.js?v=7');
     }
     if (open && prices.firstElementChild?.title !== title) {
       const frame = document.createElement('iframe');

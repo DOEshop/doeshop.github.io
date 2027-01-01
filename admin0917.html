@@ -6,9 +6,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>if (location.pathname === "/admin0917.html") location.replace("/admin0917" + location.search + location.hash);</script><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관리자 로그인 · DOEshop</title>
-<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox44"><link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="price-order.css?v=7"><link rel="stylesheet" href="admin-console.css?v=inbox44"><link rel="stylesheet" href="board.css?v=2">
 <script defer src="vendor/supabase-2.49.4/supabase.js"></script>
-<script type="module" src="inquiry.js?v=console70"></script></head>
+<script type="module" src="inquiry.js?v=console71"></script></head>
 <body data-admin><header class="mast"><div class="shell"><span class="brand" role="img" aria-label="DOEshop"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span><span class="brand-context">관리자 센터</span><button id="logout" hidden>로그아웃</button></div></header>
 <div class="layout shell"><nav id="admin-nav" aria-label="관리자 메뉴" hidden>
 <a href="#home">홈</a><a href="#stats">통계</a><a href="#inbox">상담 관리</a><a href="#board">게시판 관리</a><p>시세표 관리</p><a href="#diablo">디아블로4</a><a href="#poe">POE2</a><p>주문 설정</p><a href="#payment">입금 계좌 · 안내 문구</a></nav>
@@ -88,7 +88,7 @@
 <div class="surface"><h2>안내 문구 매크로</h2><form id="macro-editor">
 <fieldset disabled aria-label="상담창에서 바로 전송할 문구"><label>문구 1<input type="text" maxlength="200" required></label><label>문구 2<input type="text" maxlength="200" required></label><label>문구 3<input type="text" maxlength="200" required></label><label>문구 4<input type="text" maxlength="200" required></label><label>문구 5<input type="text" maxlength="200" required></label><button type="submit">매크로 저장</button></fieldset></form>
 <p id="macro-editor-status" role="status"></p></div></section>
-<section data-view="board" hidden><div class="surface"><h2>자유게시판 게시글</h2><button id="reload-board" type="button">새로고침</button><p id="board-status" role="status"></p><ul id="board-posts"></ul></div></section>
+<section data-view="board" hidden><div class="surface"><h2>자유게시판 게시글</h2><button id="reload-board" type="button">새로고침</button><p id="board-status" role="status"></p><ul id="board-posts"></ul><div id="board-pager" role="group" aria-label="게시글 페이지" hidden><button type="button" data-prev>이전</button><span aria-live="polite"></span><button type="button" data-next>다음</button></div></div></section>
 <section data-view="inbox" hidden>
 <div id="inbox" hidden>
 

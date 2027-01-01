@@ -15,3 +15,7 @@
 #board-posts span { overflow-wrap:anywhere; font-weight:650; }
 #board-posts small { grid-column:1; }
 #board-posts button { grid-column:2; grid-row:1/3; color:#8d302a; }
+
+#board-pager:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}
+#board-pager button{padding:6px 14px;cursor:pointer}
+#board-pager button:disabled{opacity:.45;cursor:default}

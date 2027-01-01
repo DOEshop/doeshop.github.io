@@ -1,5 +1,5 @@
 import {setupStatistics} from './admin-statistics.js?v=7';
-import {setupBoardAdmin} from './board-admin.js';
+import {setupBoardAdmin} from './board-admin.js?v=2';
 
 import {setupAccountEditor} from './payment-account.js?v=6';
 

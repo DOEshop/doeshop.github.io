@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#161613">
 <title>DOEshop · 디아블로4와 POE2 커뮤니티</title>
 <link rel="stylesheet" href="site.css?v=mobilemenu7">
-<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="board.css?v=2">
 <style>
 #home-view:has(#board:target) .games { display:none; }
 #board:target { margin-block:18px; }
@@ -25,7 +25,7 @@ body.viewing-prices > header { flex:none; }
 #price-view:not([hidden]) { flex:1; min-height:0; display:flex; background:#111; }
 #price-view iframe { width:100%; border:0; }
 </style>
-<script type="module" src="price-view.js?v=69"></script><script type="module" src="/visit-count.js?v=5"></script></head>
+<script type="module" src="price-view.js?v=70"></script><script type="module" src="/visit-count.js?v=5"></script></head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="/" aria-label="DOEshop 홈"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></a>
@@ -60,6 +60,7 @@ body.viewing-prices > header { flex:none; }
 <div class="filters" aria-label="게시글 분류" role="group"><button aria-pressed="true">전체</button><button data-category="자유" aria-pressed="false">자유게시판</button><button aria-pressed="false">디아블로4</button><button aria-pressed="false">POE2</button></div>
 <table><thead><tr><th class="num">번호</th><th class="subject">제목</th><th class="author">작성자</th><th class="date">작성일</th><th>댓글</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="message" role="status">최근 게시글을 불러오는 중입니다.</p>
+<div id="board-pager" role="group" aria-label="게시글 페이지" hidden><button type="button" data-prev>이전</button><span aria-live="polite"></span><button type="button" data-next>다음</button></div>
 <noscript>게시판을 이용하려면 자바스크립트를 켜 주세요.</noscript>
 <a class="more" href="#board">게시판 전체 보기 →</a>
 </section></main>
