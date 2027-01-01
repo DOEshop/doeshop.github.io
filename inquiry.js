@@ -620,6 +620,8 @@ async function start() {
       for (const button of macroButtons) button.disabled = false;
     }
   }
+  const retryDelays = [10000,30000,60000];
+  let retryStep = 0;
   let retryTimer;
   let recovering = false;
   let queued = false;
@@ -631,7 +633,12 @@ async function start() {
   }
   function retryRecovery() {
     if (retryTimer) return;
-    retryTimer = setTimeout(() => { retryTimer = null; recover(); },10000);
+    const delay = connected ? retryDelays[0] : retryDelays[retryStep];
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (!connected) retryStep = Math.min(retryStep + 1,retryDelays.length - 1);
+      void recover();
+    },delay);
   }
   async function recover() {
     if (recovering) { queued = true; return; }
@@ -712,10 +719,16 @@ async function start() {
         deleteTimer = setTimeout(sync,120);
       }).subscribe(state => {
         if (channel !== liveChannel) return;
+        const wasConnected = connected;
         connected = state === 'SUBSCRIBED';
-        if (connected) { clearTimeout(retryTimer); retryTimer = null; scheduleRecovery(); }
-        else {
-          markGap();
+        if (connected) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+          retryStep = 0;
+          scheduleRecovery();
+        } else {
+          if (wasConnected) markGap();
+          else recoveryAnchor ??= newest;
           retryRecovery();
           if (state === 'CLOSED') {
             liveChannel = null;
