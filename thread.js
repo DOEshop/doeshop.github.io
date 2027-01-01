@@ -37,34 +37,50 @@ function bindSubmit(form,save) {
     finally { button.disabled = false; }
   };
 }
-async function loadComments() {
-  const comments = [];
-  for (;;) {
-    const params = {select:'id,author,body,created_at',post_id:'eq.'+id,order:'id.asc',limit:100};
-    if (comments.length) params.id='gt.'+comments.at(-1).id;
-    const page = await readBoard('board_comments',params);
-    comments.push(...page);
-    if (page.length < 100) break;
-  }
-  el('comments').replaceChildren(...comments.map(comment => {
-    const entry = document.createElement('li');
-    const by = document.createElement('small');
-    by.textContent = comment.author+' · '+displayDate(comment.created_at);
-    const body = document.createElement('p');
-    body.textContent = comment.body;
-    entry.append(by,body);
-    return entry;
-  }));
-  el('comment-count').textContent = comments.length;
+const commentFields = 'id,author,body,created_at';
+const commentPageSize = 20;
+function commentEntry(comment) {
+  const entry = document.createElement('li');
+  const by = document.createElement('small');
+  by.textContent = comment.author+' · '+displayDate(comment.created_at);
+  const body = document.createElement('p');
+  body.textContent = comment.body;
+  entry.append(by,body);
+  return entry;
 }
 async function openPost() {
   if (!/^\d+$/.test(id || '')) throw new Error('게시글 주소를 확인해 주세요.');
-  const [post] = await readBoard('board_posts',{select:'category,title,author,created_at,body',id:'eq.'+id});
+  const [post] = await readBoard('board_posts',{
+    select:'category,title,author,created_at,body,totals:board_comments(count),recent:board_comments('+commentFields+')',
+    id:'eq.'+id,'recent.order':'id.desc','recent.limit':commentPageSize
+  });
   if (!post) throw new Error('삭제되었거나 존재하지 않는 게시글입니다.');
   title(post.title);
   el('kind').textContent = post.category === '자유' ? '자유게시판' : post.category;
   el('byline').textContent = post.author+' · '+displayDate(post.created_at);
   el('body').textContent = post.body;
+  let total = post.totals[0].count;
+  const list = el('comments');
+  const older = el('older-comments');
+  let oldest = post.recent.at(-1)?.id;
+  list.replaceChildren(...post.recent.reverse().map(commentEntry));
+  el('comment-count').textContent = total;
+  older.hidden = list.children.length >= total;
+  older.onclick = async () => {
+    if (older.disabled) return;
+    older.disabled = true;
+    el('comment-load-status').textContent = '';
+    try {
+      const page = await readBoard('board_comments',{
+        select:commentFields,post_id:'eq.'+id,id:'lt.'+oldest,order:'id.desc',limit:commentPageSize
+      });
+      if (page.length) oldest = page.at(-1).id;
+      list.prepend(...page.reverse().map(commentEntry));
+      older.hidden = page.length < commentPageSize || list.children.length >= total;
+    } catch {
+      el('comment-load-status').textContent = '이전 댓글을 불러오지 못했습니다. 다시 시도해 주세요.';
+    } finally { older.disabled = false; }
+  };
   el('conversation').hidden = false;
   bindSubmit(el('reply'),async (form,rememberNickname) => {
     const body = form.elements.body.value.trim();
@@ -73,14 +89,14 @@ async function openPost() {
     const nickname = form.elements.nickname.value.trim();
     if (nickname) comment.author = nickname;
     const db = await guestClient();
-    const result = await db.from('board_comments').insert(comment).select('author').single();
+    const result = await db.from('board_comments').insert(comment).select(commentFields).single();
     if (result.error) throw result.error;
     form.reset();
     rememberNickname(result.data.author);
     el('problem').textContent = '댓글을 등록했습니다.';
-    try { await loadComments(); } catch { el('problem').textContent='댓글을 등록했습니다. 새로고침하면 확인할 수 있습니다.'; }
+    list.append(commentEntry(result.data));
+    el('comment-count').textContent = ++total;
   });
-  try { await loadComments(); } catch { el('problem').textContent='댓글을 불러오지 못했습니다. 새로고침해 주세요.'; }
 }
 if (query.has('new')) {
   title('새 글 쓰기');
