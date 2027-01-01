@@ -468,7 +468,7 @@ async function start() {
     return request.promise;
   }
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=10');
+    const {setupInbox} = await import('./staff-inbox.js?v=11');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
@@ -626,7 +626,7 @@ async function start() {
   let connected = false;
   function receive(row) {
     if (!admin && (row.customer !== user || row.game !== game)) return;
-    if (admin && inbox.receive(row) && row.sender === row.customer) notifyStaff();
+    if (admin && inbox.receive(row,connected && !recovering) && row.sender === row.customer) notifyStaff();
     appendMessage(row);
   }
   function retryRecovery() {

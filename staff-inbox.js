@@ -254,11 +254,14 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     }
     latestPending = Math.max(latestPending || 0,data.latest_pending);
   }
-  function receive(message) {
-    if (notified.has(message.id) || loaded.some(row => keyOf(row) === keyOf(message) && row.latest >= message.id)) return false;
+  function receive(message, liveStateKnown) {
+    const key = keyOf(message);
+    const loadedRow = loaded.find(row => keyOf(row) === key);
+    const queuedRow = arrivals.get(key);
+    const previous = queuedRow && (!loadedRow || queuedRow.latest > loadedRow.latest) ? queuedRow : loadedRow;
+    if (notified.has(message.id) || previous?.latest >= message.id) return false;
     notified.add(message.id);
     if (notified.size > 512) notified.delete(notified.values().next().value);
-    const key = keyOf(message);
     const row = {game:message.game,customer:message.customer,latest:message.id,
       unanswered:message.sender === message.customer,time:message.created_at,
       preview:message.payment_for || paymentDetails(message,message.customer) ? '입금 계좌를 전송했습니다.' : message.body};
@@ -279,8 +282,10 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
       }
     }
     showPage();
-    clearTimeout(countTimer);
-    countTimer = setTimeout(() => updateCounts().catch(invalidate),250);
+    if (!liveStateKnown || busy || savingMark || deleting || previous?.unanswered !== row.unanswered) {
+      clearTimeout(countTimer);
+      countTimer = setTimeout(() => updateCounts().catch(invalidate),250);
+    }
     return true;
   }
   async function readPage(before,index,append) {
