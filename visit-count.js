@@ -1,9 +1,10 @@
 import {projectUrl,publishableKey} from './inquiry-config.js';
 
+import {trackCustomerPresence} from './customer-presence.js?v=2';
 import {shopDevice} from './shop-device.js';
 
 if (window === window.top) {
-  import('./customer-presence.js?v=1').then(({trackCustomerPresence}) => trackCustomerPresence());
+  const reportActivity = trackCustomerPresence();
   const device = shopDevice();
   const headers = {apikey:publishableKey,'Content-Type':'application/json','x-shop-device':device};
   let lastScreen;
@@ -22,14 +23,17 @@ if (window === window.top) {
       try { localStorage.setItem('doeshop.visit.day',JSON.stringify(visitor)); } catch {}
     }
     memory = visitor;
-    fetch(projectUrl+'/rest/v1/rpc/touch_shop_visit',{method:'POST',headers,
-      body:JSON.stringify({visitor_key:visitor.id,screen_name:screen}),referrerPolicy:'no-referrer'}).catch(()=>{});
+    if (!reportActivity({id:visitor.id,screen,device})) {
+      fetch(projectUrl+'/rest/v1/rpc/touch_shop_visit',{method:'POST',headers,
+        body:JSON.stringify({visitor_key:visitor.id,screen_name:screen}),referrerPolicy:'no-referrer'}).catch(()=>{});
+    }
     if (signature === lastScreen) return;
     lastScreen = signature;
     fetch(projectUrl+'/rest/v1/rpc/record_shop_view',{method:'POST',headers,
       body:JSON.stringify({visitor_key:visitor.id,screen}),keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{});
   }
   window.addEventListener('hashchange',record);
+  window.addEventListener('pageshow',event => { if (event.persisted) record(); });
   document.addEventListener('visibilitychange',record);
   window.setInterval(record,30000);
   record();

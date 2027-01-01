@@ -5,7 +5,6 @@ export function trackCustomerPresence() {
   const legacyKey = 'sb-'+new URL(projectUrl).hostname.split('.')[0]+'-auth-token';
   let tick = 0;
   let last = '';
-  let sentAt = 0;
 
   function currentView() {
     const priceFrame = document.querySelector('#price-view:not([hidden]) iframe');
@@ -20,40 +19,48 @@ export function trackCustomerPresence() {
     return 'site';
   }
 
-  async function report(away = false) {
+  function report(visit, away = false) {
+    let session;
     try {
-      let session = JSON.parse(localStorage.getItem('doeshop-customer-session') || localStorage.getItem(legacyKey));
-      if (!session?.user?.is_anonymous) return;
-      const state = away || document.hidden ? 'away' : currentView();
-      const signature = session.user.id+'/'+state;
-      if (signature === last && (state === 'away' || Date.now()-sentAt < 20000)) return;
-      last = signature;
-      sentAt = Date.now();
-      const sequence = ++tick;
-      if (session.expires_at*1000 <= Date.now()+5000) {
-        if (state === 'away') return;
+      session = JSON.parse(localStorage.getItem('doeshop-customer-session') || localStorage.getItem(legacyKey));
+    } catch { /* Visitor statistics also work without a customer session. */ }
+    if (!session?.user?.is_anonymous) return false;
+    const state = away || document.hidden ? 'away' : currentView();
+    const signature = session.user.id+'/'+state;
+    if (!visit && signature === last) return true;
+    last = signature;
+    const sequence = ++tick;
+    async function send() {
+      if (session.expires_at*1000 <= Date.now()+5000 && state !== 'away') {
         const {connectCustomer} = await import('./customer-chat.js?v=2');
         const {db} = await connectCustomer();
-        session = (await db.auth.getSession()).data.session;
-        if (!session || sequence !== tick) return;
+        const renewed = (await db.auth.getSession()).data.session;
+        if (renewed?.user.id !== session.user.id) throw new Error('Customer session changed');
+        session = renewed;
       }
-      const response = await fetch(projectUrl+'/rest/v1/rpc/report_inquiry_presence',{
-        method:'POST',keepalive:true,referrerPolicy:'no-referrer',
-        headers:{apikey:publishableKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-        body:JSON.stringify({page_id:pageId,tick:sequence,view_name:state})
+      const body = {page_id:pageId,tick:sequence,view_name:state};
+      const headers = {apikey:publishableKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'};
+      if (visit) {
+        Object.assign(body,{visitor_key:visit.id,screen_name:visit.screen});
+        headers['x-shop-device'] = visit.device;
+      }
+      const method = visit ? 'report_shop_activity' : 'report_inquiry_presence';
+      const response = await fetch(projectUrl+'/rest/v1/rpc/'+method,{
+        method:'POST',keepalive:true,referrerPolicy:'no-referrer',headers,body:JSON.stringify(body)
       });
-      if (!response.ok && sequence === tick) last = '';
-    } catch { /* A later heartbeat retries if the page or network is unavailable. */ }
+      if (!response.ok) throw new Error('Activity request failed');
+    }
+    send().catch(() => {
+      if (sequence === tick) last = '';
+    });
+    return true;
   }
-  const update = () => report();
+  const update = () => report(null);
   window.addEventListener('doeshop-chat-view',update);
-  window.addEventListener('hashchange',update);
   window.addEventListener('storage',event => {
     if (event.key === 'doeshop-customer-session' || event.key === legacyKey) update();
   });
-  window.addEventListener('pagehide',() => report(true));
-  window.addEventListener('pageshow',update);
-  document.addEventListener('visibilitychange',update);
-  window.setInterval(() => { if (!document.hidden) update(); },25000);
-  update();
+  window.addEventListener('pagehide',() => report(null,true));
+  document.addEventListener('visibilitychange',() => { if (document.hidden) report(null,true); });
+  return report;
 }
