@@ -18,6 +18,9 @@ export function setupAccountEditor(db) {
   let dirty = false;
   let saving = false;
   let request = 0;
+  let loadingMacros = false;
+  let lastMacroRead = -Infinity;
+  const macroCacheMs = 5 * 60 * 1000;
 
   // Plain text in this setting belongs to the retired single guidance button.
   function phrasesFrom(raw) {
@@ -44,11 +47,13 @@ export function setupAccountEditor(db) {
       if (!dirty) inputs[index].value = text;
     });
     if (!dirty) original = raw;
+    lastMacroRead = performance.now();
     panel.disabled = false;
     editorFields.disabled = false;
   }
   async function loadMacros() {
-    if (saving) return;
+    if (saving || loadingMacros || performance.now() - lastMacroRead < macroCacheMs) return;
+    loadingMacros = true;
     const current = ++request;
     try {
       const result = await db.from('order_payment_account').select('guidance').eq('id',1).single();
@@ -57,6 +62,8 @@ export function setupAccountEditor(db) {
       displayMacros(result.data.guidance);
     } catch {
       if (current === request) feedback.textContent = '매크로를 불러오지 못했습니다. 메뉴를 다시 열어 주세요.';
+    } finally {
+      loadingMacros = false;
     }
   }
   editor.oninput = () => { dirty = true; feedback.textContent = ''; };

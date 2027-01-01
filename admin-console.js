@@ -1,7 +1,7 @@
 import {setupStatistics} from './admin-statistics.js?v=7';
 import {setupBoardAdmin} from './board-admin.js';
 
-import {setupAccountEditor} from './payment-account.js?v=5';
+import {setupAccountEditor} from './payment-account.js?v=6';
 
 import {setupOrderHistory} from './admin-order-history.js?v=11';
 
