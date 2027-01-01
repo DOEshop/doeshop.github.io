@@ -111,16 +111,8 @@ async function start() {
       el('logout').onclick = () => db.auth.signOut({scope:'local'});
       return;
     }
-    const {setupAdminConsole} = await import('./admin-console.js?v=26');
+    const {setupAdminConsole} = await import('./admin-console.js?v=27');
     consoleView = setupAdminConsole(db);
-    for (const [prefix, table] of [['price','poe_prices'], ['diablo-price','diablo_prices']]) {
-      if (!el(prefix + '-editor')) continue;
-      import('./poe-price-editor.js?v=17').then(module => module.setupPriceEditor(db, prefix, table)).catch(() => {
-        el(prefix + '-editor').hidden = false;
-        el(prefix + '-form').hidden = true;
-        el(prefix + '-feedback').textContent = '시세표 편집기를 열 수 없습니다. 새로고침해 주세요.';
-      });
-    }
     el('inbox').hidden = false;
   }
   el('workspace').hidden = false;

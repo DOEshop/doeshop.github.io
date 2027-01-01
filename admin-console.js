@@ -16,6 +16,25 @@ export function setupAdminConsole(db) {
   const loadBoard = setupBoardAdmin(db);
   const nav = document.getElementById('admin-nav');
   const panels = document.querySelectorAll('[data-view]');
+  const openedCatalogs = new Set();
+  async function openCatalog(game) {
+    if (openedCatalogs.has(game)) return;
+    openedCatalogs.add(game);
+    const prefix = game === 'diablo' ? 'diablo-price' : 'price';
+    const form = document.getElementById(prefix + '-form');
+    const feedback = document.getElementById(prefix + '-feedback');
+    document.getElementById(prefix + '-editor').hidden = false;
+    form.before(feedback);
+    form.hidden = true;
+    feedback.textContent = '시세표를 불러오는 중입니다.';
+    try {
+      const {setupPriceEditor} = await import('./poe-price-editor.js?v=18');
+      await setupPriceEditor(db,prefix,game + '_prices');
+    } catch {
+      openedCatalogs.delete(game);
+      feedback.textContent = '시세표를 불러오지 못했습니다. 메뉴를 다시 열어 주세요.';
+    }
+  }
   function render() {
     const fragment = location.hash.slice(1);
     const view = titles.has(fragment) ? fragment : 'home';
@@ -30,6 +49,7 @@ export function setupAdminConsole(db) {
       if (link.hash === '#'+view) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
+    if (view === 'diablo' || view === 'poe') void openCatalog(view);
     if (view === 'orders') loadOrders();
     if (view === 'stats') loadStatistics();
     if (view === 'payment') loadAccount();

@@ -2,7 +2,6 @@ import {bindPriceDrag} from './price-order-drag.js';
 import {loadPrices} from './poe-price-data.js?v=7';
 
 export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices') {
-  const editor = document.getElementById(prefix + '-editor');
   const form = document.getElementById(prefix + '-form');
   const feedback = document.getElementById(prefix + '-feedback');
   const item = form.elements.namedItem('item');
@@ -25,7 +24,7 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     down.disabled = busy || at < 0 || at === rows.length - 1;
     sortSave.disabled = busy || rows.every((row,i) => row.id === baseline[i]);
   }
-  let rows = [];
+  let rows = await loadPrices(db,table);
   let newId = crypto.randomUUID();
   function showItem() {
     const row = rows.find(row => row.id === item.value);
@@ -458,11 +457,6 @@ export async function setupPriceEditor(db, prefix = 'price', table = 'poe_prices
     rows.splice(to,0,rows.splice(from,1)[0]);
     orderChanged();
   }, () => sorting && !save.disabled);
-  editor.hidden = false;
-  form.before(feedback);
-  form.hidden = true;
-  try { rows = await loadPrices(db, table); }
-  catch { feedback.textContent = '시세표를 불러올 수 없습니다. 새로고침해 주세요.'; return; }
   baseline = rows.map(row => row.id);
   function move(step) {
     const id = item.value;
