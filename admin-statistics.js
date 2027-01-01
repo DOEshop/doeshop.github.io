@@ -34,12 +34,12 @@ export function setupStatistics(db) {
   const message = byId('stats-message');
   const format = new Intl.NumberFormat('ko-KR');
   let generation = 0;
-  let loadingLive = false;
+  let liveGeneration = 0;
   async function refreshLive() {
-    if (loadingLive || location.hash !== '#stats' || document.hidden) return;
-    loadingLive = true;
+    const request = ++liveGeneration;
     try {
       const {data,error} = await db.rpc('shop_live_devices');
+      if (request !== liveGeneration) return;
       if (error || !Array.isArray(data)) throw new Error();
       for (const key of ['visitors','diablo','poe']) {
         const rows = key === 'visitors' ? data : data.filter(row => row.screen === key);
@@ -51,19 +51,15 @@ export function setupStatistics(db) {
       }
       byId('live-updated').textContent = '최근 갱신 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
     } catch {
+      if (request !== liveGeneration) return;
       for (const key of ['visitors','diablo','poe']) {
         byId('live-'+key).textContent = '—';
         byId('devices-'+key).textContent = '';
       }
-      byId('live-updated').textContent = '연결을 확인하는 중입니다. 잠시 후 다시 조회합니다.';
-    } finally {
-      loadingLive = false;
+      byId('live-updated').textContent = '접속자 수를 불러오지 못했습니다. 새로고침을 눌러 주세요.';
     }
   }
-  window.setInterval(refreshLive,15000);
-  document.addEventListener('visibilitychange',refreshLive);
-  async function load() {
-    refreshLive();
+  async function loadDaily() {
     const request = ++generation;
     const days = Number(period.value);
     message.textContent = '통계를 불러오는 중입니다.';
@@ -107,6 +103,10 @@ export function setupStatistics(db) {
       message.textContent = '통계를 불러오지 못했습니다. 새로고침을 눌러 주세요.';
     }
   }
-  period.onchange = byId('stats-refresh').onclick = load;
+  function load() {
+    return Promise.all([refreshLive(),loadDaily()]);
+  }
+  period.onchange = loadDaily;
+  byId('stats-refresh').onclick = load;
   return load;
 }
