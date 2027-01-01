@@ -1,4 +1,5 @@
-import {prefetchCatalog} from './catalog-prefetch.js?v=2';
+import {loadPublicSnapshot} from './poe-price-data.js?v=8';
+import {projectUrl,publishableKey} from './inquiry-config.js';
 
 (() => {
   const home = document.getElementById('home-view');
@@ -24,13 +25,13 @@ import {prefetchCatalog} from './catalog-prefetch.js?v=2';
     document.title = open ? title + ' · DOEshop' : boardOnly ? '자유게시판 · DOEshop' : homeTitle;
     if (!open) {
       import('./board.js?v=6');
-      if (!boardOnly) for (const hash of titles.keys()) prefetchCatalog(hash);
     }
     if (open && prices.firstElementChild?.title !== title) {
       const frame = document.createElement('iframe');
       frame.title = title;
-      frame.catalogPrefetch = prefetchCatalog(location.hash);
-      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-51';
+      const table = location.hash === '#poe-prices' ? 'poe_prices' : 'diablo_prices';
+      frame.initialPrices = loadPublicSnapshot(projectUrl,publishableKey,table).catch(() => null);
+      frame.src = '/' + location.hash.slice(1) + '.html?v=prices-52';
       prices.replaceChildren(frame);
     } else if (!open) {
       prices.replaceChildren();

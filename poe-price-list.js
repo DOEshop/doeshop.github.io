@@ -21,16 +21,12 @@ const maxPreviewAge = 5 * 60 * 1000;
 const orderButton = document.getElementById('order-inquiry');
 let preview = false;
 
-let fromHome;
-try { fromHome = window.frameElement?.catalogPrefetch; } catch { /* External embedding. */ }
+let initialPrices;
+try { initialPrices = window.frameElement?.initialPrices; } catch { /* External embedding. */ }
 
 function showRecentPrices() {
   try {
-    let entry = fromHome?.time ? fromHome : null;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(cacheKey));
-      if (saved && (!entry || saved.time > entry.time)) entry = saved;
-    } catch { /* Home preloading also works without browser storage. */ }
+    const entry = JSON.parse(sessionStorage.getItem(cacheKey));
     if (!entry || !Number.isFinite(entry.time) || entry.time > Date.now() ||
         Date.now() - entry.time > maxPreviewAge || !Array.isArray(entry.rows) || !entry.rows.length) return;
     if (!entry.rows.every(row => row && typeof row.name === 'string' && typeof row.price === 'string' && row.id != null)) return;
@@ -43,20 +39,10 @@ function showRecentPrices() {
 
 let revision = null;
 let currentRead;
-let refreshAgain = false;
-
 function refresh(pending) {
-  if (currentRead) {
-    refreshAgain = true;
-    return currentRead;
+  if (!currentRead) {
+    currentRead = readSnapshot(pending).finally(() => { currentRead = null; });
   }
-  currentRead = readSnapshot(pending).finally(() => {
-    currentRead = null;
-    if (refreshAgain) {
-      refreshAgain = false;
-      refresh();
-    }
-  });
   return currentRead;
 }
 
@@ -68,17 +54,14 @@ export async function verifyOrderPrices() {
 
 async function readSnapshot(pending) {
   try {
-    let snapshot = pending && await pending;
-    if (!snapshot) snapshot = await loadPublicSnapshot(projectUrl,publishableKey,source,revision);
+    const snapshot = await (pending ?? loadPublicSnapshot(projectUrl,publishableKey,source,revision));
+    if (!snapshot) throw new Error('Price request failed');
     if (snapshot.rows !== null) {
       catalog.render(snapshot.rows);
       revision = snapshot.revision;
       try {
         sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),rows:snapshot.rows}));
       } catch { /* Prices remain usable when storage is full or unavailable. */ }
-      if (fromHome) {
-        Object.assign(fromHome,{time:Date.now(),rows:snapshot.rows,revision,pending:Promise.resolve(snapshot)});
-      }
       setStatus(snapshot.rows.length ? '✓ 최신 시세' : '등록 품목 없음');
     } else {
       setStatus(groups.querySelector('.item-price') ? '✓ 최신 시세' : '등록 품목 없음');
@@ -95,50 +78,5 @@ async function readSnapshot(pending) {
   }
 }
 
-let refreshTimer;
-function scheduleRefresh() {
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(refresh,100);
-}
-
-let pollTimer;
-let pollDelay;
-function setPolling(connected) {
-  const delay = connected ? 120000 : 30000;
-  if (delay === pollDelay) return;
-  pollDelay = delay;
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => { if (!document.hidden) scheduleRefresh(); },delay);
-}
-
-function subscribe() {
-  if (!window.supabase) return;
-  const {createClient} = window.supabase;
-  const db = createClient(projectUrl, publishableKey, {auth:{storageKey:'doeshop-public-prices', persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
-  db.channel('public-' + source).on('postgres_changes',
-    {event:'UPDATE',schema:'public',table:'catalog_versions',filter:'catalog=eq.'+source},event => {
-      if (event.new.revision !== revision) scheduleRefresh();
-    })
-    .subscribe(state => {
-      const connected = state === 'SUBSCRIBED';
-      setPolling(connected);
-      if (connected) scheduleRefresh();
-    });
-}
-
 showRecentPrices();
-const oldPrefetch = fromHome?.time && Date.now()-fromHome.time >= 1000;
-if (oldPrefetch) {
-  // Keep the existing preview read-only until its version is confirmed.
-  catalog.render(fromHome.rows);
-  revision = fromHome.revision;
-  preview = true;
-  groups.inert = true;
-  orderButton.disabled = true;
-}
-refresh(oldPrefetch ? null : fromHome?.pending);
-// Polling and returning to the tab also pick up changes if Realtime is unavailable.
-setPolling(false);
-if (window.supabase) subscribe();
-else window.addEventListener('load',subscribe,{once:true});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleRefresh(); });
+refresh(initialPrices);

@@ -159,7 +159,7 @@ form.onsubmit = async event => {
   try {
     const {connectCustomer} = await import('./customer-chat.js?v=2');
     const {db,user} = await connectCustomer();
-    const {verifyOrderPrices} = await import('./poe-price-list.js?v=28');
+    const {verifyOrderPrices} = await import('./poe-price-list.js?v=29');
     if (!await verifyOrderPrices()) {
       error.textContent = '최신 가격을 확인하지 못했습니다. 잠시 후 다시 주문 확인을 눌러 주세요.';
       return;
