@@ -97,7 +97,7 @@ export function setupInbox(db, consoleView, onSelect, onMissedMessage) {
     el('room-title').textContent = row ? gameName(row.game) + ' · 고객 ' + row.customer.slice(0,8) : '';
     if (row) el('room-title').prepend(dotFor(key));
     el('room-title').title = row?.customer || '';
-    onSelect();
+    onSelect(row);
   }
 
   function render(filtersChanged = false) {

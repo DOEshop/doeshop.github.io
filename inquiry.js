@@ -275,6 +275,18 @@ async function start() {
     }
     const orderHistory = [...messages];
     if (admin && hasOlder) {
+      const history = el('messages');
+      if (!history.querySelector('li[data-id]')) {
+        const entries = messages.slice().reverse().map(row => {
+          const li = messageNode(row,customer);
+          const pending = li.querySelector('.order-payment-state, .payment-total');
+          if (pending) pending.textContent = '입금 안내 확인 중…';
+          return li;
+        });
+        history.replaceChildren(...entries);
+        history.scrollTop = history.scrollHeight;
+        chatStatus('');
+      }
       let before = messages.at(-1).id;
       for (;;) {
         const older = await db.from('inquiry_messages').select('id,sender,body,payment_for')
@@ -463,7 +475,7 @@ async function start() {
     return request.promise;
   }
   if (admin) {
-    const {setupInbox} = await import('./staff-inbox.js?v=11');
+    const {setupInbox} = await import('./staff-inbox.js?v=12');
     const select = el('payment-order');
     const send = el('send-account');
     const feedback = el('payment-feedback');
@@ -518,7 +530,7 @@ async function start() {
         await recover();
       }
     };
-    inbox = setupInbox(db, consoleView, () => {
+    inbox = setupInbox(db, consoleView, row => {
       closeMacros();
       renderPendingMacro();
       optionsKey = undefined;
@@ -534,6 +546,12 @@ async function start() {
       newest = 0;
       messageLimit = 100;
       el('messages').replaceChildren();
+      if (row) {
+        const preview = document.createElement('li');
+        preview.textContent = '최근 메시지 · ' + row.preview.slice(0,180);
+        el('messages').append(preview);
+        chatStatus('대화 내역을 불러오는 중입니다.');
+      }
       el('older').hidden = true;
       update();
     },() => notifyStaff());
