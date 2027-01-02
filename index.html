@@ -36,11 +36,34 @@ body.viewing-prices { display:flex; flex-direction:column; height:100vh; height:
 body.viewing-prices > header { flex:none; }
 #price-view:not([hidden]) { flex:1; min-height:0; display:flex; background:#111; }
 #price-view iframe { width:100%; border:0; }
+.bar .brand {
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:3px;
+}
+.brand-mark { display:flex; align-items:center; line-height:1; }
+.brand-korean {
+  padding-left:1px;
+  color:#e7ca87;
+  font:600 12px/1.15 "Malgun Gothic",sans-serif;
+  letter-spacing:.075em;
+}
+body.viewing-prices .brand-korean,
+body:has(#board:target) .brand-korean { display:none; }
+@media (max-width:760px) {
+  .bar .brand { gap:2px; }
+  .brand-korean { font-size:10px; letter-spacing:.04em; }
+}
 </style>
 <script type="module" src="price-view.js?v=71"></script><script type="module" src="/visit-count.js?v=6"></script></head>
 <body>
 <header><div class="bar wrap">
-<a class="brand" href="/" aria-label="DOEshop 홈"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></a>
+<a class="brand" href="/" aria-label="디오이 샵(DOE Shop) 홈">
+  <span class="brand-mark"><svg class="brand-letters" viewBox="11 12 132 40" aria-hidden="true" focusable="false"><use href="/favicon.svg?v=mark2#brand-doe"></use></svg><span class="brand-shop">shop</span></span>
+  <span class="brand-korean" lang="ko">디오이 샵</span>
+</a>
 <nav aria-label="주 메뉴"><a href="/" aria-current="page">홈</a><a href="/#diablo-prices">디아블로4</a><a href="/#poe-prices">POE2</a><a href="#board">자유게시판</a></nav>
 <nav id="external-menu" class="external-links" aria-label="외부 바로가기">
 <a href="https://open.kakao.com/o/gtu45m1g" target="_blank" rel="noopener noreferrer" aria-label="디아4 카톡방 (새 탭에서 열기)"><img src="/chat-bubbles.svg" width="20" height="20" alt="">디아4 카톡방</a>
