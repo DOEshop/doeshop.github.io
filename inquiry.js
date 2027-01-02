@@ -143,7 +143,15 @@ async function start() {
   let buffered = new Map();
   let sentOrders = new Set();
   let notifyStaff = () => {};
-  let messageLimit = 100;
+  const initialMessageLimit = admin ? 40 : 100;
+  let messageLimit = initialMessageLimit;
+  const recentPages = new Map();
+  let pageRevision = 0;
+  function invalidatePages(room) {
+    ++pageRevision;
+    if (room) recentPages.delete(room);
+    else recentPages.clear();
+  }
   const orderTotals = new Map();
   let optionsKey;
   const roomOrders = new Map();
@@ -215,7 +223,7 @@ async function start() {
     card.focus({preventScroll:true});
     card.scrollIntoView({block:'start',behavior:'instant'});
   };
-  async function refresh() {
+  async function refresh(selectedLatest) {
     const current = ++version;
     const subscribedAtStart = connected;
     readyRoom = '';
@@ -223,9 +231,13 @@ async function start() {
     el('chat').hidden = !key;
     if (!key) { chatStatus('목록에서 답장할 상담을 선택하세요.'); return; }
     const [roomGame,customer] = key.split('/');
-    const messages = [];
-    let hasOlder = false;
-    while (messages.length < messageLimit) {
+    const revision = pageRevision;
+    const cached = admin && connected && selectedLatest && recentPages.get(key);
+    const reuse = cached && String(cached.rows[0]?.id) === String(selectedLatest) &&
+      Date.now() - cached.time < 60000 && messageLimit === initialMessageLimit;
+    const messages = reuse ? [...cached.rows] : [];
+    let hasOlder = reuse && cached.hasOlder;
+    while (!reuse && messages.length < messageLimit) {
       const size = Math.min(100, messageLimit - messages.length);
       let query = db.from('inquiry_messages').select('id,sender,body,created_at,payment_for').eq('game',roomGame)
         .eq('customer',customer).order('id',{ascending:false}).limit(size + 1);
@@ -236,6 +248,12 @@ async function start() {
       messages.push(...result.data.slice(0,size));
       hasOlder = result.data.length > size;
       if (!hasOlder) break;
+    }
+    if (admin && !reuse && subscribedAtStart && connected && revision === pageRevision &&
+        messageLimit === initialMessageLimit && messages.length) {
+      recentPages.delete(key);
+      recentPages.set(key,{rows:[...messages],hasOlder,time:Date.now()});
+      if (recentPages.size > 8) recentPages.delete(recentPages.keys().next().value);
     }
     if (recentButton) {
       let latest = messages.find(row => isCustomerOrder(row,customer));
@@ -462,12 +480,12 @@ async function start() {
     chatStatus('');
   }
   let historyRead;
-  function update(force = false) {
+  function update(force = false, selectedLatest) {
     const room = selectedRoom();
     if (!force && historyRead?.room === room && historyRead.limit === messageLimit) return historyRead.promise;
     const request = {room,limit:messageLimit};
     historyRead = request;
-    request.promise = refresh().catch(() => {
+    request.promise = refresh(selectedLatest).catch(() => {
       if (historyRead !== request) return;
       retryRecovery();
       chatStatus('대화를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
@@ -544,7 +562,7 @@ async function start() {
       buffered.clear();
       recoveryAnchor = undefined;
       newest = 0;
-      messageLimit = 100;
+      messageLimit = initialMessageLimit;
       el('messages').replaceChildren();
       if (row) {
         const preview = document.createElement('li');
@@ -553,7 +571,7 @@ async function start() {
         chatStatus('대화 내역을 불러오는 중입니다.');
       }
       el('older').hidden = true;
-      update();
+      update(false,row?.latest);
     },() => notifyStaff());
     const olderButton = el('older');
     olderButton.onclick = async () => {
@@ -671,6 +689,7 @@ async function start() {
   let connected = false;
   function receive(row) {
     if (!admin && (row.customer !== user || row.game !== game)) return;
+    if (admin) invalidatePages(row.game + '/' + row.customer);
     if (admin && inbox.receive(row,connected && !recovering) && row.sender === row.customer) notifyStaff();
     appendMessage(row);
   }
@@ -744,6 +763,7 @@ async function start() {
     wakeTimer = setTimeout(recover,100);
   }
   function markGap() {
+    invalidatePages();
     recoveryAnchor ??= newest;
     if (recovering) queued = true;
   }
@@ -753,6 +773,7 @@ async function start() {
     if (admin) channel.on('postgres_changes',{event:'*',schema:'public',table:'inquiry_answer_marks'},() => inbox.invalidate());
     channel.on('postgres_changes',changes,event => receive(event.new))
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'inquiry_messages'},event => {
+        invalidatePages();
         const id = String(event.old.id);
         if (!el('messages').querySelector('[data-id="' + id + '"]') && !inbox?.hasLatest(id)) {
           if (admin) inbox.invalidate();
