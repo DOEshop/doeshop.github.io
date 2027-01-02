@@ -22,7 +22,7 @@ import {projectUrl,publishableKey} from './inquiry-config.js';
     document.body.classList.toggle('viewing-prices', open);
     const boardOnly = location.hash === '#board';
     home.querySelector('.games').style.display = boardOnly ? 'none' : '';
-    document.title = open ? title + ' · DOEshop' : boardOnly ? '자유게시판 · DOEshop' : homeTitle;
+    document.title = open ? title + ' · 디오이샵(DOEshop)' : boardOnly ? '자유게시판 · 디오이샵(DOEshop)' : homeTitle;
     if (!open) {
       import('./board.js?v=7');
     }
