@@ -156,7 +156,7 @@ async function start() {
   let optionsKey;
   const roomOrders = new Map();
   let chosenOrder = '';
-  const sending = new Set();
+  const sending = new Map();
   function disableAccountButtons(disabled) {
     el('send-account').disabled = disabled;
     el('macro-account').disabled = disabled;
@@ -173,6 +173,11 @@ async function start() {
     }
     select.disabled = orders.length <= 1 || sending.has(select.value);
     disableAccountButtons(!select.value || sending.has(select.value));
+  }
+  function updatePaymentOptions() {
+    const pending = [...roomOrders].filter(([id]) => !sentOrders.has(id))
+      .sort(([a],[b]) => Number(b)-Number(a)).map(([id,entry]) => [id,entry.label]);
+    showPaymentOrders(pending);
   }
   const recentButton = el('recent-order');
   let latestOrderId;
@@ -451,11 +456,7 @@ async function start() {
       const prior = history.querySelector('[data-id="' + ref + '"] .order-payment-state');
       if (prior) prior.textContent = '계좌 전송 완료';
     }
-    if (admin && (order || row.payment_for)) {
-      const pending = [...roomOrders].filter(([key]) => !sentOrders.has(key))
-        .sort(([a],[b]) => Number(b)-Number(a)).map(([key,entry]) => [key,entry.label]);
-      showPaymentOrders(pending);
-    }
+    if (admin && (order || row.payment_for)) updatePaymentOptions();
     const atBottom = history.scrollHeight - history.clientHeight - history.scrollTop < 32;
     const li = messageNode(row,row.customer);
     decorate(li,row);
@@ -528,24 +529,32 @@ async function start() {
       const id = select.value;
       const room = selectedRoom();
       if (!id || !room || send.disabled) return;
-      sending.add(id);
+      const attempt = {room,received:false,interrupted:!connected};
+      sending.set(id,attempt);
+      let succeeded = false;
       select.disabled = true;
       disableAccountButtons(true);
       feedback.textContent = '계좌번호 전송 중…';
       try {
         const {error} = await db.rpc('send_order_account',{order_id:id});
         if (error) throw error;
-        if (room === selectedRoom()) {
-          feedback.textContent = '주문 #' + id + ' 계좌 전송 완료';
-          chosenOrder = '';
-          optionsKey = undefined;
-          select.value = '';
-        }
+        succeeded = true;
+        if (room === selectedRoom()) feedback.textContent = '주문 #' + id + ' 계좌 전송 완료';
       } catch {
-        if (room === selectedRoom()) feedback.textContent = '전송하지 못했습니다. 다시 시도해 주세요.';
+        if (room === selectedRoom()) feedback.textContent = '전송 결과를 확인하고 있습니다.';
       } finally {
-        sending.delete(id);
-        await recover();
+        try {
+          if (!succeeded || !attempt.received || attempt.interrupted || !connected) {
+            await recover();
+          }
+        } finally {
+          sending.delete(id);
+          if (room === selectedRoom() && readyRoom === room) {
+            updatePaymentOptions();
+            if (!succeeded) feedback.textContent = sentOrders.has(id)
+              ? '주문 #' + id + ' 계좌 전송 완료' : '전송 결과를 확인하지 못했습니다. 주문 상태를 확인해 주세요.';
+          }
+        }
       }
     };
     inbox = setupInbox(db, consoleView, row => {
@@ -763,6 +772,7 @@ async function start() {
     wakeTimer = setTimeout(recover,100);
   }
   function markGap() {
+    for (const attempt of sending.values()) attempt.interrupted = true;
     invalidatePages();
     recoveryAnchor ??= newest;
     if (recovering) queued = true;
@@ -771,7 +781,13 @@ async function start() {
     const channel = db.channel(admin ? 'staff-inquiry-live' : 'customer-inquiry-live');
     liveChannel = channel;
     if (admin) channel.on('postgres_changes',{event:'*',schema:'public',table:'inquiry_answer_marks'},() => inbox.invalidate());
-    channel.on('postgres_changes',changes,event => receive(event.new))
+    channel.on('postgres_changes',changes,event => {
+      if (channel !== liveChannel) return;
+      const row = event.new;
+      receive(row);
+      const attempt = sending.get(String(row.payment_for));
+      if (attempt && attempt.room === row.game + '/' + row.customer) attempt.received = true;
+    })
       .on('postgres_changes',{event:'DELETE',schema:'public',table:'inquiry_messages'},event => {
         invalidatePages();
         const id = String(event.old.id);
