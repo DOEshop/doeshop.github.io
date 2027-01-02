@@ -27,7 +27,7 @@
   "alternateName": "디오이샵"
 }
 </script>
-<link rel="stylesheet" href="site.css?v=mobilemenu7">
+<link rel="stylesheet" href="site.css?v=brand-ko1">
 <link rel="stylesheet" href="board.css?v=2">
 <style>
 #home-view:has(#board:target) .games { display:none; }
@@ -36,26 +36,6 @@ body.viewing-prices { display:flex; flex-direction:column; height:100vh; height:
 body.viewing-prices > header { flex:none; }
 #price-view:not([hidden]) { flex:1; min-height:0; display:flex; background:#111; }
 #price-view iframe { width:100%; border:0; }
-.bar .brand {
-  display:inline-flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-  gap:3px;
-}
-.brand-mark { display:flex; align-items:center; line-height:1; }
-.brand-korean {
-  padding-left:1px;
-  color:#e7ca87;
-  font:600 12px/1.15 "Malgun Gothic",sans-serif;
-  letter-spacing:.075em;
-}
-body.viewing-prices .brand-korean,
-body:has(#board:target) .brand-korean { display:none; }
-@media (max-width:760px) {
-  .bar .brand { gap:2px; }
-  .brand-korean { font-size:10px; letter-spacing:.04em; }
-}
 </style>
 <script type="module" src="price-view.js?v=71"></script><script type="module" src="/visit-count.js?v=6"></script></head>
 <body>
